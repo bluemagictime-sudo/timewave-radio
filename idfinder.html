@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIME WAVE RADIO 曲さがしツール</title>
+<meta name="robots" content="noindex">
+<style>
+/* 曲さがしツール：YouTube Data API で、年ごとの曲の動画番号（ID）を探して保存する道具。APIキーはこのPCのブラウザの中だけに保存し、外には送らない（Googleへの問い合わせを除く） */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#111214);--ink:light-dark(#1b1b1b,#ecebe7);--sub:light-dark(#5c5a55,#a9a7a1);--line:light-dark(#d8d3c8,#2c2d31);--acc:#e8502e;--ok:#1f8a4c;--panel:light-dark(#fff,#1a1b1e)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;line-height:1.3;margin:0 0 6px}.lead{color:var(--sub);margin:0 0 24px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}h2{font-size:18px;margin:0 0 8px}
+button{font:inherit;font-weight:700;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin:6px 8px 0 0}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#key{width:min(100%,460px)}.st{font-weight:700}.ok{color:var(--ok)}.ng{color:var(--acc)}.small{font-size:14px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+td select{width:100%;min-height:36px;font-size:14px}td a{color:inherit}
+@media(max-width:700px){table,tr,td{display:block}thead{display:none}td{border:0;padding:2px 0}tr{border-top:1px solid var(--line);padding:8px 0}}
+</style></head><body><main>
+<h1>曲さがしツール</h1>
+<p class="lead">YouTube で流せる動画を、年ごとの曲リストから自動で探します。このページはPCで開いてください。</p>
+
+<section>
+<h2>1. APIキーを入れる（最初の1回だけ）</h2>
+<p>Google で作った APIキーを貼り付けて「覚えさせる」を押します。キーはこのPCのブラウザの中にだけ保存され、チャットやGitHubには出ません。</p>
+<input id="key" type="password" placeholder="AIza… で始まる文字" autocomplete="off"> <button id="sv">覚えさせる</button> <button id="del">キーを消す</button>
+<p id="kst" class="st"></p>
+</section>
+
+<section>
+<h2>2. 曲を探す</h2>
+<p>年を選んで「探す」を押します。1曲につき検索1回を使います（1日100回まで。1年分はだいたい30回前後）。</p>
+<label>年：<select id="yr"></select></label> <button id="go" class="main" disabled>探す</button>
+<p id="prg" class="st"></p>
+<p class="small">各曲の候補は、表の「選んだ動画」で別の候補に変えられます。カバーやカラオケになっていたら、正しいものを選び直してください。</p>
+<div style="overflow-x:auto"><table><thead><tr><th>曲</th><th>選んだ動画</th><th>確認</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<section>
+<h2>3. 結果を保存する</h2>
+<p>確認が終わったら「保存」を押します。ダウンロードフォルダに <b>ids_年.json</b> ができます。そのあとチャットで知らせてください。</p>
+<button id="dl" class="main" disabled>保存</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);const YEARS=[1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005];
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+$("yr").innerHTML=YEARS.map(y=>`<option${y===1995?" selected":""}>${y}</option>`).join("");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const keyOk=()=>{const k=LS("twr_ytkey");$("kst").textContent=k?"キーを覚えています（…"+k.slice(-4)+"）":"まだキーがありません";$("kst").className="st "+(k?"ok":"ng");$("go").disabled=!k};
+$("sv").addEventListener("click",()=>{const v=$("key").value.trim();if(!/^AIza[\w-]{20,}$/.test(v)){$("kst").textContent="キーの形が違うようです（AIza で始まる39文字）";$("kst").className="st ng";return}LSS("twr_ytkey",v);$("key").value="";keyOk()});
+$("del").addEventListener("click",()=>{LSS("twr_ytkey",null);keyOk()});keyOk();
+
+/* 候補の点数：公式の音源（「- Topic」のチャンネル）や、曲名・アーティスト名が入っているものを高く、カバー・カラオケ・ライブ・短縮版などを低く */
+const norm=t=>String(t).toLowerCase().replace(/[\s・〜~\-_'’!！?？()（）「」『』.,、。]/g,"");
+function score(v,song){const t=v.snippet.title,c=v.snippet.channelTitle;let s=0;
+ if(/ - Topic$|- トピック$/.test(c))s+=4;if(norm(t).includes(norm(song[0])))s+=3;if(norm(c+t).includes(norm(song[1])))s+=2;
+ if(/official|公式|music video|mv|pv/i.test(t))s+=1;
+ if(/cover|カバー|歌ってみた|弾いてみた|叩いてみた|karaoke|カラオケ|instrumental|オルゴール|piano|ピアノ|live|ライブ|reaction|リアクション|メドレー|medley|ショート|short|teaser|ティザー|tiktok/i.test(t))s-=4;
+ return s}
+let RES={},YEAR=0;
+function row(song,i){const r=RES[song[0]]||{},c=r.cands||[];const v=c.find(x=>x.id===r.pick);
+ return `<tr><td><b>${esc(song[0])}</b><br><span class="small">${esc(song[1])}</span></td>
+ <td>${c.length?`<select data-i="${i}">${c.map(x=>`<option value="${x.id}"${x.id===r.pick?" selected":""}>${esc(x.title)} ／ ${esc(x.ch)}</option>`).join("")}<option value=""${r.pick?"":" selected"}>（使わない）</option></select>`:(r.err?`<span class="ng">${esc(r.err)}</span>`:"…")}</td>
+ <td>${v?`<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTubeで開く</a>`:""}</td></tr>`}
+function draw(songs){$("tb").innerHTML=songs.map(row).join("");$("tb").onchange=e=>{const s=e.target.closest("select");if(!s)return;const song=songs[+s.dataset.i];RES[song[0]].pick=s.value;save();draw(songs)}}
+const save=()=>LSS("twr_ids_"+YEAR,JSON.stringify(RES));
+async function find(){const y=+$("yr").value;YEAR=y;const key=LS("twr_ytkey");$("go").disabled=true;
+ const songs=(await (await fetch("years/"+y+".json",{cache:"no-store"})).json()).songs;
+ try{RES=JSON.parse(LS("twr_ids_"+y)||"{}")}catch(e){RES={}}draw(songs);let used=0,stop=false;
+ for(let i=0;i<songs.length&&!stop;i++){const s=songs[i];if(RES[s[0]]&&RES[s[0]].cands)continue;
+  $("prg").textContent="探しています："+(i+1)+" / "+songs.length+"曲（"+s[0]+"）";
+  const q=encodeURIComponent(s[1]+" "+s[0]);
+  try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=6&regionCode=JP&relevanceLanguage=ja&q=${q}&key=${key}`);
+   const j=await r.json();used++;
+   if(j.error){const why=(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||"";
+    if(/quota/i.test(why)){$("prg").textContent="今日の検索回数（100回）を使い切りました。明日もう一度「探す」を押すと、続きから探します。";$("prg").className="st ng";stop=true;break}
+    RES[s[0]]={err:"エラー："+j.error.message};continue}
+   const cands=(j.items||[]).map(v=>({id:v.id.videoId,title:v.snippet.title.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&"),ch:v.snippet.channelTitle,sc:score(v,s)})).sort((a,b)=>b.sc-a.sc);
+   RES[s[0]]={cands,pick:cands.length&&cands[0].sc>=1?cands[0].id:""}}
+  catch(e){RES[s[0]]={err:"通信エラー"}}
+  save();draw(songs)}
+ if(!stop){const n=songs.filter(s=>RES[s[0]]&&RES[s[0]].pick).length;$("prg").textContent="終わりました："+n+" / "+songs.length+"曲に動画が見つかりました（今回の検索 "+used+"回）";$("prg").className="st ok"}
+ $("go").disabled=false;$("dl").disabled=false}
+$("go").addEventListener("click",()=>find().catch(e=>{$("prg").textContent="止まりました："+e.message;$("go").disabled=false}));
+$("dl").addEventListener("click",()=>{const out={};for(const [t,r] of Object.entries(RES))if(r.pick)out[t]={youtube:r.pick,title:(r.cands.find(x=>x.id===r.pick)||{}).title||""};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({year:YEAR,ids:out},null,1)],{type:"application/json"}));a.download="ids_"+YEAR+".json";document.body.appendChild(a);a.click();a.remove()});
+}
+</script></body></html>

@@ -104,10 +104,11 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
     <div class="ctl"><button id="bk" aria-label="前のコーナー">◀◀</button><button id="pp" aria-label="再生・一時停止">❚❚</button><button id="sk" aria-label="次へスキップ">▶▶</button></div>
     <p class="next" id="next"></p>
   </div>
-  <div class="tools"><button id="capt">字幕：オン</button><button id="bedt">トークBGM：オン</button><button id="jint">ジングル：オン</button><button id="scb2">台本を全部読む</button><button id="again">別の年をもう一度</button></div>
+  <div class="tools"><button id="capt">字幕：オン</button><button id="bedt">トークBGM：オン</button><button id="jint">ジングル：オン</button><button id="scb2">台本を全部読む</button><button id="logb">動作ログ</button><button id="again">別の年をもう一度</button></div>
   <ol class="list" id="list"></ol>
   <button class="back" id="stop">番組を終了して設定に戻る</button>
 </section>
+<pre id="log" style="display:none;white-space:pre-wrap;font-size:12px;line-height:1.5;background:var(--panel);border-radius:12px;padding:12px;margin:12px 0;max-height:60vh;overflow:auto"></pre>
 <section id="sc" aria-label="台本"></section>
 <audio id="au" loop playsinline></audio>
 
@@ -115,6 +116,8 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
 {
 const $=id=>document.getElementById(id);
 const st={len:"30",mood:"classic",pick:"hits",svc:"mock"};
+/* 動作ログ：iPhoneで止まる場所を調べるため。画面の「動作ログ」で表示（最新が上） */
+const LOGS=[];const lg=m=>{const d=new Date();LOGS.unshift(String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+"."+String(d.getMilliseconds()).padStart(3,"0").slice(0,1)+" "+m);if(LOGS.length>80)LOGS.pop();const e=document.getElementById("log");if(e&&e.style.display!=="none")e.textContent=LOGS.join("\n")};
 try{Object.assign(st,JSON.parse(localStorage.getItem("twr")||"{}"))}catch(e){}
 const L={len:{15:"ショート3曲",30:"レギュラー6曲",60:"ロング9曲"},mood:{auto:"おまかせ",classic:"王道FM・懐かしい雰囲気",night:"深夜の落ち着いたFM",bright:"明るくテンポの良いFM"},pick:{hits:"年間ヒット曲を中心に",hidden:"隠れた名曲も混ぜる",mix:"ジャンルを幅広くミックス"}};
 
@@ -324,7 +327,7 @@ function render(){const s=prog[idx];if(!s)return;if($("sc").classList.contains("
  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:"DJミナト",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
-function start(i){token++;clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
+function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
  const s=prog[idx];chunk=0;mPos=0;render();setFill(0);
  if(s.type==="talk"){chunks=s.text.split(/(?<=[。！])/).filter(x=>x.trim());au.src=bedOn?bed():SIL;if(playing){au.play().catch(()=>{});speak()}}
  else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
@@ -332,13 +335,13 @@ function start(i){token++;clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.ca
 /* ジングル：jingles/フォルダの音源を流す。読めないときは作った音で代用 */
 function playJingle(kind){const my=token;au.loop=false;let done=false;
  const next=()=>{if(done||my!==token)return;done=true;au.loop=true;au.onended=au.onerror=null;setTimeout(()=>{if(my===token&&playing)start(idx+1)},250)};
- au.onended=next;au.onerror=()=>{au.onerror=null;au.src=chime();au.play().catch(next)};
- au.src="jingles/"+kind+".mp3";if(playing)au.play().catch(()=>{au.src=chime();au.play().catch(next)});
- setTimeout(next,7000)}
+ au.onended=()=>{lg("ジングル終わり");next()};au.onerror=()=>{lg("ジングル読めず→チャイム");au.onerror=null;au.src=chime();au.play().catch(e=>{lg("チャイム再生失敗 "+e.name);next()})};
+ au.src="jingles/"+kind+".mp3";if(playing)au.play().then(()=>lg("ジングル再生開始")).catch(e=>{lg("ジングル再生失敗 "+e.name);au.src=chime();au.play().catch(e2=>{lg("チャイム再生失敗 "+e2.name);next()})});
+ setTimeout(()=>{if(!done)lg("ジングル7秒で打ち切り");next()},7000)}
 let CHIME=null;function chime(){return CHIME||(CHIME=wav(3,t=>{const a=t<1.5?Math.exp(-t*2.5)*Math.sin(2*Math.PI*784*t):0,b=t>.3?Math.exp(-(t-.3)*2.2)*Math.sin(2*Math.PI*1174.7*t):0;return (a+b)*.2}))}
 /* iPhoneは「画面をタップした直後」でないと読み上げを始めさせない。放送開始のタップの瞬間に、無音で短く読ませて許可をもらっておく */
 let ttsReady=false,primeUntil=0;
-function primeTTS(){if(!sy||ttsReady)return;try{const u=new SpeechSynthesisUtterance("。");u.lang="ja-JP";u.volume=0;sy.speak(u);ttsReady=true;primeUntil=Date.now()+1500}catch(e){}}
+function primeTTS(){if(!sy||ttsReady)return;lg("読み上げの準備（タップ時）");try{const u=new SpeechSynthesisUtterance("。");u.lang="ja-JP";u.volume=0;sy.speak(u);ttsReady=true;primeUntil=Date.now()+1500}catch(e){}}
 /* iPhoneは「一文を読み終わった」合図（onend）を送らないことがある。合図が来なくても、声が止まったのを見張って次の文へ進む。
    読み上げの部品は捨てられないように変数に持っておく（捨てられると合図が来なくなる） */
 let speakU=null;
@@ -348,15 +351,15 @@ function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";if(!sy){f
  const M=em();u.rate={classic:.95,night:.88,bright:1.04}[M];u.pitch={classic:.95,night:.85,bright:1.1}[M];
  let began=false,done=false;const t0=Date.now();
  const next=()=>{if(done)return;done=true;clearInterval(iv);if(my!==token||!playing)return;speak.retried=false;chunk++;setFill(chunk/chunks.length);const gap={classic:550,night:850,bright:350}[em()]*(chunk>=chunks.length?2:1);setTimeout(()=>{if(my===token&&playing)speak()},gap)};
- u.onstart=()=>{began=true;$("msg").textContent=""};
- u.onend=next;
- const iv=setInterval(()=>{if(my!==token||done){clearInterval(iv);return}if(sy.speaking)began=true;else if(began&&!sy.pending&&Date.now()-t0>400)next()},250);
- setTimeout(()=>{if(my!==token||!playing||began||done||sy.speaking)return;if(!speak.retried){speak.retried=true;done=true;clearInterval(iv);sy.cancel();speak()}else $("cap").textContent="声が出ないときは、❚❚ を押してから ▶ を押してください"},4000);
- u.onerror=e=>{if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};sy.speak(u)}
+ u.onstart=()=>{began=true;lg("読み始め："+u.text.slice(0,12))};
+ u.onend=()=>{lg("読み終わり合図");next()};
+ const iv=setInterval(()=>{if(my!==token||done){clearInterval(iv);return}if(sy.speaking)began=true;else if(began&&!sy.pending&&Date.now()-t0>400){lg("声が止まったのを検知→次へ");next()}},250);
+ setTimeout(()=>{if(my!==token||!playing||began||done||sy.speaking)return;if(!speak.retried){lg("4秒声が出ない→読み直し");speak.retried=true;done=true;clearInterval(iv);sy.cancel();speak()}else $("cap").textContent="声が出ないときは、❚❚ を押してから ▶ を押してください"},4000);
+ u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
 function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
-function play(){if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();speak()}else svc().play();render()}
-function pause(){if(!playing)return;playing=false;au.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();token++;if(sy)sy.cancel();render()}
+function play(){lg("再生");if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();speak()}else svc().play();render()}
+function pause(){lg("一時停止");if(!playing)return;playing=false;au.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();token++;if(sy)sy.cancel();render()}
 function finish(){playing=false;au.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶"}
 $("go").addEventListener("click",()=>{primeTTS();withData(()=>{if(!prog.length)prog=build();saveYear(DATA.year);document.body.classList.add("on");playing=true;start(0);scrollTo(0,0)})});
 $("pp").addEventListener("click",()=>{primeTTS();if(idx>=prog.length){playing=true;start(0);return}playing?pause():play()});
@@ -367,12 +370,14 @@ $("again").addEventListener("click",()=>{pause();primeTTS();prog=build();saveYea
 /* iPhoneは読み上げが始まるときなどに、自分で「一時停止→再生」を一瞬送ってくることがある。
    そのまま止めると文の頭から読み直して「二回読んだ」ように聞こえるので、0.7秒以内に再生が来たら止めずに続ける */
 let sysPause=null;
-const extPause=()=>{if(!playing||sysPause)return;sysPause=setTimeout(()=>{sysPause=null;pause()},700)};
-const extPlay=()=>{if(sysPause){clearTimeout(sysPause);sysPause=null;au.play().catch(()=>{});return}play()};
+const extPause=()=>{lg("外から一時停止の合図");if(!playing||sysPause)return;sysPause=setTimeout(()=>{sysPause=null;pause()},700)};
+const extPlay=()=>{lg("外から再生の合図");if(sysPause){clearTimeout(sysPause);sysPause=null;au.play().catch(()=>{});return}play()};
 if("mediaSession" in navigator){const ms=navigator.mediaSession;
  [["play",extPlay],["pause",extPause],["nexttrack",()=>start(idx+1)],["previoustrack",()=>start(Math.max(0,idx-1))]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
+au.addEventListener("play",()=>lg("裏の音が鳴り始めた"));
+document.addEventListener("visibilitychange",()=>lg("画面 "+(document.hidden?"非表示":"表示")));
 /* 再生中なのに端末側で裏の音（無音・BGM）が止められたら、少し待ってから流し直す（ジングルの終わりは除く） */
-au.addEventListener("pause",()=>{const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s&&s.type!=="jingle")au.play().catch(()=>{})},400)});
+au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s&&s.type!=="jingle")au.play().catch(()=>{})},400)});
 if(sy)sy.onvoiceschanged=()=>{};
 function script(){if(!DATA)return;const pr=document.body.classList.contains("on")?prog:(prog.length?prog:(prog=build()));let h="",last="";
  pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}
@@ -393,6 +398,7 @@ $("bedt").addEventListener("click",()=>{bedOn=!bedOn;try{localStorage.setItem("t
  const s=prog[idx];if(s&&s.type==="talk"){au.src=bedOn?bed():SIL;if(playing)au.play().catch(()=>{})}});
 $("capt").addEventListener("click",()=>{capOn=!capOn;try{localStorage.setItem("twrcap",capOn?"1":"0")}catch(e){}capPaint()});capPaint();
 document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",()=>{prog=[];if($("sc").classList.contains("open"))withData(script)}));
+$("logb").addEventListener("click",()=>{const e=$("log");const o=e.style.display==="none";e.style.display=o?"block":"none";$("logb").textContent=o?"動作ログを閉じる":"動作ログ";if(o){e.textContent=LOGS.join("\n")||"（まだ記録なし）";e.scrollIntoView({behavior:"smooth"})}});
 paint();
 }
 </script>

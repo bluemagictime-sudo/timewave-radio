@@ -353,7 +353,8 @@ function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";if(!sy){f
  const next=()=>{if(done)return;done=true;clearInterval(iv);if(my!==token||!playing)return;speak.retried=false;chunk++;setFill(chunk/chunks.length);const gap={classic:550,night:850,bright:350}[em()]*(chunk>=chunks.length?2:1);setTimeout(()=>{if(my===token&&playing)speak()},gap)};
  u.onstart=()=>{began=true;lg("読み始め："+u.text.slice(0,12))};
  u.onend=()=>{lg("読み終わり合図");next()};
- const iv=setInterval(()=>{if(my!==token||done){clearInterval(iv);return}if(sy.speaking)began=true;else if(began&&!sy.pending&&Date.now()-t0>400){lg("声が止まったのを検知→次へ");next()}},250);
+ const lim=6000+chunks[chunk].length*350/u.rate;
+ const iv=setInterval(()=>{if(my!==token||done){clearInterval(iv);return}if(Date.now()-t0>lim){lg("声が止まったまま→次の文へ");sy.cancel();next();return}if(sy.speaking)began=true;else if(began&&!sy.pending&&Date.now()-t0>400){lg("声が止まったのを検知→次へ");next()}},250);
  setTimeout(()=>{if(my!==token||!playing||began||done||sy.speaking)return;if(!speak.retried){lg("4秒声が出ない→読み直し");speak.retried=true;done=true;clearInterval(iv);sy.cancel();speak()}else $("cap").textContent="声が出ないときは、❚❚ を押してから ▶ を押してください"},4000);
  u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};lastSpeak=Date.now();sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
@@ -377,7 +378,7 @@ if("mediaSession" in navigator){const ms=navigator.mediaSession;
 au.addEventListener("play",()=>lg("裏の音が鳴り始めた"));
 document.addEventListener("visibilitychange",()=>lg("画面 "+(document.hidden?"非表示":"表示")));
 /* 再生中なのに端末側で裏の音（無音・BGM・ジングル）が止められたら、少し待ってから流し直す（最後まで鳴り終わったときは除く） */
-au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});
+au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){if(s.type==="talk"&&sy&&(sy.speaking||sy.pending)){lg("トーク中なので裏の音は流し直さない");return}lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});
 if(sy)sy.onvoiceschanged=()=>{};
 function script(){if(!DATA)return;const pr=document.body.classList.contains("on")?prog:(prog.length?prog:(prog=build()));let h="",last="";
  pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}

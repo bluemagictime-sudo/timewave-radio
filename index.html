@@ -339,14 +339,20 @@ let CHIME=null;function chime(){return CHIME||(CHIME=wav(3,t=>{const a=t<1.5?Mat
 /* iPhoneは「画面をタップした直後」でないと読み上げを始めさせない。放送開始のタップの瞬間に、無音で短く読ませて許可をもらっておく */
 let ttsReady=false,primeUntil=0;
 function primeTTS(){if(!sy||ttsReady)return;try{const u=new SpeechSynthesisUtterance("。");u.lang="ja-JP";u.volume=0;sy.speak(u);ttsReady=true;primeUntil=Date.now()+1500}catch(e){}}
+/* iPhoneは「一文を読み終わった」合図（onend）を送らないことがある。合図が来なくても、声が止まったのを見張って次の文へ進む。
+   読み上げの部品は捨てられないように変数に持っておく（捨てられると合図が来なくなる） */
+let speakU=null;
 function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";if(!sy){fake(my);return}
  if(chunk>=chunks.length){start(idx+1);return}
- const u=new SpeechSynthesisUtterance(yomi(chunks[chunk]));u.lang="ja-JP";const v=voice();if(v)u.voice=v;
+ const u=new SpeechSynthesisUtterance(yomi(chunks[chunk]));u.lang="ja-JP";const v=voice();if(v)u.voice=v;speakU=u;
  const M=em();u.rate={classic:.95,night:.88,bright:1.04}[M];u.pitch={classic:.95,night:.85,bright:1.1}[M];
- let began=false;u.onstart=()=>{began=true;$("msg").textContent=""};
- setTimeout(()=>{if(my!==token||!playing||began||sy.speaking)return;if(!speak.retried){speak.retried=true;sy.cancel();speak()}else $("cap").textContent="声が出ないときは、❚❚ を押してから ▶ を押してください"},4000);
- u.onend=()=>{if(my!==token||!playing)return;speak.retried=false;chunk++;setFill(chunk/chunks.length);const gap={classic:550,night:850,bright:350}[em()]*(chunk>=chunks.length?2:1);setTimeout(()=>{if(my===token&&playing)speak()},gap)};
- u.onerror=e=>{if(my!==token||e.error==="interrupted"||e.error==="canceled")return;chunk++;speak()};sy.speak(u)}
+ let began=false,done=false;const t0=Date.now();
+ const next=()=>{if(done)return;done=true;clearInterval(iv);if(my!==token||!playing)return;speak.retried=false;chunk++;setFill(chunk/chunks.length);const gap={classic:550,night:850,bright:350}[em()]*(chunk>=chunks.length?2:1);setTimeout(()=>{if(my===token&&playing)speak()},gap)};
+ u.onstart=()=>{began=true;$("msg").textContent=""};
+ u.onend=next;
+ const iv=setInterval(()=>{if(my!==token||done){clearInterval(iv);return}if(sy.speaking)began=true;else if(began&&!sy.pending&&Date.now()-t0>400)next()},250);
+ setTimeout(()=>{if(my!==token||!playing||began||done||sy.speaking)return;if(!speak.retried){speak.retried=true;done=true;clearInterval(iv);sy.cancel();speak()}else $("cap").textContent="声が出ないときは、❚❚ を押してから ▶ を押してください"},4000);
+ u.onerror=e=>{if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
 function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
 function play(){if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();speak()}else svc().play();render()}

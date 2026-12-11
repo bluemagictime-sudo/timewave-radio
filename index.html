@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIME WAVE RADIO</title>
+<meta name="claude:search" content="架空のFMラジオ番組を年代を選んで聴く試作プレイヤー。台本の全文表示と、再生中の字幕表示もできる。1990〜2005年を収録し、曲と話題は聴くたびにランダムに組み替わる。コーナーの区切りにジングルが鳴り、架空のリスナーのお便りを1通紹介し、前回聴いた年からの時間移動をひと言添える。あいさつと曲紹介は聴いている時刻に合わせて変わり、おまかせを選ぶと朝は明るく夜は落ち着いた番組になる。読みの難しい人名や曲名は読み方を補って読み上げる。一年を冬から年の瀬まで季節の順にめぐり、その季節の出来事と曲を紹介する。重いニュースのあとには落ち着いた曲が流れる。DJトークの後ろには小さなBGMが流れる。年・番組の長さ・DJの雰囲気・選曲方針・曲を流すサービス（いまはモック音源のみ、YouTubeなどは準備中）を選び、ブラウザの音声でDJトークを再生し、曲の部分はモック音源で流れる。カーラジオのチューナーのような暗い画面に大きな再生ボタンがある、ドライブ向けの時代旅行ラジオ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Oxanium:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 深夜のドライブ、懐かしく落ち着いた
+   IDEA: 90年代カーステレオのFMチューナー。年＝周波数
+   PICTURE: 横長の目盛りダイヤルと赤い針、LCDの表示窓
+   COLOUR and TYPE: 墨色の筐体、LCDの淡い光、赤い針 / Oxanium＋Zen Kaku Gothic New
+   LAYOUT: 上にチューナー、下に設定。再生中は大ボタンの運転画面 */
+:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#0f1112);--panel:light-dark(#d9d5cc,#191c1e);--lcd:light-dark(#1d2a24,#0b1310);--glow:#bfe8cf;--ink:light-dark(#16181a,#e8ebe8);--mute:light-dark(#5b5f5c,#9aa29e);--needle:#ff4b2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--needle);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.logo{font:700 clamp(28px,6vw,44px)/1.05 Oxanium,sans-serif;letter-spacing:.02em;margin:0}
+.sub{color:var(--mute);font-size:14px}
+.tuner{background:var(--lcd);border-radius:18px;padding:18px 18px 14px;color:var(--glow);box-shadow:inset 0 2px 0 #ffffff14,0 14px 30px #0005}
+.lcd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.freq{font:700 clamp(56px,14vw,104px)/1 Oxanium,sans-serif;text-shadow:0 0 18px #bfe8cf55}
+.freq small{font-size:.28em;margin-left:6px;opacity:.75}
+.prev{font-size:14px;opacity:.85;max-width:30em}
+.dial{position:relative;height:64px;margin-top:14px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
+</style>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v0.1</span></header>
+<section class="tuner" aria-label="年代チューナー">
+  <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
+  <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
+  <input type="range" id="year" min="1950" max="2026" value="1995" aria-label="放送する年代">
+</section>
+
+<style>
+.opts{display:grid;gap:18px;margin-top:22px}
+.grp h2{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:48px;padding:8px 16px;border-radius:12px;border:1.5px solid light-dark(#b9b4a9,#30363a);background:var(--panel);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.45}
+.seg button small{display:block;font-size:13px;color:inherit;opacity:.8}
+.go{margin-top:24px;width:100%;min-height:68px;border:0;border-radius:16px;background:var(--needle);color:#fff;font-size:22px;font-weight:900}
+.go:disabled{background:var(--panel);color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px}
+.chk input{width:22px;height:22px;accent-color:var(--needle)}
+</style>
+<section class="opts" id="setup">
+  <div class="grp"><h2>番組の長さ（季節をめぐる順番は同じ）</h2><div class="seg" data-k="len"><button data-v="15">ショート（3曲）</button><button data-v="30">レギュラー（6曲）</button><button data-v="60">ロング（9曲）</button></div></div>
+  <div class="grp"><h2>DJの雰囲気</h2><div class="seg" data-k="mood"><button data-v="auto">おまかせ（時間帯に合わせる）</button><button data-v="classic">王道FM・懐かしい雰囲気</button><button data-v="night">深夜の落ち着いたFM</button><button data-v="bright">明るくテンポの良いFM</button></div></div>
+  <div class="grp"><h2>選曲方針</h2><div class="seg" data-k="pick"><button data-v="hits">年間ヒット曲を中心に</button><button data-v="hidden">隠れた名曲も混ぜる</button><button data-v="mix">ジャンルを幅広くミックス</button></div></div>
+  <div class="grp"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="mock">モック音源<small>テスト用</small></button><button data-v="youtube" disabled>YouTube<small>準備中</small></button><button data-v="spotify" disabled>Spotify<small>準備中</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div></div>
+  <p class="note" style="margin:0">冬から年の瀬まで、一年を季節の順にめぐります。出来事は月の順に、曲はその季節によく聴かれていた曲を選びます。組み合わせは聴くたびに変わります。</p>
+  <label class="chk"><input type="checkbox" id="short" checked>お試しモード（曲を30秒に短縮）</label>
+</section>
+<button class="go" id="go">放送開始</button>
+<div class="tools" id="t1"><button id="scb">台本を読む</button><button id="shuf">組み替える</button></div>
+<p class="note">番組で紹介するリスナーのお便りは、当時の雰囲気を伝えるための架空のものです。</p>
+<p class="note" id="msg">いまは1990〜2005年の台本が入っています（各年、話題と曲を毎回ランダムに組み替え）。曲の部分は本物の曲ではなく、雰囲気だけのモック音源です。DJの声は端末の読み上げ音声です。</p>
+
+<style>
+#player{display:none}
+body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t1,body.on .tuner input{display:none}
+.now{margin-top:20px;background:var(--panel);border-radius:18px;padding:20px}
+.corner{font:700 clamp(30px,8vw,48px)/1.1 Oxanium,"Zen Kaku Gothic New",sans-serif;margin:0}
+.what{font-size:18px;margin:6px 0 14px;min-height:1.6em}
+.bar{height:14px;border-radius:7px;background:light-dark(#c3beb3,#2a2f32);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--needle);transition:width .5s linear}
+.time{display:flex;justify-content:space-between;font:500 14px Oxanium,sans-serif;color:var(--mute);margin-top:6px}
+.ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px;margin-top:18px}
+.ctl button{min-height:96px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);font-size:20px;font-weight:900}
+.ctl #pp{background:var(--needle);color:#fff;font-size:28px}
+.next{margin-top:16px;font-size:17px}.next b{color:var(--mute);font-weight:700;margin-right:8px}
+.list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:4px}
+.list li{display:flex;gap:12px;padding:8px 10px;border-radius:10px;font-size:15px;color:var(--mute)}
+.list li.cur{background:var(--panel);color:var(--ink);font-weight:700}.list li span:first-child{font-family:Oxanium,sans-serif;width:3.5em;flex:none}
+.cap{font-size:clamp(20px,4.6vw,26px);line-height:1.6;font-weight:700;min-height:3.2em;margin:0 0 14px}
+.cap.off{display:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tools button,.back{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--mute);background:none;color:var(--ink)}
+#sc{display:none;margin-top:20px}#sc.open{display:block}
+#sc h3{font:700 18px Oxanium,"Zen Kaku Gothic New",sans-serif;margin:22px 0 6px;color:var(--needle)}
+#sc p{margin:0 0 10px;max-width:40em}#sc p.m{color:var(--mute)}#sc p.cur{background:var(--panel);border-radius:8px;padding:4px 8px}
+.back{margin-top:18px;min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--mute);background:none;color:var(--ink)}
+</style>
+<section id="player" aria-live="polite">
+  <div class="now">
+    <p class="corner" id="corner">OPENING</p>
+    <p class="what" id="what"></p>
+    <p class="cap" id="cap"></p>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="time"><span id="tpos">コーナー 1 / 7</span><span id="tall">番組 0%</span></div>
+    <div class="ctl"><button id="bk" aria-label="前のコーナー">◀◀</button><button id="pp" aria-label="再生・一時停止">❚❚</button><button id="sk" aria-label="次へスキップ">▶▶</button></div>
+    <p class="next" id="next"></p>
+  </div>
+  <div class="tools"><button id="capt">字幕：オン</button><button id="bedt">トークBGM：オン</button><button id="jint">ジングル：オン</button><button id="scb2">台本を全部読む</button><button id="again">別の年をもう一度</button></div>
+  <ol class="list" id="list"></ol>
+  <button class="back" id="stop">番組を終了して設定に戻る</button>
+</section>
+<section id="sc" aria-label="台本"></section>
+<audio id="au" loop playsinline></audio>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={len:"30",mood:"classic",pick:"hits",svc:"mock"};
+try{Object.assign(st,JSON.parse(localStorage.getItem("twr")||"{}"))}catch(e){}
+const L={len:{15:"ショート3曲",30:"レギュラー6曲",60:"ロング9曲"},mood:{auto:"おまかせ",classic:"王道FM・懐かしい雰囲気",night:"深夜の落ち着いたFM",bright:"明るくテンポの良いFM"},pick:{hits:"年間ヒット曲を中心に",hidden:"隠れた名曲も混ぜる",mix:"ジャンルを幅広くミックス"}};
+
+/* ---- 台本データは years/年.json（年ごとに読み込み）。本番はAIが生成 ---- */
+/* 時間帯：朝5-10時 / 昼10-17時 / 夜17-23時 / 深夜23-5時（聴いている端末の時刻） */
+const tod=()=>{const h=new Date().getHours();return h>=5&&h<10?"am":h<17&&h>=10?"noon":h>=17&&h<23?"eve":"late"};
+/* おまかせ：朝は明るく、昼は王道、夜は王道で少しゆっくり、深夜は深夜FM */
+const AUTO={am:"bright",noon:"classic",eve:"classic",late:"night"};
+const em=()=>st.mood==="auto"?AUTO[tod()]:st.mood;
+/* 時間帯による曲の傾向（弱いルール）。p=その傾向を優先する確率 */
+const TPREF={am:{w:"b",p:.6},noon:null,eve:{w:"c",p:.55},late:{w:"c",p:.6}};
+/* 再生履歴（この端末に保存）。PC版ではサーバーのSQLiteに置き換える */
+const lastYear=()=>{try{const v=JSON.parse(localStorage.getItem("twrhist")||"null");return v&&v.year?+v.year:null}catch(e){return null}};
+const saveYear=y=>{try{localStorage.setItem("twrhist",JSON.stringify({year:y,at:Date.now()}))}catch(e){}};
+let jOn=true;try{jOn=localStorage.getItem("twrjin")!=="0"}catch(e){}
+const HI={am:["おはようございます。","おはようございます。いい朝ですね。","おはようございます。今日も一日が始まりますね。"],
+ noon:["こんにちは。","こんにちは。午後のひととき、いかがお過ごしですか。","こんにちは。お昼休みの方もいらっしゃるでしょうか。"],
+ eve:["こんばんは。","こんばんは。一日おつかれさまでした。","こんばんは。お仕事帰りの車の中で聴いている方もいるでしょうか。"],
+ late:["こんばんは。夜も更けてきましたね。","こんな遅い時間まで、おつかれさまです。","こんばんは。静かな夜に、ようこそ。"]};
+const ME={classic:"タイムウェーブ・レディオ、DJのミナトです。",night:"タイムウェーブ・レディオ、ミナトです。今夜もゆっくり、お付き合いください。",bright:"タイムウェーブ・レディオ、DJのミナトです！今日も元気にいきましょう！"};
+const helloT=m=>{const t=tod();let me=ME[m];if(m==="night"&&(t==="am"||t==="noon"))me="タイムウェーブ・レディオ、ミナトです。ゆっくり、お付き合いください。";return pickOne(HI[t])+me};
+const BYEW={am:"いってらっしゃい。よい一日を。",noon:"午後もどうぞ、よい時間をお過ごしください。",eve:"今夜もゆっくり、お休みください。",late:"おやすみなさい。"};
+const byeT=m=>"また次の時代で、お会いしましょう。"+BYEW[tod()]+(m==="bright"?"ミナトでした！":"お相手は、ミナトでした。");
+const AV=[1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005];
+let DATA=null,LOADING=null;
+function load(y){if(DATA&&DATA.year===y)return Promise.resolve(DATA);
+ if(LOADING&&LOADING.y===y)return LOADING.p;
+ const p=fetch("years/"+y+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(+$("year").value===y)DATA=d;return d});LOADING={y,p};return p}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cut=s=>s[1]+"で、"+s[0]+"。";
+/* 毎回ランダム：話題は各5〜7種から、曲は選曲方針の系統を中心に（約3分の2）ほかから混ぜる */
+const YOMI=[["NANA starring MIKA NAKASHIMA", "ナナ・スターリング・ミカ・ナカシマ"], ["THE POINT OF LOVERS' NIGHT", "ザ・ポイント・オブ・ラバーズ・ナイト"], ["Can't Stop Fallin' in Love", "キャント・ストップ・フォーリン・イン・ラブ"], ["There will be love there", "ゼア・ウィル・ビー・ラブ・ゼア"], ["Love, Day After Tomorrow", "ラブ、デイ・アフター・トゥモロー"], ["Always (A song for love)", "オールウェイズ、ア・ソング・フォー・ラブ"], ["ASIAN KUNG-FU GENERATION", "アジアン・カンフー・ジェネレーション"], ["友だちへ 〜Say What You Will〜", "ともだちへ、セイ・ワット・ユー・ウィル"], ["hide with Spread Beaver", "ヒデ・ウィズ・スプレッド・ビーバー"], ["Dreaming I was dreaming", "ドリーミング・アイ・ワズ・ドリーミング"], ["Mr.Moonlight 〜愛のビッグバンド〜", "ミスター・ムーンライト、あいのビッグバンド"], ["REIRA starring YUNA ITO", "レイラ・スターリング・ユナ・イトウ"], ["If We Hold On Together", "イフ・ウィ・ホールド・オン・トゥギャザー"], ["Good-bye My Loneliness", "グッバイ・マイ・ロンリネス"], ["Can You Keep A Secret?", "キャン・ユー・キープ・ア・シークレット"], ["KNOCKIN' ON YOUR DOOR", "ノッキン・オン・ユア・ドア"], ["Swallowtail Butterfly", "スワロウテイル・バタフライ"], ["Everything (It's you)", "エブリシング、イッツ・ユー"], ["Wanna Be A Dreammaker", "ワナ・ビー・ア・ドリームメイカー"], ["Movin' on without you", "ムービン・オン・ウィズアウト・ユー"], ["Tomorrow never knows", "トゥモロー・ネバー・ノウズ"], ["Happy Happy Greeting", "ハッピー・ハッピー・グリーティング"], ["GLOBAL COMMUNICATION", "グローバル・コミュニケーション"], ["the brilliant green", "ザ・ブリリアント・グリーン"], ["LOVE ME, I LOVE YOU", "ラブ・ミー、アイ・ラブ・ユー"], ["Easy Come, Easy Go!", "イージー・カム、イージー・ゴー"], ["Overnight Sensation", "オーバーナイト・センセーション"], ["Every Little Thing", "エブリ・リトル・シング"], ["篠原涼子 with t.komuro", "しのはらりょうこ・ウィズ・ティー・コムロ"], ["CAN YOU CELEBRATE?", "キャン・ユー・セレブレイト"], ["WHITE SILENT NIGHT", "ホワイト・サイレント・ナイト"], ["LA・LA・LA LOVE SONG", "ラ・ラ・ラ・ラブ・ソング"], ["恋をしようよ Yeah! Yeah!", "こいをしようよ、イェー・イェー"], ["Sons and Daughters", "サンズ・アンド・ドーターズ"], ["You're my sunshine", "ユア・マイ・サンシャイン"], ["a walk in the park", "ア・ウォーク・イン・ザ・パーク"], ["Point of No Return", "ポイント・オブ・ノー・リターン"], ["PRINCESS PRINCESS", "プリンセス・プリンセス"], ["THE YELLOW MONKEY", "ザ・イエロー・モンキー"], ["【es】〜Theme of es〜", "エス、テーマ・オブ・エス"], ["TIME TO COUNTDOWN", "タイム・トゥ・カウントダウン"], ["OH MY LITTLE GIRL", "オー・マイ・リトル・ガール"], ["CRAZY GONNA CRAZY", "クレイジー・ゴナ・クレイジー"], ["Summer Heartbreak", "サマー・ハートブレイク"], ["Spiritual Message", "スピリチュアル・メッセージ"], ["Wanderin' Destiny", "ワンダリン・デスティニー"], ["LOVE IS ALL MUSIC", "ラブ・イズ・オール・ミュージック"], ["I HAVE NEVER SEEN", "アイ・ハブ・ネバー・シーン"], ["PIECES OF A DREAM", "ピーシズ・オブ・ア・ドリーム"], ["Way of Difference", "ウェイ・オブ・ディファレンス"], ["DREAMS COME TRUE", "ドリームズ・カム・トゥルー"], ["TK presents こねっと", "ティーケー・プレゼンツ・こねっと"], ["PIECE OF MY WISH", "ピース・オブ・マイ・ウィッシュ"], ["GOING GOING HOME", "ゴーイング・ゴーイング・ホーム"], ["ALL MY TRUE LOVE", "オール・マイ・トゥルー・ラブ"], ["太陽のKomachi Angel", "たいようのコマチ・エンジェル"], ["Hello, my friend", "ハロー、マイ・フレンド"], ["Wherever you are", "ウェアエバー・ユー・アー"], ["Hey Hey おおきに毎度あり", "ヘイ・ヘイ・おおきにまいどあり"], ["Chase the Chance", "チェイス・ザ・チャンス"], ["To Love You More", "トゥ・ラブ・ユー・モア"], ["How to be a Girl", "ハウ・トゥ・ビー・ア・ガール"], ["Sunny Day Sunday", "サニー・デイ・サンデー"], ["Lifetime Respect", "ライフタイム・リスペクト"], ["そうだ! We're ALIVE", "そうだ、ウィー・アー・アライブ"], ["AMBITIOUS JAPAN!", "アンビシャス・ジャパン"], ["THE BLUE HEARTS", "ザ・ブルーハーツ"], ["H Jungle with t", "エイチ・ジャングル・ウィズ・ティー"], ["My Little Lover", "マイ・リトル・ラバー"], ["LADY NAVIGATION", "レディ・ナビゲーション"], ["WOW WAR TONIGHT", "ワウ・ウォー・トゥナイト"], ["YOU ARE THE ONE", "ユー・アー・ザ・ワン"], ["Joy to the love", "ジョイ・トゥ・ザ・ラブ"], ["愛しい人よGood Night", "いとしいひとよ、グッド・ナイト"], ["Choo Choo TRAIN", "チュー・チュー・トレイン"], ["You're the Only", "ユア・ザ・オンリー"], ["Body Feels EXIT", "ボディ・フィールズ・イグジット"], ["Feel Like dance", "フィール・ライク・ダンス"], ["Don't wanna cry", "ドント・ワナ・クライ"], ["Hate tell a lie", "ヘイト・テル・ア・ライ"], ["Give me a Shake", "ギブ・ミー・ア・シェイク"], ["Face the change", "フェイス・ザ・チェンジ"], ["forbidden lover", "フォービドゥン・ラバー"], ["Addicted To You", "アディクテッド・トゥ・ユー"], ["Stay by my side", "ステイ・バイ・マイ・サイド"], ["CHAGE&ASKAで、if。", "チャゲ・アンド・アスカで、イフ。"], ["BUMP OF CHICKEN", "バンプ・オブ・チキン"], ["You Go Your Way", "ユー・ゴー・ユア・ウェイ"], ["IT'S SHOWTIME!!", "イッツ・ショータイム"], ["BANG!BANG!バカンス!", "バン・バン・バカンス"], ["BLACK BISCUITS", "ブラック・ビスケッツ"], ["T.M.Revolution", "ティー・エム・レボリューション"], ["with ナオミ・キャンベル", "ウィズ・ナオミ・キャンベル"], ["BOY MEETS GIRL", "ボーイ・ミーツ・ガール"], ["LOVE LOVE LOVE", "ラブ・ラブ・ラブ"], ["HEAVEN'S DRIVE", "ヘブンズ・ドライブ"], ["SUPER MONKEY'S", "スーパーモンキーズ"], ["晴天を誉めるなら夕暮れを待て", "せいてんをほめるならゆうぐれをまて"], ["HURRY GO ROUND", "ハリー・ゴー・ラウンド"], ["Wednesday Moon", "ウェンズデイ・ムーン"], ["innocent world", "イノセント・ワールド"], ["Don't Leave Me", "ドント・リーブ・ミー"], ["survival dAnce", "サバイバル・ダンス"], ["no no cry more", "ノー・ノー・クライ・モア"], ["It's only love", "イッツ・オンリー・ラブ"], ["everybody goes", "エブリバディ・ゴーズ"], ["Don't you see!", "ドント・ユー・シー"], ["Go! Go! Heaven", "ゴー・ゴー・ヘブン"], ["For the moment", "フォー・ザ・モーメント"], ["抱いてHOLD ON ME!", "だいてホールド・オン・ミー"], ["LOVE 〜Destiny〜", "ラブ、デスティニー"], ["a song is born", "ア・ソング・イズ・ボーン"], ["Endless sorrow", "エンドレス・ソロウ"], ["ミニモニ。じゃんけんぴょん!", "ミニモニ、じゃんけんぴょん"], ["L'Arc〜en〜Ciel", "ラルク・アン・シエル"], ["JITTERIN'JINN", "ジッタリン・ジン"], ["FIELD OF VIEW", "フィールド・オブ・ビュー"], ["EAST END×YURI", "イースト・エンド・プラス・ユリ"], ["JUDY AND MARY", "ジュディ・アンド・マリー"], ["YEN TOWN BAND", "イェン・タウン・バンド"], ["MIDNIGHT TAXI", "ミッドナイト・タクシー"], ["JEALOUSYを眠らせて", "ジェラシーをねむらせて"], ["END OF SORROW", "エンド・オブ・ソロウ"], ["MADE IN JAPAN", "メイド・イン・ジャパン"], ["Hysteric Blue", "ヒステリック・ブルー"], ["HIGH PRESSURE", "ハイ・プレッシャー"], ["HOTEL PACIFIC", "ホテル・パシフィック"], ["大事MANブラザーズバンド", "だいじまんブラザーズバンド"], ["Another Orion", "アナザー・オリオン"], ["MajiでKoiする5秒前", "マジでこいするごびょうまえ"], ["my graduation", "マイ・グラデュエーション"], ["Forever yours", "フォーエバー・ユアーズ"], ["My first love", "マイ・ファースト・ラブ"], ["Grateful Days", "グレイトフル・デイズ"], ["youthful days", "ユースフル・デイズ"], ["ZERO LANDMINE", "ゼロ・ランドマイン"], ["No way to say", "ノー・ウェイ・トゥ・セイ"], ["ALWAYS 三丁目の夕日", "オールウェイズ、さんちょうめのゆうひ"], ["GLAMOROUS SKY", "グラマラス・スカイ"], ["ENDLESS STORY", "エンドレス・ストーリー"], ["LOVE PHANTOM", "ラブ・ファントム"], ["BEAT EMOTION", "ビート・エモーション"], ["WHITE BREATH", "ホワイト・ブレス"], ["DIVE TO BLUE", "ダイブ・トゥ・ブルー"], ["NEO UNIVERSE", "ネオ・ユニバース"], ["Forever Love", "フォーエバー・ラブ"], ["Hello, Again", "ハロー、アゲイン"], ["Mémento-Mori", "メメント・モリ"], ["Is this love", "イズ・ディス・ラブ"], ["Time goes by", "タイム・ゴーズ・バイ"], ["lose control", "ルーズ・コントロール"], ["Winter,again", "ウィンター、アゲイン"], ["Boys & Girls", "ボーイズ・アンド・ガールズ"], ["Life goes on", "ライフ・ゴーズ・オン"], ["It Takes Two", "イット・テイクス・トゥー"], ["Winter Bells", "ウィンター・ベルズ"], ["ORANGE RANGE", "オレンジレンジ"], ["nobodyknows+", "ノーバディノウズ"], ["恋愛レボリューション21", "れんあいレボリューション、にじゅういち"], ["ボクの背中には羽根がある", "ボクのせなかにははねがある"], ["世界の中心で、愛をさけぶ", "せかいのちゅうしんで、あいをさけぶ"], ["Mr.Children", "ミスターチルドレン"], ["運命のルーレット廻して", "うんめいのルーレットまわして"], ["YAH YAH YAH", "ヤーヤーヤー"], ["WILD HEAVEN", "ワイルド・ヘブン"], ["VIRGIN BEAT", "バージン・ビート"], ["BE TOGETHER", "ビー・トゥギャザー"], ["めざせポケモンマスター", "めざせポケモンマスター"], ["Dear Friend", "ディア・フレンド"], ["Bye For Now", "バイ・フォー・ナウ"], ["GAMBAらなくちゃね", "がんばらなくちゃね"], ["Missing You", "ミッシング・ユー"], ["Liar! Liar!", "ライアー・ライアー"], ["winter fall", "ウィンター・フォール"], ["Be with you", "ビー・ウィズ・ユー"], ["LOVE AFFAIR", "ラブ・アフェア"], ["energy flow", "エナジー・フロー"], ["浜崎あゆみ&KEIKO", "はまさきあゆみ・アンド・ケイコ"], ["SAKURAドロップス", "さくらドロップス"], ["Free & Easy", "フリー・アンド・イージー"], ["SEA OF LOVE", "シー・オブ・ラブ"], ["Forgiveness", "フォーギブネス"], ["Anniversary", "アニバーサリー"], ["NO MORE CRY", "ノー・モア・クライ"], ["思いがかさなるその前に", "おもいがかさなるそのまえに"], ["THE MOVIE 2", "ザ・ムービー・ツー"], ["KinKi Kids", "キンキ・キッズ"], ["TM NETWORK", "ティーエム・ネットワーク"], ["CHAGE&ASKA", "チャゲ・アンド・アスカ"], ["MOON CHILD", "ムーン・チャイルド"], ["Dragon Ash", "ドラゴン・アッシュ"], ["壊れかけのRadio", "こわれかけのレディオ"], ["DEPARTURES", "ディパーチャーズ"], ["LOVE TRAIN", "ラブ・トレイン"], ["NO TITLIST", "ノー・タイトリスト"], ["CROSS ROAD", "クロスロード"], ["MIND GAMES", "マインド・ゲームズ"], ["Rusty Nail", "ラスティ・ネイル"], ["SIAM SHADE", "シャムシェイド"], ["Whiteberry", "ホワイトベリー"], ["今すぐKiss Me", "いますぐキス・ミー"], ["Sexy Music", "セクシー・ミュージック"], ["Eyes to me", "アイズ・トゥ・ミー"], ["go for it!", "ゴー・フォー・イット"], ["masquerade", "マスカレード"], ["Over Drive", "オーバー・ドライブ"], ["カローラIIにのって", "カローラツーにのって"], ["White Love", "ホワイト・ラブ"], ["やめないで,PURE", "やめないで、ピュア"], ["春 〜spring〜", "はる、スプリング"], ["First Love", "ファースト・ラブ"], ["LOVE FLIES", "ラブ・フライズ"], ["Wait & See", "ウェイト・アンド・シー"], ["Everything", "エブリシング"], ["ultra soul", "ウルトラ・ソウル"], ["FANTASISTA", "ファンタジスタ"], ["Feel fine!", "フィール・ファイン"], ["Happy Life", "ハッピー・ライフ"], ["White Road", "ホワイト・ロード"], ["Be My Last", "ビー・マイ・ラスト"], ["GLAY×EXILE", "グレイ・アンド・エグザイル"], ["倖田來未で、you。", "こうだくみで、ユー。"], ["ここにしか咲かない花", "ここにしかさかないはな"], ["誰かの願いが叶うころ", "だれかのねがいがかなうころ"], ["B.B.クィーンズ", "ビービークィーンズ"], ["BUCK-TICK", "バクチク"], ["Le Couple", "ル・クプル"], ["J-FRIENDS", "ジェイ・フレンズ"], ["荒野のメガロポリス", "こうやのメガロポリス"], ["さまよえる蒼い弾丸", "さまよえるあおいだんがん"], ["HAPPINESS", "ハピネス"], ["PURE GOLD", "ピュア・ゴールド"], ["TRUE LOVE", "トゥルー・ラブ"], ["TRUE BLUE", "トゥルー・ブルー"], ["SOUL LOVE", "ソウル・ラブ"], ["HOT LIMIT", "ホット・リミット"], ["NOT FOUND", "ノット・ファウンド"], ["1/3の純情な感情", "さんぶんのいちのじゅんじょうなかんじょう"], ["STAY AWAY", "ステイ・アウェイ"], ["NEVER END", "ネバー・エンド"], ["LOVE SONG", "ラブ・ソング"], ["I'm proud", "アイム・プラウド"], ["Red Angel", "レッド・エンジェル"], ["snow drop", "スノー・ドロップ"], ["ever free", "エバー・フリー"], ["Automatic", "オートマチック"], ["ちょこっとLOVE", "ちょこっとラブ"], ["evolution", "エボリューション"], ["CHEMISTRY", "ケミストリー"], ["evergreen", "エバーグリーン"], ["traveling", "トラベリング"], ["RIP SLYME", "リップスライム"], ["野性のENERGY", "やせいのエナジー"], ["マツケンサンバII", "マツケンサンバツー"], ["Dreamland", "ドリームランド"], ["＊〜アスタリスク〜", "アスタリスク"], ["倖田來未、you。", "こうだくみ、ユー。"], ["涙の海で抱かれたい", "なみだのうみでだかれたい"], ["眠れぬ夜は君のせい", "ねむれぬよるはきみのせい"], ["君のために僕がいる", "きみのためにぼくがいる"], ["女子高生の間では", "女子高生のあいだでは"], ["凡人・軍人・変人", "ぼんじん、ぐんじん、へんじん"], ["LUNA SEA", "ルナシー"], ["LINDBERG", "リンドバーグ"], ["嗚呼、青春の日々", "ああ、せいしゅんのひび"], ["TOMORROW", "トゥモロー"], ["OH YEAH!", "オーイエー"], ["SURVIVAL", "サバイバル"], ["FIREBALL", "ファイアーボール"], ["A・RA・SHI", "アラシ"], ["LOVEマシーン", "ラブマシーン"], ["THE BOOM", "ザ・ブーム"], ["DA.YO.NE", "ダヨネ"], ["Miss You", "ミス・ユー"], ["雨のMelody", "あめのメロディー"], ["ギリギリchop", "ギリギリチョップ"], ["be alive", "ビー・アライブ"], ["Re:Japan", "リ・ジャパン"], ["July 1st", "ジュライ・ファースト"], ["RAG FAIR", "ラグフェア"], ["ニンテンドーDS", "ニンテンドー・ディーエス"], ["DSトレーニング", "ディーエス・トレーニング"], ["BENNIE K", "ベニー・ケー"], ["Triangle", "トライアングル"], ["STEP you", "ステップ・ユー"], ["ただ…逢いたくて", "ただ、あいたくて"], ["千と千尋の神隠し", "せんとちひろのかみかくし"], ["九月から十一月", "くがつからじゅういちがつ"], ["X JAPAN", "エックス・ジャパン"], ["COMPLEX", "コンプレックス"], ["T-BOLAN", "ティーボラン"], ["THE 虎舞竜", "ザ・とらぶりゅう"], ["速水けんたろう", "はやみけんたろう"], ["HOWEVER", "ハウエバー"], ["SEASONS", "シーズンズ"], ["TSUNAMI", "ツナミ"], ["BLOWIN'", "ブローイン"], ["SAY YES", "セイ・イエス"], ["KISS ME", "キス・ミー"], ["GRAVITY", "グラビティ"], ["MERMAID", "マーメイド"], ["で、1990。", "で、せんきゅうひゃくきゅうじゅう。"], ["魂を抱いてくれ", "たましいをだいてくれ"], ["Calling", "コーリング"], ["I'll be", "アイル・ビー"], ["For You", "フォー・ユー"], ["あゆみで、A。", "あゆみで、エー。"], ["あゆみで、M。", "あゆみで、エム。"], ["Dearest", "ディアレスト"], ["テツandトモ", "テツアンドトモ"], ["ARIGATO", "アリガトウ"], ["INSPIRE", "インスパイア"], ["Moments", "モーメンツ"], ["茎(STEM)", "くき、ステム"], ["Jupiter", "ジュピター"], ["熱き鼓動の果て", "あつきこどうのはて"], ["愛と欲望の日々", "あいとよくぼうのひび"], ["波乗りジョニー", "なみのりジョニー"], ["君こそスターだ", "きみこそスターだ"], ["宇和島水産高校", "うわじますいさんこうこう"], ["新潟県中越地震", "にいがたけんちゅうえつじしん"], ["ハウルの動く城", "ハウルのうごくしろ"], ["メガホンの音", "メガホンのおと"], ["三月から五月", "さんがつからごがつ"], ["六月から八月", "ろくがつからはちがつ"], ["明石海峡大橋", "あかしかいきょうおおはし"], ["米米CLUB", "こめこめクラブ"], ["Kiroro", "キロロ"], ["SHAZNA", "シャズナ"], ["光GENJI", "ひかるゲンジ"], ["水に挿した花", "みずにさしたはな"], ["真夏の夜の夢", "まなつのよのゆめ"], ["夜空ノムコウ", "よぞらのむこう"], ["ESCAPE", "エスケープ"], ["STEADY", "ステディ"], ["HEAVEN", "ヘブン"], ["I WISH", "アイ・ウィッシュ"], ["Dahlia", "ダリア"], ["J-WALK", "ジェイウォーク"], ["魂のルフラン", "たましいのルフラン"], ["SQUALL", "スコール"], ["TRY ME", "トライ・ミー"], ["Please", "プリーズ"], ["Timing", "タイミング"], ["あゆみ、A。", "あゆみ、エー。"], ["あゆみ、M。", "あゆみ、エム。"], ["UNITE!", "ユナイト"], ["Voyage", "ボヤージュ"], ["CAROLS", "キャロルズ"], ["BANZAI", "バンザイ"], ["SCREAM", "スクリーム"], ["I WiSH", "アイ・ウィッシュ"], ["COLORS", "カラーズ"], ["ザ☆ピ〜ス!", "ザ・ピース"], ["明日へ帰ろう", "あしたへかえろう"], ["明日があるさ", "あしたがあるさ"], ["ワダツミの木", "ワダツミのき"], ["愛のバクダン", "あいのバクダン"], ["僕たちの行方", "ぼくたちのゆくえ"], ["青春アミーゴ", "せいしゅんアミーゴ"], ["住民基本台帳", "じゅうみんきほんだいちょう"], ["日朝首脳会談", "にっちょうしゅのうかいだん"], ["六本木ヒルズ", "ろっぽんぎヒルズ"], ["踊る大捜査線", "おどるだいそうさせん"], ["中部国際空港", "ちゅうぶこくさいくうこう"], ["今日ダイヤル", "きょうダイヤル"], ["間をおいて", "まをおいて"], ["いろんな音", "いろんなおと"], ["という音を", "というおとを"], ["バンドの音", "バンドのおと"], ["若者の間で", "若者のあいだで"], ["一月、二月", "いちがつ、にがつ"], ["千代の富士", "ちよのふじ"], ["橋本龍太郎", "はしもとりゅうたろう"], ["大江健三郎", "おおえけんざぶろう"], ["横山ノック", "よこやまノック"], ["雲仙普賢岳", "うんぜんふげんだけ"], ["SPEED", "スピード"], ["WANDS", "ワンズ"], ["globe", "グローブ"], ["MISIA", "ミーシャ"], ["PUFFY", "パフィー"], ["class", "クラス"], ["辛島美登里", "からしまみどり"], ["藤谷美和子", "ふじたにみわこ"], ["安室奈美恵", "あむろなみえ"], ["茂森あゆみ", "しげもりあゆみ"], ["上原多香子", "うえはらたかこ"], ["久保田利伸", "くぼたとしのぶ"], ["小泉今日子", "こいずみきょうこ"], ["松任谷由実", "まつとうやゆみ"], ["中島みゆき", "なかじまみゆき"], ["藤井フミヤ", "ふじいフミヤ"], ["竹内まりや", "たけうちまりや"], ["唇から媚薬", "くちびるからびやく"], ["情熱の薔薇", "じょうねつのばら"], ["奇跡の地球", "きせきのほし"], ["碧いうさぎ", "あおいうさぎ"], ["硝子の少年", "ガラスのしょうねん"], ["裸足の女神", "はだしのめがみ"], ["HONEY", "ハニー"], ["HELLO", "ハロー"], ["ALONE", "アローン"], ["STORM", "ストーム"], ["SHAKE", "シェイク"], ["PRIDE", "プライド"], ["ALICE", "アリス"], ["沢田知可子", "さわだちかこ"], ["旅人のうた", "たびびとのうた"], ["幸せな結末", "しあわせなけつまつ"], ["MOTEL", "モーテル"], ["ALIVE", "アライブ"], ["伊藤みどり", "いとうみどり"], ["Glass", "グラス"], ["Suica", "スイカ"], ["N.M.L", "エヌ・エム・エル"], ["TOKIO", "トキオ"], ["OCEAN", "オーシャン"], ["EXILE", "エグザイル"], ["森山直太朗", "もりやまなおたろう"], ["氷川きよし", "ひかわきよし"], ["瞳をとじて", "ひとみをとじて"], ["歩行者優先", "ほこうしゃゆうせん"], ["明日への扉", "あすへのとびら"], ["空に唄えば", "そらにうたえば"], ["月のしずく", "つきのしずく"], ["白い恋人達", "しろいこいびとたち"], ["大切なもの", "たいせつなもの"], ["小泉純一郎", "こいずみじゅんいちろう"], ["住基ネット", "じゅうきネット"], ["六甲おろし", "ろっこうおろし"], ["鹿児島中央", "かごしまちゅうおう"], ["冬のソナタ", "ふゆのソナタ"], ["愛・地球博", "あいちきゅうはく"], ["郵政民営化", "ゆうせいみんえいか"], ["39.5度", "さんじゅうきゅうど、ご"], ["お茶の間", "おちゃのま"], ["四大証券", "よんだいしょうけん"], ["二千円札", "にせんえんさつ"], ["秋山豊寛", "あきやまとよひろ"], ["宮沢喜一", "みやざわきいち"], ["細川護熙", "ほそかわもりひろ"], ["羽生善治", "はぶよしはる"], ["有森裕子", "ありもりゆうこ"], ["小渕恵三", "おぶちけいぞう"], ["高橋尚子", "たかはしなおこ"], ["田村亮子", "たむらりょうこ"], ["清水宏保", "しみずひろやす"], ["松坂大輔", "まつざかだいすけ"], ["上原浩治", "うえはらこうじ"], ["向井千秋", "むかいちあき"], ["岩崎恭子", "いわさききょうこ"], ["青島幸男", "あおしまゆきお"], ["野茂英雄", "のもひでお"], ["紀子さま", "きこさま"], ["雅子さま", "まさこさま"], ["白神山地", "しらかみさんち"], ["GLAY", "グレイ"], ["ZARD", "ザード"], ["SMAP", "スマップ"], ["Wink", "ウインク"], ["ASKA", "アスカ"], ["DEEN", "ディーン"], ["TUBE", "チューブ"], ["槇原敬之", "まきはらのりゆき"], ["大黒摩季", "おおぐろまき"], ["広瀬香美", "ひろせこうみ"], ["布袋寅泰", "ほていともやす"], ["氷室京介", "ひむろきょうすけ"], ["工藤静香", "くどうしずか"], ["中森明菜", "なかもりあきな"], ["稲垣潤一", "いながきじゅんいち"], ["織田哲郎", "おだてつろう"], ["浜田省吾", "はまだしょうご"], ["徳永英明", "とくながひであき"], ["大内義昭", "おおうちよしあき"], ["華原朋美", "かはらともみ"], ["河村隆一", "かわむらりゅういち"], ["広末涼子", "ひろすえりょうこ"], ["倉木麻衣", "くらきまい"], ["小柳ゆき", "こやなぎゆき"], ["稲葉浩志", "いなばこうし"], ["桑田佳祐", "くわたけいすけ"], ["岡本真夜", "おかもとまよ"], ["酒井法子", "さかいのりこ"], ["小沢健二", "おざわけんじ"], ["矢沢永吉", "やざわえいきち"], ["森高千里", "もりたかちさと"], ["宮沢りえ", "みやざわりえ"], ["今井美樹", "いまいみき"], ["坂本龍一", "さかもとりゅういち"], ["浪漫飛行", "ろまんひこう"], ["千流の雫", "せんりゅうのしずく"], ["愛の言霊", "あいのことだま"], ["一途な恋", "いちずなこい"], ["ZERO", "ゼロ"], ["KISS", "キス"], ["FACE", "フェイス"], ["No.1", "ナンバーワン"], ["山下達郎", "やましたたつろう"], ["小野正利", "おのまさとし"], ["森田童子", "もりたどうじ"], ["財津和夫", "ざいつかずお"], ["田村直美", "たむらなおみ"], ["大滝詠一", "おおたきえいいち"], ["高橋洋子", "たかはしようこ"], ["椎名林檎", "しいなりんご"], ["松本梨香", "まつもとりか"], ["STAY", "ステイ"], ["BURN", "バーン"], ["0840", "ゼロ、ハチ、ヨン、ゼロ"], ["アイタイ", "あいたい"], ["8センチ", "はっセンチ"], ["大みそか", "おおみそか"], ["シャ乱Q", "シャランキュー"], ["with", "ウィズ"], ["、if。", "、イフ。"], ["KOBE", "こうべ"], ["NOMO", "ノモ"], ["O157", "オー・いちごーなな"], ["Qちゃん", "キューちゃん"], ["GOLD", "ゴールド"], ["hyde", "ハイド"], ["ADSL", "エー・ディー・エス・エル"], ["HERO", "ヒーロー"], ["Ring", "リング"], ["SARS", "サーズ"], ["Sign", "サイン"], ["NANA", "ナナ"], ["D-51", "ディー・ゴーイチ"], ["175R", "イナゴライダー"], ["元ちとせ", "はじめちとせ"], ["中島美嘉", "なかしまみか"], ["三木道三", "みきどうざん"], ["福山雅治", "ふくやままさはる"], ["柴咲コウ", "しばさきこう"], ["平原綾香", "ひらはらあやか"], ["河口恭吾", "かわぐちきょうご"], ["倖田來未", "こうだくみ"], ["修二と彰", "しゅうじとあきら"], ["瞳の住人", "ひとみのじゅうにん"], ["地上の星", "ちじょうのほし"], ["優しい歌", "やさしいうた"], ["天体観測", "てんたいかんそく"], ["初恋列車", "はつこいれっしゃ"], ["全力少年", "ぜんりょくしょうねん"], ["首位打者", "しゅいだしゃ"], ["愛子さま", "あいこさま"], ["賢者の石", "けんじゃのいし"], ["小柴昌俊", "こしばまさとし"], ["田中耕一", "たなかこういち"], ["松井秀喜", "まついひでき"], ["白い巨塔", "しろいきょとう"], ["北島康介", "きたじまこうすけ"], ["樋口一葉", "ひぐちいちよう"], ["野口英世", "のぐちひでよ"], ["福沢諭吉", "ふくざわゆきち"], ["福知山線", "ふくちやません"], ["紀宮さま", "のりのみやさま"], ["黒田慶樹", "くろだよしき"], ["黒田清子", "くろださやこ"], ["耐震強度", "たいしんきょうど"], ["十二月", "じゅうにがつ"], ["年の瀬", "としのせ"], ["守礼門", "しゅれいもん"], ["人工島", "じんこうとう"], ["森喜朗", "もりよしろう"], ["毛利衛", "もうりまもる"], ["尾崎豊", "おざきゆたか"], ["雑草魂", "ざっそうだましい"], ["大魔神", "だいまじん"], ["失楽園", "しつらくえん"], ["奥尻島", "おくしりとう"], ["東海村", "とうかいむら"], ["有珠山", "うすざん"], ["三宅島", "みやけじま"], ["屋久島", "やくしま"], ["法隆寺", "ほうりゅうじ"], ["姫路城", "ひめじじょう"], ["B'z", "ビーズ"], ["trf", "ティーアールエフ"], ["MAX", "マックス"], ["TMN", "ティーエムエヌ"], ["KAN", "カン"], ["ZOO", "ズー"], ["L⇔R", "エル・アール"], ["19で", "ジュークで"], ["長渕剛", "ながぶちつよし"], ["悪の華", "あくのはな"], ["RUN", "ラン"], ["二人静", "ふたりしずか"], ["夏祭り", "なつまつり"], ["羽田孜", "はたつとむ"], ["ドーハ", "ドーハ"], ["May", "メイ"], ["R&B", "アール・アンド・ビー"], ["MVP", "エム・ブイ・ピー"], ["Any", "エニー"], ["一青窈", "ひととよう"], ["平井堅", "ひらいけん"], ["大塚愛", "おおつかあい"], ["松平健", "まつだいらけん"], ["高橋瞳", "たかはしひとみ"], ["新人王", "しんじんおう"], ["宮崎駿", "みやざきはやお"], ["金熊賞", "きんぐましょう"], ["朝青龍", "あさしょうりゅう"], ["新八代", "しんやつしろ"], ["電車男", "でんしゃおとこ"], ["脳トレ", "のうトレ"], ["BSE", "ビー・エス・イー"], ["RUI", "ルイ"], ["今日", "きょう"], ["臨界", "りんかい"], ["膠着", "こうちゃく"], ["重油", "じゅうゆ"], ["V6", "ブイシックス"], ["慟哭", "どうこく"], ["花葬", "かそう"], ["口唇", "くちびる"], ["桜坂", "さくらざか"], ["永遠", "えいえん"], ["球根", "きゅうこん"], ["島唄", "しまうた"], ["浸食", "しんしょく"], ["本能", "ほんのう"], ["通勤", "つうきん"], ["粉雪", "こなゆき"], ["情熱", "じょうねつ"], ["八戸", "はちのへ"], ["JR", "ジェイアール"], ["渚", "なぎさ"], ["曙", "あけぼの"], ["掌", "てのひら"]];
+/* 1文字・2文字の曲名（浜崎あゆみ「A」「M」、CHAGE&ASKA「if」）は、文の頭に来たときだけ読み替える */
+const YOMI1={"A。":"エー。","M。":"エム。","if。":"イフ。","you。":"ユー。"};
+const yomi=t=>{const k=t.trim();if(YOMI1[k])return YOMI1[k];for(const [a,b] of YOMI)t=t.split(a).join(b);return t.split("&").join("アンド").replace(/[〜【】]/g,"、")};
+/* ---- 季節順の番組構成 ----
+   冬（1〜2月）→ 春（3〜5月）→ 夏（6〜8月）→ 秋（9〜11月）→ 年の瀬（12月）→ エンディング
+   各コーナーは、その季節の出来事を月の順に話し、その季節によく聴かれていた曲につなぐ */
+const SEA={冬:{r:[1,2],th:["冬"],g:["季節は冬。年が明けて、街にはまだお正月の空気が少し残っています。","まずは冬。吐く息が白い、一年の始まりの季節です。","一月、二月。寒さの中で、新しい一年が動きはじめます。"]},
+ 春:{r:[3,4,5],th:["春"],g:["季節は春。桜の便りが、南から少しずつ届きはじめる頃です。","春になりました。新しい制服や、新しい職場。街に少しだけ緊張と期待が混じる季節です。","三月から五月。日差しがやわらかくなって、出かけたくなる季節です。"]},
+ 夏:{r:[6,7,8],th:["夏"],g:["季節は夏。梅雨が明けると、街は一気ににぎやかになります。","夏です。海へ、山へ、花火大会へ。車で出かける機会も増える季節ですね。","六月から八月。蝉の声と一緒に、夏の歌が街にあふれていました。"]},
+ 秋:{r:[9,10,11],th:[],g:["季節は秋。夏の熱気が落ち着いて、少しさみしい風が吹きはじめます。","秋になりました。夜が長くなって、音楽をゆっくり聴きたくなる季節です。","九月から十一月。木々が色づいて、一年の終わりが見えてくる頃です。"]},
+ 暮:{r:[11,12],th:["冬"],g:["そして季節は年の瀬へ。街はクリスマスのイルミネーションに包まれていきます。","十二月。今年もあとわずか。街の空気がどこか慌ただしくなってきます。","年の瀬です。一年を振り返る言葉が、テレビや新聞にあふれる頃です。"]}};
+const LEAD={
+ n:["そんな季節に、街でよく流れていたのがこの曲です。","この頃、ヒットチャートをにぎわせていた一曲です。","この季節の空気と一緒に、思い出す方も多いかもしれません。","カーラジオからもよく聞こえてきた、この曲をどうぞ。",
+  "あの頃、CDショップの店先で流れていた曲です。","テレビの歌番組でも、よく耳にしましたね。","カラオケで歌ったという方も、きっと多いはずです。","当時の思い出と一緒に、聴いてみてください。",
+  "この曲を聴くと、あの頃の景色がよみがえってきます。","ここで一曲、お届けしましょう。","さて、そろそろ音楽にいきましょう。","街角のどこかで、いつも鳴っていた気がする一曲です。",
+  "ラジカセで、何度もくり返し聴いたという方もいるでしょう。","友だちから借りたCDで、初めて聴いたという方もいるかもしれません。"],
+ sea:{冬:["寒い朝の通勤や通学に、この曲を口ずさんでいた方も。","こたつで聴いていた、なんて方もいるかもしれません。","白い息を吐きながら、イヤホンで聴いていた一曲です。"],
+  春:["新しい季節の始まりに、背中を押してくれた一曲です。","春の街を歩きながら聴きたくなる、この曲を。","出会いと別れの季節に、よく似合う一曲です。"],
+  夏:["窓を開けて、ドライブしながら聴きたい一曲です。","夏の空気と一緒に、聴いてください。","海へ向かう車の中で、流れていたかもしれませんね。"],
+  秋:["夜が長くなる季節に、じっくり聴きたい一曲です。","少しひんやりした風の中で、聴いてみてください。","秋の夕暮れに、よく似合う一曲です。"],
+  暮:["一年の終わりが近づく街で、流れていた曲です。","年の瀬のあわただしさの中で、ふと耳に残った一曲です。","街のイルミネーションと一緒に、思い出す一曲です。"]},
+ mood:{b:["ボリュームを少し上げて、どうぞ。","ドライブにもぴったりの、軽快な一曲です。","思わず体が動き出す、この曲を。"],
+  c:["ゆったりとした気持ちで、聴いてください。","肩の力を抜いて、聴いてみてください。","しみじみと心にしみる一曲です。"]},
+ s:["少し間をおいて、静かに寄り添うような一曲をお届けします。","そんな出来事のあった頃、多くの人の心にそっと寄り添っていた曲です。","ここでは、静かな一曲を。","言葉の代わりに、この曲をお届けします。"],
+ th:{冬:["冬の歌といえば、この曲。","寒い季節にぴったりの、この曲を。"],春:["春の空気によく似合う、この曲を。","春といえば、この曲を思い出す方も多いはずです。"],夏:["夏といえば、やっぱりこの曲です。","夏の歌を、一曲どうぞ。"]},
+ end:["一年の終わりに、この曲を。","この年の最後に、ゆっくり聴いていただきたい一曲です。","締めくくりは、この曲でお別れです。","一年をふり返りながら、聴いてください。"]};
+/* 時間帯に合わせた曲紹介（その時間帯だけで使う） */
+LEAD.t={am:["朝の支度をしながら、聴いてください。","通勤や通学のお供に、この曲を。","朝の空気によく似合う一曲です。"],
+ noon:["お昼のひとときに、この曲を。","午後のドライブにもぴったりの一曲です。"],
+ eve:["一日の終わりに、この曲を。","夕暮れの道を走りながら、聴いてください。","仕事帰りの車の中で、聴いてほしい一曲です。"],
+ late:["静かな夜に、この曲を。","夜の静けさの中で、聴いてください。","眠れない夜に、そっと寄り添う一曲です。"]};
+const CUT=[s=>s[1]+"で、"+s[0]+"。",s=>"曲は、"+s[1]+"、"+s[0]+"。",s=>"聴いてください。"+s[1]+"で、"+s[0]+"。",s=>s[0]+"。"+s[1]+"です。"];
+const AFTER={s:["当時のことを覚えている方も、多いのではないでしょうか。","ニュースを見ながら、言葉を失った方もいたと思います。","今でも、この出来事を語り継いでいる人たちがいます。","忘れてはいけない出来事として、記憶に残っています。","テレビの前で、じっと画面を見つめていた方もいたでしょう。"],
+ b:["街のあちこちで、この話題が聞こえてきました。","翌日は、どこへ行ってもこの話でもちきりでした。","明るいニュースに、少し胸が躍った方もいたはずです。","新聞の一面を飾ったこの話題、覚えていますか。","テレビのニュースでも、くり返し取り上げられました。","職場や教室でも、この話で盛り上がりました。"],
+ c:["暮らしの中で、少しずつ変化を感じた出来事でした。","今振り返ると、時代の節目だったのかもしれません。","大人たちが、真剣な顔で話していたのを思い出します。","当時は気づかなくても、あとから意味がわかる出来事もあります。","新聞を広げながら、これからどうなるんだろうと思った方もいたでしょう。"]};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const plain=t=>t.replace(/^(ニュースフラッシュ|カルチャー)。/,"");
+function build(){
+ const bag=new Map(),pk=a=>{let r=bag.get(a)||[];if(!r.length)r=shuf(a);const v=r.pop();bag.set(a,r);return v};
+ const D=DATA,m=em(),out=[],y=D.year,tag={hits:"h",hidden:"g",mix:"x"}[st.pick],used=new Set();
+ const talk=(c,t)=>out.push({c,type:"talk",text:t});
+ const song=(c,x)=>{used.add(x[0]);out.push({c,type:"music",song:x})};
+ /* 曲選び：季節に合う曲 → 選曲方針の系統を優先 → ムード（重いニュースの後は落ち着いた曲） */
+ const choose=(sea,want,loose)=>{const S=SEA[sea];
+  const ok=x=>!used.has(x[0])&&(x[5]?S.th.includes(x[5]):true);
+  const lo=S.r[0],hi=S.r[S.r.length-1];
+  /* 春のコーナーは2月の曲も候補にする（冬のコーナーはオープニングだけなので、2月の曲が流れる場をつくる） */
+  let c=D.songs.filter(x=>ok(x)&&(S.r.includes(x[4])||(x[5]&&S.th.includes(x[5]))||(sea==="春"&&x[4]===2)));
+  if(want==="c"&&!c.some(x=>x[3]==="c"))c=c.concat(D.songs.filter(x=>ok(x)&&x[4]>=lo-1&&x[4]<=hi+1&&!S.r.includes(x[4])));
+  if(c.length<2)c=c.concat(D.songs.filter(x=>ok(x)&&x[4]>=lo-1&&x[4]<=hi+1&&!S.r.includes(x[4])));
+  if(loose&&!c.length)c=D.songs.filter(x=>ok(x)&&!x[5]);
+  if(!c.length)c=D.songs.filter(x=>!used.has(x[0])&&!x[5]);
+  if(!want&&st.mood==="auto"){const tp=TPREF[tod()];const ms=out.filter(x=>x.type==="music").map(x=>x.song[3]);
+   if(tod()==="late"&&sea==="暮"&&ms.slice(-1)[0]==="c"&&c.some(x=>x[3]==="b"))want="b"; /* 最後の曲は落ち着いた曲なので、その前は少し明るく */
+   else if(tod()==="late"&&ms.length>=2&&ms.slice(-2).every(v=>v==="c"))want=c.some(x=>x[3]==="b")?"b":null; /* 深夜でも落ち着いた曲は2曲まで連続 */
+   else if(tp&&Math.random()<tp.p&&c.some(x=>x[3]===tp.w))want=tp.w}
+  let w=want?c.filter(x=>x[3]===want):c; if(!w.length)w=want==="c"?D.songs.filter(x=>!used.has(x[0])&&x[3]==="c"&&!x[5]):c;
+  if(!w.length)w=c;
+  const la=out.filter(x=>x.type==="music").map(x=>x.song[1]).pop();const w2=w.filter(x=>x[1]!==la);if(w2.length)w=w2;
+  else if(la){/* 候補が同じアーティストだけのとき：前後1か月まで広げて別のアーティストを探す（落ち着いた曲が必要なときはそれを守る） */
+   const oth=x=>x[1]!==la&&!used.has(x[0])&&(x[5]?S.th.includes(x[5]):true);
+   const near=D.songs.filter(x=>oth(x)&&x[4]>=lo-1&&x[4]<=hi+1);
+   let a=want?near.filter(x=>x[3]===want):near;
+   if(!a.length&&want==="c")a=D.songs.filter(x=>oth(x)&&x[3]==="c"&&!x[5]);
+   if(!a.length&&want!=="c")a=near;
+   if(a.length)w=a}
+  const t=w.filter(x=>x[2]===tag);return pickOne(t.length&&Math.random()<.75?t:w)};
+ const lead=(x,ser,sea,ctx="")=>{if(ser)return pk(LEAD.s)+CUT[pk([0,3])](x);if(x[5]&&LEAD.th[x[5]])return pk(LEAD.th[x[5]])+CUT[pk([0,3])](x);
+  const r=Math.random();let p;
+  if(r<.35)p=pk(LEAD.n);else if(r<.6)p=pk(LEAD.sea[sea]);else if(r<.75)p=pk(LEAD.t[tod()]);
+  else{const a=LEAD.n.filter(s=>!/曲|聴|どうぞ|お届け|いきましょう/.test(s));p=pk(a)+pk(LEAD.mood[x[3]])}
+  /* 「曲」「聴いて」などが重ならないように、曲名の言い方を選ぶ */
+  const q=ctx.slice(-70)+p;const okC=[0,1,2,3].filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q)));
+  return p+CUT[pk(okC)](x)};
+ /* 季節の出来事を月の順に（ニュース優先、なければカルチャー） */
+ const usedT=new Set();let lastMo=0;
+ const items=sea=>{const r=SEA[sea].r;const n=D.news.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)).map(x=>({...x,k:"n"}));
+  const c=D.culture.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)).map(x=>({...x,k:"c",m:"b"}));return {n:shuf(n),c:shuf(c)}};
+ const TK=shuf(D.talk),C0=shuf(D.culture.filter(x=>!x.mo));let tk=0;
+ /* お便り：1番組に1通。その季節のコーナーで紹介し、内容に合う雰囲気の曲へ */
+ const toSea=mo=>mo<=2?"冬":mo<=5?"春":mo<=8?"夏":mo<=11?"秋":"暮";
+ const LS=(D.letters||[]).filter(x=>toSea(x.mo)!=="冬");const LET=LS.length?pickOne(LS):null;let letDone=false;
+ const REACT={b:["思わず笑顔になりますね。","わかります、その気持ち。","目に浮かぶようです。"],c:["しみじみしますね。","なんだか胸が温かくなります。","いいお話を、ありがとうございます。"]};
+ const jingle=(kind)=>{if(jOn)out.push({c:"TIME WAVE RADIO",type:"jingle",kind})};
+ const corner=(name,sea,opt={})=>{const it=items(sea);let pick=[];
+  if(opt.first){it.n.sort((p,q)=>p.mo-q.mo);it.c.sort((p,q)=>p.mo-q.mo)}
+  if(opt.k==="c")pick=it.c.slice(0,1).concat(it.n.slice(0,opt.n?1:0));else pick=it.n.slice(0,1).concat(opt.both?it.c.slice(0,1):[]);
+  if(!pick.length)pick=it.c.slice(0,1);
+  pick.sort((p,q)=>p.mo-q.mo);pick.forEach(x=>{usedT.add(x.t);lastMo=Math.max(lastMo,x.mo)});
+  const ser=pick.some(x=>x.m==="s");
+  let t=(opt.pre||"")+(opt.greet===false?"":pickOne(SEA[sea].g));
+  pick.forEach(x=>{t+=plain(x.t)});if(pick.length){const lastN=pick[pick.length-1];t+=pk(AFTER[lastN.m]||AFTER.c)}
+  if(!pick.length){const c=C0.length?C0.shift():null;t+=c?plain(c.t):TK[tk++%TK.length]}
+  if(opt.talk)t+=TK[tk++%TK.length];
+  if(LET&&!letDone&&!opt.noLetter&&toSea(LET.mo)===sea){letDone=true;
+   talk(name,t);name="お便り";
+   const x=choose(sea,ser?"c":LET.w,true);
+   t="ここで、お便りを一通ご紹介します。ラジオネーム、"+LET.name+"さんから。"+LET.t+LET.name+"さん、ありがとうございます。"+pk(REACT[LET.w])+"そんな"+LET.name+"さんに、この曲を贈ります。";
+   talk(name,t+CUT[pk([0,3])](x));song("MUSIC",x);return}
+  const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t));song("MUSIC",x)};
+ const L3=st.len==="15",L10=st.len==="60";
+ /* オープニング（冬） */
+ /* 前回の年からの時間移動コメント（初回はなし） */
+ let tm="";const pv=lastYear();
+ if(pv&&pv!==y){const df=y-pv;tm="前回旅した"+pv+"年から、時計の針を"+Math.abs(df)+"年"+(df>0?"進めました。":"巻き戻しました。")}
+ else if(pv===y)tm="前回に続いて、もう一度"+y+"年へ。今日はどんな一年に出会えるでしょうか。";
+ jingle("station_id");
+ /* オープニングの曲：明るいFMは明るい曲。それ以外は明るい曲と落ち着いた曲を半々（冬の落ち着いた名曲も流れるように） */
+ corner("OPENING","冬",{pre:helloT(m)+tm+pickOne(D.open),greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true});
+ if(!L3){jingle("corner");corner("春のニュース","春",{first:L10})}
+ if(L10)corner("春のカルチャー","春",{k:"c",greet:false,pre:"春の話題をもうひとつ。"});
+ jingle("corner");corner("夏のニュース","夏",{first:L10,noLetter:L3});
+ if(L10)corner("夏のカルチャー","夏",{k:"c",greet:false,pre:"夏の話題をもうひとつ。"});
+ if(!L3){jingle("corner");corner("秋のニュース","秋",{first:L10})}
+ if(L10)corner("秋のカルチャー","秋",{k:"c",greet:false,pre:"秋の話題をもうひとつ。"});
+ if(!L3){jingle("corner");corner("年の瀬","暮",{k:"c",n:true})}
+ /* エンディング：一年を振り返って、落ち着いた曲で締める */
+ jingle("corner");const z=choose("暮","c",true);
+ talk("ENDING","さて、"+y+"年の旅も、そろそろおしまいです。"+TK[tk++%TK.length]+pk(LEAD.end)+CUT[pk([0,3])](z));song("MUSIC & ENDING",z);
+ talk("ENDING",y+"年の旅、いかがでしたか。"+byeT(m));
+ return out}
+
+/* ---- 設定画面 ---- */
+function paint(){
+ document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st[g.dataset.k])));
+ const y=+$("year").value;$("yr").textContent=y;
+ $("prev").textContent="日本全国・"+y+"年 / "+L.len[st.len]+" / "+L.mood[st.mood]+(st.mood==="auto"?"（いまは"+{am:"朝",noon:"昼",eve:"夜",late:"深夜"}[tod()]+"）":"")+" / "+L.pick[st.pick]+" / 曲："+svc().name;
+ const ok=AV.includes(y);$("go").disabled=!ok;$("scb").disabled=!ok;$("shuf").disabled=!ok;$("go").textContent=ok?"放送開始":y+"年は準備中（いまは1990〜2005年）";if(ok)load(y).catch(()=>{});$("again").textContent="別の"+y+"年をもう一度";
+ dial();try{localStorage.setItem("twr",JSON.stringify(st))}catch(e){}}
+document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;st[g.dataset.k]=b.dataset.v;paint()}));
+$("year").addEventListener("input",()=>{prog=[];paint();if($("sc").classList.contains("open"))withData(script)});
+const sv=$("dial");
+function dial(){const W=sv.clientWidth||600,H=sv.clientHeight||64,y=+$("year").value,x=v=>12+(W-24)*(v-1950)/76;let h="";
+ for(let v=1950;v<=2026;v++){const big=v%10===0;h+=`<line x1="${x(v)}" x2="${x(v)}" y1="${big?8:18}" y2="34" stroke="#bfe8cf" stroke-opacity="${big?.9:.35}" stroke-width="${big?2:1}"/>`;
+  if(big&&(W>420||v%20===10))h+=`<text x="${x(v)}" y="54" fill="#bfe8cf" font-size="13" text-anchor="middle" font-family="Oxanium">${v}</text>`}
+ h+=`<line x1="${x(y)}" x2="${x(y)}" y1="0" y2="40" stroke="#ff4b2e" stroke-width="3"/>`;sv.innerHTML=h}
+const ro=new ResizeObserver(dial);ro.observe(sv);
+
+/* ---- 音（モック音源と無音） ---- */
+function wav(sec,fn,rate=16000){const n=sec*rate,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+ w(0,"RIFF");d.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,"data");d.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,fn(i/rate)))*32767*.5,true);
+ return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+const SIL=wav(2,()=>0,8000);
+/* トークの後ろのBGM（ラジオ局風のやさしい音）。音量は最初から小さめに作る */
+const BCH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];
+let BED=null;function bed(){return BED||(BED=wav(16,t=>{const bar=Math.floor(t/4)%4,c=BCH[bar],st=t%0.5,n=Math.floor(t/0.5)%4,f=c[n];
+ const pl=Math.exp(-st*5)*(Math.sin(2*Math.PI*f*t)+.25*Math.sin(4*Math.PI*f*t));
+ const pad=(Math.sin(2*Math.PI*c[0]/2*t)+Math.sin(2*Math.PI*c[2]/2*t))*.35*Math.min(1,(t%4)*2,(4-t%4)*2);
+ return (pl*.55+pad)*.22}))}
+const CH=[[220,277.2,329.6],[196,246.9,293.7],[174.6,220,261.6],[196,246.9,329.6]];
+let PAD=null;function pad(){return PAD||(PAD=wav(16,t=>{const c=CH[Math.floor(t/4)%4],env=Math.min(1,(t%4)*2,(4-t%4)*2);let v=0;for(const f of c)v+=Math.sin(2*Math.PI*f*t)+.3*Math.sin(4*Math.PI*f*t);return v*.16*env*(.8+.2*Math.sin(t*1.5))}))}
+
+/* ---- 曲を流すサービス（差し替え式）----
+   どのサービスも同じ4つの動き（load=曲を準備 / play=流す / pause=止める / name=表示名）を持つ。
+   曲ごとのサービス別の番号は years/年.json の ids（{曲名:{youtube,spotify,apple}}）から引く。
+   本番でモック音源をなくすときは、MOCK とその選択ボタンを消し、既定値を別のサービスにする */
+const MOCK={name:"モック音源",ready:true,
+ load(song){mLen=$("short").checked?30:240;au.src=pad()},
+ play(){au.play().catch(()=>{});run()},
+ pause(){au.pause();clearInterval(tick)}};
+const SVC={mock:MOCK,youtube:{name:"YouTube",ready:false},spotify:{name:"Spotify",ready:false},apple:{name:"Apple Music",ready:false}};
+const svc=()=>SVC[st.svc]&&SVC[st.svc].ready?SVC[st.svc]:MOCK;
+const songId=(song,k)=>{const r=DATA&&DATA.ids&&DATA.ids[song[0]];return r&&r[k]||""};
+/* ---- プレイヤー ---- */
+const au=$("au"),sy=window.speechSynthesis;let prog=[],idx=0,playing=false,chunk=0,chunks=[],mPos=0,mLen=30,tick=null,token=0;
+function voice(){const v=sy?sy.getVoices().filter(v=>/^ja/i.test(v.lang)):[];return v.find(v=>/Kyoko|O-ren|Nanami|Google/.test(v.name))||v[0]}
+function render(){const s=prog[idx];if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
+ $("what").textContent=s.type==="music"?"♪ "+s.song[0]+" ／ "+s.song[1]+"（"+svc().name+"）":s.type==="jingle"?"ジングル":"DJミナトのトーク";
+ const nx=prog.slice(idx+1).find(p=>p.type==="music");$("next").innerHTML="<b>次の曲</b>"+(nx?esc(nx.song[0])+" ／ "+esc(nx.song[1]):"番組のおわり");
+ const cs=[...new Set(prog.map(p=>p.c+"|"+0))];
+ $("list").innerHTML=prog.map((p,i)=>`<li class="${i===idx?"cur":""}"><span>${i+1}</span><span>${esc(p.c)}${p.type==="music"?"　♪ "+esc(p.song[0]):""}</span></li>`).join("");
+ $("tpos").textContent="パート "+(idx+1)+" / "+prog.length;$("tall").textContent="番組 "+Math.round(idx/prog.length*100)+"%";
+ $("pp").textContent=playing?"❚❚":"▶";
+ if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:"DJミナト",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
+function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
+function start(i){token++;clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
+ const s=prog[idx];chunk=0;mPos=0;render();setFill(0);
+ if(s.type==="talk"){chunks=s.text.split(/(?<=[。！])/).filter(x=>x.trim());au.src=bedOn?bed():SIL;if(playing){au.play().catch(()=>{});speak()}}
+ else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
+ else{$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1];const P=svc();P.load(s.song);if(playing)P.play()}}
+/* ジングル：jingles/フォルダの音源を流す。読めないときは作った音で代用 */
+function playJingle(kind){const my=token;au.loop=false;let done=false;
+ const next=()=>{if(done||my!==token)return;done=true;au.loop=true;au.onended=au.onerror=null;setTimeout(()=>{if(my===token&&playing)start(idx+1)},250)};
+ au.onended=next;au.onerror=()=>{au.onerror=null;au.src=chime();au.play().catch(next)};
+ au.src="jingles/"+kind+".mp3";if(playing)au.play().catch(()=>{au.src=chime();au.play().catch(next)});
+ setTimeout(next,7000)}
+let CHIME=null;function chime(){return CHIME||(CHIME=wav(3,t=>{const a=t<1.5?Math.exp(-t*2.5)*Math.sin(2*Math.PI*784*t):0,b=t>.3?Math.exp(-(t-.3)*2.2)*Math.sin(2*Math.PI*1174.7*t):0;return (a+b)*.2}))}
+/* iPhoneは「画面をタップした直後」でないと読み上げを始めさせない。放送開始のタップの瞬間に、無音で短く読ませて許可をもらっておく */
+let ttsReady=false,primeUntil=0;
+function primeTTS(){if(!sy||ttsReady)return;try{const u=new SpeechSynthesisUtterance("。");u.lang="ja-JP";u.volume=0;sy.speak(u);ttsReady=true;primeUntil=Date.now()+1500}catch(e){}}
+function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";if(!sy){fake(my);return}
+ if(chunk>=chunks.length){start(idx+1);return}
+ const u=new SpeechSynthesisUtterance(yomi(chunks[chunk]));u.lang="ja-JP";const v=voice();if(v)u.voice=v;
+ const M=em();u.rate={classic:.95,night:.88,bright:1.04}[M];u.pitch={classic:.95,night:.85,bright:1.1}[M];
+ let began=false;u.onstart=()=>{began=true;$("msg").textContent=""};
+ setTimeout(()=>{if(my!==token||!playing||began||sy.speaking)return;if(!speak.retried){speak.retried=true;sy.cancel();speak()}else $("cap").textContent="声が出ないときは、❚❚ を押してから ▶ を押してください"},4000);
+ u.onend=()=>{if(my!==token||!playing)return;speak.retried=false;chunk++;setFill(chunk/chunks.length);const gap={classic:550,night:850,bright:350}[em()]*(chunk>=chunks.length?2:1);setTimeout(()=>{if(my===token&&playing)speak()},gap)};
+ u.onerror=e=>{if(my!==token||e.error==="interrupted"||e.error==="canceled")return;chunk++;speak()};sy.speak(u)}
+function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
+function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
+function play(){if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();speak()}else svc().play();render()}
+function pause(){if(!playing)return;playing=false;au.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();token++;if(sy)sy.cancel();render()}
+function finish(){playing=false;au.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶"}
+$("go").addEventListener("click",()=>{primeTTS();withData(()=>{if(!prog.length)prog=build();saveYear(DATA.year);document.body.classList.add("on");playing=true;start(0);scrollTo(0,0)})});
+$("pp").addEventListener("click",()=>{primeTTS();if(idx>=prog.length){playing=true;start(0);return}playing?pause():play()});
+$("sk").addEventListener("click",()=>start(idx+1));
+$("bk").addEventListener("click",()=>start(Math.max(0,idx-1)));
+$("stop").addEventListener("click",()=>{pause();token++;prog=[];document.body.classList.remove("on");if($("sc").classList.contains("open"))withData(script)});
+$("again").addEventListener("click",()=>{pause();primeTTS();prog=build();saveYear(DATA.year);playing=true;start(0);scrollTo(0,0)});
+/* iPhoneは読み上げが始まるときなどに、自分で「一時停止→再生」を一瞬送ってくることがある。
+   そのまま止めると文の頭から読み直して「二回読んだ」ように聞こえるので、0.7秒以内に再生が来たら止めずに続ける */
+let sysPause=null;
+const extPause=()=>{if(!playing||sysPause)return;sysPause=setTimeout(()=>{sysPause=null;pause()},700)};
+const extPlay=()=>{if(sysPause){clearTimeout(sysPause);sysPause=null;au.play().catch(()=>{});return}play()};
+if("mediaSession" in navigator){const ms=navigator.mediaSession;
+ [["play",extPlay],["pause",extPause],["nexttrack",()=>start(idx+1)],["previoustrack",()=>start(Math.max(0,idx-1))]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
+/* 再生中なのに端末側で裏の音（無音・BGM）が止められたら、少し待ってから流し直す（ジングルの終わりは除く） */
+au.addEventListener("pause",()=>{const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s&&s.type!=="jingle")au.play().catch(()=>{})},400)});
+if(sy)sy.onvoiceschanged=()=>{};
+function script(){if(!DATA)return;const pr=document.body.classList.contains("on")?prog:(prog.length?prog:(prog=build()));let h="",last="";
+ pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}
+  const cur=document.body.classList.contains("on")&&i===idx?" cur":"";
+  h+=p.type==="jingle"?`<p class="m">（ジングル）</p>`:p.type==="music"?`<p class="m${cur}">♪ ${esc(p.song[0])} ／ ${esc(p.song[1])}（曲）</p>`:`<p class="${cur}">${esc(p.text)}</p>`});
+ $("sc").innerHTML="<h2 style=\"font-size:20px;margin:0\">台本（"+DATA.year+"年・"+L.len[st.len]+"・"+L.mood[st.mood]+"）</h2>"+h}
+function withData(f){const y=+$("year").value;if(!AV.includes(y))return;if(DATA&&DATA.year===y){f();return}$("msg").textContent="台本を読み込み中…";load(y).then(d=>{DATA=d;$("msg").textContent="";f()}).catch(()=>{$("msg").textContent="台本を読み込めませんでした。通信状態を確認してください。"})}
+function toggleSc(b){const o=$("sc").classList.toggle("open");if(o){withData(script);$("sc").scrollIntoView({behavior:"smooth"})}
+ $("scb").textContent=$("sc").classList.contains("open")?"台本を閉じる":"台本を読む";$("scb2").textContent=$("sc").classList.contains("open")?"台本を閉じる":"台本を全部読む"}
+$("scb").addEventListener("click",toggleSc);$("shuf").addEventListener("click",()=>withData(()=>{prog=build();if(!$("sc").classList.contains("open"))toggleSc();else script()}));$("scb2").addEventListener("click",toggleSc);
+let capOn=true;try{capOn=localStorage.getItem("twrcap")!=="0"}catch(e){}
+function capPaint(){$("cap").classList.toggle("off",!capOn);$("capt").textContent="字幕："+(capOn?"オン":"オフ")}
+let bedOn=true;try{bedOn=localStorage.getItem("twrbed")!=="0"}catch(e){}
+function jinPaint(){$("jint").textContent="ジングル："+(jOn?"オン":"オフ")}
+$("jint").addEventListener("click",()=>{jOn=!jOn;try{localStorage.setItem("twrjin",jOn?"1":"0")}catch(e){}jinPaint();$("msg").textContent="次の番組から反映されます"});jinPaint();
+function bedPaint(){$("bedt").textContent="トークBGM："+(bedOn?"オン":"オフ")}bedPaint();
+$("bedt").addEventListener("click",()=>{bedOn=!bedOn;try{localStorage.setItem("twrbed",bedOn?"1":"0")}catch(e){}bedPaint();
+ const s=prog[idx];if(s&&s.type==="talk"){au.src=bedOn?bed():SIL;if(playing)au.play().catch(()=>{})}});
+$("capt").addEventListener("click",()=>{capOn=!capOn;try{localStorage.setItem("twrcap",capOn?"1":"0")}catch(e){}capPaint()});capPaint();
+document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",()=>{prog=[];if($("sc").classList.contains("open"))withData(script)}));
+paint();
+}
+</script>
+</body>
+</html>

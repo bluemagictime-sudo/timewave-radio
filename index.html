@@ -340,8 +340,8 @@ function playJingle(kind){const my=token;au.loop=false;let done=false;
  setTimeout(()=>{if(!done)lg("ジングル7秒で打ち切り");next()},7000)}
 let CHIME=null;function chime(){return CHIME||(CHIME=wav(3,t=>{const a=t<1.5?Math.exp(-t*2.5)*Math.sin(2*Math.PI*784*t):0,b=t>.3?Math.exp(-(t-.3)*2.2)*Math.sin(2*Math.PI*1174.7*t):0;return (a+b)*.2}))}
 /* iPhoneは「画面をタップした直後」でないと読み上げを始めさせない。放送開始のタップの瞬間に、無音で短く読ませて許可をもらっておく */
-let ttsReady=false,primeUntil=0;
-function primeTTS(){if(!sy||ttsReady)return;lg("読み上げの準備（タップ時）");try{const u=new SpeechSynthesisUtterance("。");u.lang="ja-JP";u.volume=0;sy.speak(u);ttsReady=true;primeUntil=Date.now()+1500}catch(e){}}
+let ttsReady=false,primeUntil=0,lastSpeak=0;
+function primeTTS(){if(!sy||ttsReady)return;lg("読み上げの準備（タップ時）");try{const u=new SpeechSynthesisUtterance("。");u.lang="ja-JP";u.volume=0;lastSpeak=Date.now();sy.speak(u);ttsReady=true;primeUntil=Date.now()+1500}catch(e){}}
 /* iPhoneは「一文を読み終わった」合図（onend）を送らないことがある。合図が来なくても、声が止まったのを見張って次の文へ進む。
    読み上げの部品は捨てられないように変数に持っておく（捨てられると合図が来なくなる） */
 let speakU=null;
@@ -355,7 +355,7 @@ function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";if(!sy){f
  u.onend=()=>{lg("読み終わり合図");next()};
  const iv=setInterval(()=>{if(my!==token||done){clearInterval(iv);return}if(sy.speaking)began=true;else if(began&&!sy.pending&&Date.now()-t0>400){lg("声が止まったのを検知→次へ");next()}},250);
  setTimeout(()=>{if(my!==token||!playing||began||done||sy.speaking)return;if(!speak.retried){lg("4秒声が出ない→読み直し");speak.retried=true;done=true;clearInterval(iv);sy.cancel();speak()}else $("cap").textContent="声が出ないときは、❚❚ を押してから ▶ を押してください"},4000);
- u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};sy.speak(u)}
+ u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};lastSpeak=Date.now();sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
 function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
 function play(){lg("再生");if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();speak()}else svc().play();render()}
@@ -370,14 +370,14 @@ $("again").addEventListener("click",()=>{pause();primeTTS();prog=build();saveYea
 /* iPhoneは読み上げが始まるときなどに、自分で「一時停止→再生」を一瞬送ってくることがある。
    そのまま止めると文の頭から読み直して「二回読んだ」ように聞こえるので、0.7秒以内に再生が来たら止めずに続ける */
 let sysPause=null;
-const extPause=()=>{lg("外から一時停止の合図");if(!playing||sysPause)return;sysPause=setTimeout(()=>{sysPause=null;pause()},700)};
+const extPause=()=>{lg("外から一時停止の合図");if(Date.now()-lastSpeak<3000){lg("→読み上げ開始によるものなので無視");if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing";return}if(!playing||sysPause)return;sysPause=setTimeout(()=>{sysPause=null;pause()},700)};
 const extPlay=()=>{lg("外から再生の合図");if(sysPause){clearTimeout(sysPause);sysPause=null;au.play().catch(()=>{});return}play()};
 if("mediaSession" in navigator){const ms=navigator.mediaSession;
  [["play",extPlay],["pause",extPause],["nexttrack",()=>start(idx+1)],["previoustrack",()=>start(Math.max(0,idx-1))]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
 au.addEventListener("play",()=>lg("裏の音が鳴り始めた"));
 document.addEventListener("visibilitychange",()=>lg("画面 "+(document.hidden?"非表示":"表示")));
-/* 再生中なのに端末側で裏の音（無音・BGM）が止められたら、少し待ってから流し直す（ジングルの終わりは除く） */
-au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s&&s.type!=="jingle")au.play().catch(()=>{})},400)});
+/* 再生中なのに端末側で裏の音（無音・BGM・ジングル）が止められたら、少し待ってから流し直す（最後まで鳴り終わったときは除く） */
+au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});
 if(sy)sy.onvoiceschanged=()=>{};
 function script(){if(!DATA)return;const pr=document.body.classList.contains("on")?prog:(prog.length?prog:(prog=build()));let h="",last="";
  pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}

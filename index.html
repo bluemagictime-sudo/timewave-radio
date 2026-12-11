@@ -50,6 +50,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .seg button{min-height:48px;padding:8px 16px;border-radius:12px;border:1.5px solid light-dark(#b9b4a9,#30363a);background:var(--panel);color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg button:disabled{opacity:.45}
+.ytbox{width:min(100%,440px);aspect-ratio:16/9;min-height:220px;margin:12px 0;border-radius:12px;overflow:hidden;background:#000}.ytbox iframe{width:100%;height:100%;border:0}.ytbox.off{position:absolute;left:-9999px;top:0;width:360px;height:220px}
 .seg button small{display:block;font-size:13px;color:inherit;opacity:.8}
 .go{margin-top:24px;width:100%;min-height:68px;border:0;border-radius:16px;background:var(--needle);color:#fff;font-size:22px;font-weight:900}
 .go:disabled{background:var(--panel);color:var(--mute)}
@@ -61,7 +62,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
   <div class="grp"><h2>番組の長さ（季節をめぐる順番は同じ）</h2><div class="seg" data-k="len"><button data-v="15">ショート（3曲）</button><button data-v="30">レギュラー（6曲）</button><button data-v="60">ロング（9曲）</button></div></div>
   <div class="grp"><h2>DJの雰囲気</h2><div class="seg" data-k="mood"><button data-v="auto">おまかせ（時間帯に合わせる）</button><button data-v="classic">王道FM・懐かしい雰囲気</button><button data-v="night">深夜の落ち着いたFM</button><button data-v="bright">明るくテンポの良いFM</button></div></div>
   <div class="grp"><h2>選曲方針</h2><div class="seg" data-k="pick"><button data-v="hits">年間ヒット曲を中心に</button><button data-v="hidden">隠れた名曲も混ぜる</button><button data-v="mix">ジャンルを幅広くミックス</button></div></div>
-  <div class="grp"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="mock">モック音源<small>テスト用</small></button><button data-v="youtube" disabled>YouTube<small>準備中</small></button><button data-v="spotify" disabled>Spotify<small>準備中</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div></div>
+  <div class="grp"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="mock">モック音源<small>テスト用</small></button><button data-v="youtube" disabled>YouTube<small id="yts">読み込み中</small></button><button data-v="spotify" disabled>Spotify<small>準備中</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div></div>
   <p class="note" style="margin:0">冬から年の瀬まで、一年を季節の順にめぐります。出来事は月の順に、曲はその季節によく聴かれていた曲を選びます。組み合わせは聴くたびに変わります。</p>
   <label class="chk"><input type="checkbox" id="short" checked>お試しモード（曲を30秒に短縮）</label>
 </section>
@@ -99,6 +100,7 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
     <p class="corner" id="corner">OPENING</p>
     <p class="what" id="what"></p>
     <p class="cap" id="cap"></p>
+    <div id="ytbox" class="ytbox off"><div id="ytp"></div></div>
     <div class="bar"><i id="fill"></i></div>
     <div class="time"><span id="tpos">コーナー 1 / 7</span><span id="tall">番組 0%</span></div>
     <div class="ctl"><button id="bk" aria-label="前のコーナー">◀◀</button><button id="pp" aria-label="再生・一時停止">❚❚</button><button id="sk" aria-label="次へスキップ">▶▶</button></div>
@@ -312,7 +314,28 @@ const MOCK={name:"モック音源",ready:true,
  load(song){mLen=$("short").checked?30:240;au.src=pad()},
  play(){au.play().catch(()=>{});run()},
  pause(){au.pause();clearInterval(tick)}};
-const SVC={mock:MOCK,youtube:{name:"YouTube",ready:false},spotify:{name:"Spotify",ready:false},apple:{name:"Apple Music",ready:false}};
+/* ---- YouTube（IFrame Player API）----
+   曲の番号（years/年.json の ids）がある曲は YouTube で流し、ない曲はモック音源。お試しモードなら30秒で次へ。
+   決まりにより、再生中の動画は画面に表示する（音だけにはしない）。iPhoneでは最初の1曲だけ、動画を1回タップする必要がある場合がある */
+let YTP=null,ytWait=null,ytTick=null;
+const YT_={name:"YouTube",ready:false,cur:null,
+ load(song){this.cur=songId(song,"youtube");if(!this.cur){lg("YouTubeの番号なし→モック音源");MOCK.load(song);return}
+  au.pause();$("ytbox").classList.remove("off");mLen=$("short").checked?30:240},
+ play(){if(!this.cur){MOCK.play();return}const id=this.cur,my=token;
+  let now="";try{now=YTP.getVideoData().video_id}catch(e){}
+  if(now!==id){const o={videoId:id,startSeconds:0};if($("short").checked)o.endSeconds=30;YTP.loadVideoById(o);lg("YouTube："+id)}else YTP.playVideo();
+  clearTimeout(ytWait);ytWait=setTimeout(()=>{if(my!==token||!playing)return;let st=-1;try{st=YTP.getPlayerState()}catch(e){}
+   if(st!==1&&st!==3){lg("YouTubeが自動で始まらない（状態"+st+"）");$("cap").textContent="▶ 動画を1回タップすると曲が始まります"}},3500);
+  clearInterval(ytTick);ytTick=setInterval(()=>{if(my!==token){clearInterval(ytTick);return}try{const c=YTP.getCurrentTime(),d=YTP.getDuration();if(d>0)setFill(c/Math.min(d,$("short").checked?30:d))}catch(e){}},500)},
+ pause(){if(!this.cur){MOCK.pause();return}clearTimeout(ytWait);clearInterval(ytTick);try{YTP.pauseVideo()}catch(e){}}};
+function ytStop(){clearTimeout(ytWait);clearInterval(ytTick);if(YTP&&YT_.ready){try{YTP.pauseVideo()}catch(e){}}$("ytbox").classList.add("off")}
+window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("ytp",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,controls:1},
+ events:{onReady:()=>{YT_.ready=true;lg("YouTube準備OK");const b=document.querySelector('[data-v=youtube]');b.disabled=false;$("yts").textContent="試験中";paint()},
+  onStateChange:e=>{const s=prog[idx];if(e.data===1){clearTimeout(ytWait);if(s&&s.type==="music")$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1]}
+   if(e.data===0){let v="";try{v=YTP.getVideoData().video_id}catch(x){}if(playing&&s&&s.type==="music"&&svc()===YT_&&v===YT_.cur){lg("YouTube 曲の終わり");start(idx+1)}}},
+  onError:e=>{lg("YouTubeエラー "+e.data+"（埋め込み不可・削除など）→次へ");const s=prog[idx];if(playing&&s&&s.type==="music"&&svc()===YT_)setTimeout(()=>start(idx+1),800)}}})};
+(()=>{const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";t.onerror=()=>{$("yts").textContent="この画面では使えません"};document.head.appendChild(t)})();
+const SVC={mock:MOCK,youtube:YT_,spotify:{name:"Spotify",ready:false},apple:{name:"Apple Music",ready:false}};
 const svc=()=>SVC[st.svc]&&SVC[st.svc].ready?SVC[st.svc]:MOCK;
 const songId=(song,k)=>{const r=DATA&&DATA.ids&&DATA.ids[song[0]];return r&&r[k]||""};
 /* ---- プレイヤー ---- */
@@ -328,7 +351,7 @@ function render(){const s=prog[idx];if(!s)return;if($("sc").classList.contains("
  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:"DJミナト",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
-function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;if(voReady)vo.pause();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
+function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;if(voReady)vo.pause();ytStop();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
  const s=prog[idx];chunk=0;mPos=0;render();setFill(0);
  if(s.type==="talk"){chunks=s.text.split(/(?<=[。！])/).filter(x=>x.trim());au.src=bedOn?bed():SIL;if(playing){au.play().catch(()=>{});speak()}}
  else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
@@ -402,7 +425,7 @@ let wasHidden=false;
 document.addEventListener("visibilitychange",()=>{lg("画面 "+(document.hidden?"非表示":"表示"));if(document.hidden){wasHidden=true;return}
  const s=prog[idx],was=wasHidden;wasHidden=false;if(playing&&s&&s.type==="talk"&&was){lg("画面が戻った→途切れた文を読み直す");token++;if(sy)sy.cancel();setTimeout(()=>{if(playing)speak()},300)}});
 /* 再生中なのに端末側で裏の音（無音・BGM・ジングル）が止められたら、少し待ってから流し直す（最後まで鳴り終わったときは除く） */
-au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){if(s.type==="talk"&&sy&&(sy.speaking||sy.pending)){lg("トーク中なので裏の音は流し直さない");return}lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});
+au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){if(s.type==="music"&&svc()===YT_&&YT_.cur)return;if(s.type==="talk"&&sy&&(sy.speaking||sy.pending)){lg("トーク中なので裏の音は流し直さない");return}lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});
 if(sy)sy.onvoiceschanged=()=>{};
 function script(){if(!DATA)return;const pr=document.body.classList.contains("on")?prog:(prog.length?prog:(prog=build()));let h="",last="";
  pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}

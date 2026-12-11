@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIME WAVE RADIO 音声づくりツール</title>
+<meta name="robots" content="noindex">
+<style>
+/* 音声づくりツール：PCで VOICEVOX とつないで、DJミナトの声をまとめて作る道具。番組本体（index.html）とは別ページ */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#111214);--ink:light-dark(#1b1b1b,#ecebe7);--sub:light-dark(#5c5a55,#a9a7a1);--line:light-dark(#d8d3c8,#2c2d31);--acc:#e8502e;--ok:#1f8a4c;--panel:light-dark(#fff,#1a1b1e)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;line-height:1.3;margin:0 0 6px}.lead{color:var(--sub);margin:0 0 24px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}h2{font-size:18px;margin:0 0 8px}
+ol{margin:6px 0;padding-left:1.4em}li{margin:4px 0}code{background:var(--bg);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin:6px 8px 0 0}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+select{font:inherit;min-height:44px;border-radius:10px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.st{font-weight:700}.ok{color:var(--ok)}.ng{color:var(--acc)}
+.bar{height:14px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#now{color:var(--sub);font-size:14px;min-height:1.6em}.small{font-size:14px;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>音声づくりツール</h1>
+<p class="lead">DJミナトの声（VOICEVOX：冥鳴ひまり）を、年ごとにまとめて作ります。このページはPCで開いてください。</p>
+
+<section>
+<h2>1. VOICEVOX とつなぐ</h2>
+<ol><li>PCで <b>VOICEVOX を起動</b>しておきます（このページを使う間は閉じないでください）。</li>
+<li>下の <b>「つながるか確かめる」</b> を押します。</li></ol>
+<button id="chk" class="main">つながるか確かめる</button>
+<p id="cst" class="st"></p>
+<div id="help" hidden>
+<p><b>つながらないときは、VOICEVOX にこのページを許可します（最初の1回だけ）。</b></p>
+<ol><li>ブラウザの新しいタブで <code>http://127.0.0.1:50021/setting</code> を開きます。</li>
+<li>「<b>許可するオリジン</b>」（Allow Origin）の欄に、次の文字をそのまま入れます：<br><code id="org"></code> <button id="cp" style="min-height:36px;padding:0 12px">コピー</button></li>
+<li>「<b>保存</b>」を押し、<b>VOICEVOX を一度閉じて、もう一度起動</b>します。</li>
+<li>このページに戻って「つながるか確かめる」をもう一度押します。</li>
+<li>ブラウザが「<b>ローカル ネットワーク上のデバイスへのアクセス</b>」の許可を聞いてきたら「<b>許可</b>」を押します。</li></ol>
+</div>
+</section>
+
+<section>
+<h2>2. 声を作る</h2>
+<p>年を選んで「作り始める」を押します。1995年なら数分で終わる見込みです。途中でこのページを閉じないでください。</p>
+<label>年：<select id="yr"></select></label>
+<button id="go" class="main" disabled>作り始める</button>
+<div class="bar"><i id="fill"></i></div>
+<p id="prg" class="st"></p><p id="now"></p>
+</section>
+
+<section>
+<h2>3. できたファイルを保存して、GitHub に入れる</h2>
+<p>できあがると、下にボタンが出ます。<b>全部のボタンを1つずつ押して</b>保存してください（PCの「ダウンロード」フォルダに入ります）。</p>
+<div id="dl"></div>
+<p class="small">GitHub では、リポジトリの「Add file」→「Upload files」で、保存したファイルを <b>voice フォルダの中</b>に入れます（くわしい手順はチャットで案内します）。</p>
+</section>
+<p class="small">音声：VOICEVOX:冥鳴ひまり</p>
+</main>
+<script>
+{
+const API="http://127.0.0.1:50021",CHARA="冥鳴ひまり",STYLE="ノーマル",CREDIT="VOICEVOX:冥鳴ひまり";
+const RATE=16000,GAP=1.0,LEAD=0.5,PART_BYTES=19*1024*1024; /* 1ファイル19MBまで（GitHubの画面から入れられる大きさ） */
+const YEARS=[1995];
+const $=id=>document.getElementById(id);let SPK=null;
+$("org").textContent=location.origin;
+$("yr").innerHTML=YEARS.map(y=>`<option>${y}</option>`).join("");
+$("cp").addEventListener("click",()=>{navigator.clipboard.writeText(location.origin).then(()=>{$("cp").textContent="コピーしました"}).catch(()=>{})});
+
+async function check(){$("cst").textContent="確かめています…";$("cst").className="st";
+ try{const v=await (await fetch(API+"/version")).json();
+  const sp=await (await fetch(API+"/speakers")).json();
+  const c=sp.find(x=>x.name===CHARA);const s=c&&c.styles.find(x=>x.name===STYLE);
+  if(!s){$("cst").textContent="VOICEVOX にはつながりましたが、"+CHARA+"（"+STYLE+"）が見つかりません。VOICEVOX を最新版にしてください。";$("cst").className="st ng";return}
+  SPK=s.id;$("cst").textContent="つながりました（VOICEVOX "+v+"、"+CHARA+"・"+STYLE+"）";$("cst").className="st ok";$("help").hidden=true;$("go").disabled=false}
+ catch(e){$("cst").textContent="つながりませんでした。VOICEVOX が起動しているか確かめて、下の手順で許可してください。";$("cst").className="st ng";$("help").hidden=false}}
+$("chk").addEventListener("click",check);
+
+/* WAVの中から音のデータ（16ビット・モノラル）を取り出す */
+function pcmOf(buf){const d=new DataView(buf);let p=12,rate=RATE,ch=1,bits=16,data=null;
+ while(p+8<=d.byteLength){const id=String.fromCharCode(d.getUint8(p),d.getUint8(p+1),d.getUint8(p+2),d.getUint8(p+3)),n=d.getUint32(p+4,true);
+  if(id==="fmt "){ch=d.getUint16(p+10,true);rate=d.getUint32(p+12,true);bits=d.getUint16(p+22,true)}
+  if(id==="data"){data=new Int16Array(buf.slice(p+8,p+8+n));break}p+=8+n+(n&1)}
+ if(!data||bits!==16)throw new Error("WAVの形が想定外です");
+ if(ch===2){const m=new Int16Array(data.length/2);for(let i=0;i<m.length;i++)m[i]=(data[2*i]+data[2*i+1])/2;data=m}
+ return {rate,data}}
+function wavBlob(chunks,rate){let n=0;for(const c of chunks)n+=c.length;const b=new ArrayBuffer(44+n*2),d=new DataView(b);
+ const w=(o,s)=>{for(let i=0;i<4;i++)d.setUint8(o+i,s.charCodeAt(i))};
+ w(0,"RIFF");d.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+ d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,"data");d.setUint32(40,n*2,true);
+ let o=44;for(const c of chunks){new Int16Array(b,o,c.length).set(c);o+=c.length*2}return new Blob([b],{type:"audio/wav"})}
+
+async function say(text){
+ const q=await (await fetch(API+"/audio_query?speaker="+SPK+"&text="+encodeURIComponent(text),{method:"POST"})).json();
+ q.speedScale=0.95;q.prePhonemeLength=0.1;q.postPhonemeLength=0.15;q.outputSamplingRate=RATE;q.outputStereo=false;
+ const r=await fetch(API+"/synthesis?speaker="+SPK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(q)});
+ if(!r.ok)throw new Error("synthesis "+r.status);return pcmOf(await r.arrayBuffer())}
+
+async function make(){const y=+$("yr").value;$("go").disabled=true;$("chk").disabled=true;$("dl").innerHTML="";
+ const list=await (await fetch("voice/"+y+".list.json",{cache:"no-store"})).json();
+ const parts=[],map={};let cur=[],curN=0,rate=RATE,miss=[];const t0=Date.now();
+ const sil=s=>new Int16Array(Math.round(s*rate));
+ const close=()=>{if(cur.length){parts.push(cur);cur=[];curN=0}};
+ for(let i=0;i<list.length;i++){const text=list[i];
+  $("now").textContent=text;$("prg").textContent=(i+1)+" / "+list.length+" 文";$("fill").style.width=((i+1)/list.length*100)+"%";
+  let r=null;for(let k=0;k<2&&!r;k++){try{r=await say(text)}catch(e){if(k)miss.push(text)}}
+  if(!r)continue;rate=r.rate;
+  if(!cur.length){cur.push(sil(LEAD));curN=Math.round(LEAD*rate)}
+  if((curN+r.data.length+GAP*rate)*2>PART_BYTES){close();cur.push(sil(LEAD));curN=Math.round(LEAD*rate)}
+  const st=curN/rate;cur.push(r.data);curN+=r.data.length;const en=curN/rate;cur.push(sil(GAP));curN+=Math.round(GAP*rate);
+  map[text]=[parts.length,+st.toFixed(3),+en.toFixed(3)]}
+ close();
+ const names=parts.map((_,i)=>y+"-"+(i+1)+".wav");
+ const index={year:y,credit:CREDIT,voice:CHARA+"（"+STYLE+"）",rate,made:new Date().toLocaleString("ja-JP"),parts:names,map};
+ const files=[[y+".json",new Blob([JSON.stringify(index)],{type:"application/json"})],...parts.map((p,i)=>[names[i],wavBlob(p,rate)])];
+ const sec=Math.round((Date.now()-t0)/1000);
+ $("prg").textContent="できました（"+Object.keys(map).length+"文、"+Math.floor(sec/60)+"分"+sec%60+"秒）"+(miss.length?"。作れなかった文 "+miss.length+"件（その文はブラウザの声で読みます）":"");
+ $("now").textContent="下のボタンを全部押して保存してください。";
+ $("dl").innerHTML=files.map(([n,b],i)=>`<button data-i="${i}">保存：${n}（${(b.size/1048576).toFixed(1)}MB）</button>`).join("");
+ $("dl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const [n,blob]=files[+b.dataset.i];
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=n;document.body.appendChild(a);a.click();a.remove();b.textContent="保存しました：" +n;b.disabled=true};
+ $("go").disabled=false;$("chk").disabled=false}
+$("go").addEventListener("click",()=>make().catch(e=>{$("prg").textContent="止まりました："+e.message+"（VOICEVOX が起動しているか確かめて、もう一度押してください）";$("prg").className="st ng";$("go").disabled=false;$("chk").disabled=false}));
+}
+</script></body></html>

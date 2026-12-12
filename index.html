@@ -337,8 +337,8 @@ function build(){
    talk(name,t+CUT[pk([0,3])](x),{bed:"letter"});song("MUSIC",x);return}
   /* v1.32 ニュース・カルチャーとつながりのある曲（年データの nlinks）：重い出来事のあとは使わない。毎回同じにならないよう6割だけ */
   const NL=pick.length&&!ser&&(D0.nlinks||{})[pick[pick.length-1].t];
-  if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,t+NL[1]+CUT[pk([0,3])](s));song("MUSIC",s);return}}
-  const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t,br));song("MUSIC",x)};
+  if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,t+NL[1]+CUT[pk([0,3])](s),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
+  const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t,br),opt.bed?{bed:opt.bed}:{});song("MUSIC",x)};
  const L3=st.len==="15",L10=st.len==="60";
  /* オープニング（冬） */
  /* 前回の年からの時間移動コメント（初回はなし） */
@@ -354,7 +354,7 @@ function build(){
  let op=pickNR("op"+y,D.open,4);if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
  jingle("station_id");
  /* オープニングの曲：明るいFMは明るい曲。それ以外は明るい曲と落ち着いた曲を半々（冬の落ち着いた名曲も流れるように） */
- corner("OPENING","冬",{pre:helloT(m)+tm+BRK+op+(AG?ageLine(y,ag):"")+BRK,greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true});
+ corner("OPENING","冬",{pre:helloT(m)+tm+BRK+op+(AG?ageLine(y,ag):"")+BRK,greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
  if(!L3){jingle("corner");corner("春のニュース","春",{first:L10})}
  if(L10)corner("春のカルチャー","春",{k:"c",greet:false,pre:"春の話題をもうひとつ。"});
  /* 番組の真ん中：タイトルコール入りのジングル（mid_id） */
@@ -406,7 +406,9 @@ const SIL=wav(2,()=>0,8000);
 const BCH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];
 /* v1.30 トークBGMはコーナーごとに切り替え（全年代共通）。talk=通常のトーク / anokoro=「あの頃のあなた」 / letter=お便り / theme=エンディング（メインテーマ）。
    台本のトークに bed:"letter" などを付けると、そのBGMになる。読めないときは通常のBGM→ページ内で作る音 */
-const BEDS={talk:"jingles/talk_bed.mp3",anokoro:"jingles/anokoro_bed.mp3",letter:"jingles/letter_bed.mp3",theme:"jingles/theme_bed.mp3"};
+const BEDS={talk:"jingles/talk_bed.mp3",anokoro:"jingles/anokoro_bed.mp3",letter:"jingles/letter_bed.mp3",theme:"jingles/theme_bed.mp3",opening:"jingles/opening_bed.mp3"};
+/* v1.31 opening：オープニングのジングル（メインテーマ）の続き。ジングルの最後で音量が下がり、そのままテーマが小さく続く。頭はすぐ鳴らし、ループはブレイク後の16小節（loopStart秒から） */
+const BEDLOOP={opening:7.869},BEDFADE={opening:0.05};
 const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
 /* v1.26：ジングルとトークBGMは放送開始時に端末のメモリへ先に読み込む（通信の途中で音が一瞬止まって「鳴ってから始まる」ように聞こえるのを防ぐ） */
 const MEM={},MEMP={};
@@ -427,7 +429,7 @@ function bedAhead(i){if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){
 const bedWA=(k="talk")=>!!(AC&&BUF[k]&&AC.state==="running");
 /* 鳴らし始めたら true（声はフェードインが終わる0.6秒後から）。同じ種類がすでに鳴っていれば false */
 function bedIn(k="talk"){if(!bedOn||!bedWA(k))return false;if(bedNode&&bedKind===k)return false;if(bedNode)bedOut(1.0);
- try{const t=AC.currentTime,g=AC.createGain(),n=AC.createBufferSource();n.buffer=BUF[k];n.loop=true;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(1,t+0.6);n.connect(g).connect(AC.destination);n.start(t);bedNode=n;bedGain=g;bedKind=k;lg("BGM（"+k+"）フェードイン");return true}catch(e){lg("BGMフェードイン失敗 "+e.message);return false}}
+ try{const t=AC.currentTime,g=AC.createGain(),n=AC.createBufferSource();n.buffer=BUF[k];n.loop=true;if(BEDLOOP[k]){n.loopStart=BEDLOOP[k];n.loopEnd=BUF[k].duration}g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(1,t+(BEDFADE[k]||0.6));n.connect(g).connect(AC.destination);n.start(t);bedNode=n;bedGain=g;bedKind=k;lg("BGM（"+k+"）フェードイン");return true}catch(e){lg("BGMフェードイン失敗 "+e.message);return false}}
 function bedOut(sec=1.2){if(!bedNode)return;const n=bedNode,g=bedGain,k=bedKind;bedNode=bedGain=bedKind=null;
  try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0.0001,t+sec);n.stop(t+sec+0.05);lg("BGM（"+k+"）フェードアウト "+sec+"秒")}catch(e){try{n.stop()}catch(x){}}
  if(k!=="talk")setTimeout(()=>{if(bedKind!==k)delete BUF[k]},(sec+1)*1000)}
@@ -657,7 +659,7 @@ function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり
  if(s.type==="talk"){const P=parts(s.text);chunks=P.ch;brks=P.br;const wa=talkBed(s);
   if(playing){au.play().catch(()=>{});const fresh=wa&&bedIn(bedK(s));
    /* BGMが立ち上がってから話し始める（フェードインのときも、フェードできないときも0.6秒） */
-   const lead=s.noBed||!bedOn?0:fresh||!wa?600:0;if(lead){const my=token;$("cap").textContent="";setTimeout(()=>{if(my===token&&playing)speak()},lead)}else speak()}}
+   const lead=s.noBed||!bedOn?0:bedK(s)==="opening"?150:fresh||!wa?600:0;if(lead){const my=token;$("cap").textContent="";setTimeout(()=>{if(my===token&&playing)speak()},lead)}else speak()}}
  else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
  else{$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1];const P=svc();P.load(s.song);if(playing)P.play()}}
 /* ジングル：年代ごとのアレンジ（jingles/e1990・e1995・e2000）を流す。なければ jingles/直下の音、それも読めないときは作った音で代用 */
@@ -674,7 +676,7 @@ function playJingle(kind){const my=token;au.loop=false;let done=false;
  au.src=srcs[0];if(playing)au.play().then(()=>lg("ジングル再生開始 "+kind+(si?"（代わりの音）":srcs[0].startsWith("blob:")?"（先読み済み）":""))).catch(e=>{lg("ジングル再生失敗 "+e.name);if(e.name!=="NotSupportedError"&&e.name!=="AbortError")toChime()})};
  /* 先読みが途中なら最長1.5秒だけ待つ */
  if(!MEM[ju]&&MEMP[ju])Promise.race([MEMP[ju],new Promise(r=>setTimeout(r,1500))]).then(go);else go();
- const lim=kind==="ending"?30:12;setTimeout(()=>{if(!done&&my===token)lg("ジングル"+lim+"秒で打ち切り");next()},lim*1000)}
+ const lim=kind==="ending"?70:12;setTimeout(()=>{if(!done&&my===token)lg("ジングル"+lim+"秒で打ち切り");next()},lim*1000)}
 let CHIME=null;function chime(){return CHIME||(CHIME=wav(3,t=>{const a=t<1.5?Math.exp(-t*2.5)*Math.sin(2*Math.PI*784*t):0,b=t>.3?Math.exp(-(t-.3)*2.2)*Math.sin(2*Math.PI*1174.7*t):0;return (a+b)*.2}))}
 /* iPhoneは「画面をタップした直後」でないと読み上げを始めさせない。放送開始のタップの瞬間に、無音で短く読ませて許可をもらっておく */
 let ttsReady=false,primeUntil=0,lastSpeak=0;
@@ -700,11 +702,13 @@ function voFetch(V,id){V.cache=V.cache||{};if(V.cache[id])return V.cache[id];
 function voAhead(from){const V=DATA&&DATA.voice;if(!V||!V.dir)return;let n=0;
  for(let i=from;i<prog.length&&n<3;i++){const p=prog[i];if(p.type!=="talk")continue;n++;
   for(const c of parts(p.text).ch){const id=V.map[yomi(c).trim()];if(id!=null)voFetch(V,id)}}}
-function playVoiceFile(id,my,done,fail){const V=DATA.voice;let fin=false,tm=null;
- const end=ok=>{if(fin)return;fin=true;clearTimeout(tm);vo.onended=vo.onerror=null;if(my!==token)return;vo.pause();ok?done():fail()};
- const go=url=>{if(fin||my!==token)return;vo.onended=()=>end(true);vo.onerror=()=>{lg("声ファイル読めず→ブラウザの声");end(false)};
-  vo.src=url||voUrl(V,id);vo.play().then(()=>{lg("声ファイル："+chunks[chunk].slice(0,12));
-   tm=setTimeout(()=>{lg("声ファイルが終わらない→次へ");end(true)},((isFinite(vo.duration)&&vo.duration>0?vo.duration:20)+8)*1000)})
+/* v1.31：スキップなどで前の文の見張りタイマーが残ると、今の文の「読み終わり」の合図を消してしまい、トークが止まっていた。
+   合図は自分が付けたものだけを外し、番組が先に進んでいたら見張りは何もしない */
+function playVoiceFile(id,my,done,fail){const V=DATA.voice;let fin=false,tm=null;const onE=()=>end(true),onR=()=>{lg("声ファイル読めず→ブラウザの声");end(false)};
+ const end=ok=>{if(fin)return;fin=true;clearTimeout(tm);if(vo.onended===onE)vo.onended=null;if(vo.onerror===onR)vo.onerror=null;if(my!==token)return;vo.pause();ok?done():fail()};
+ const go=url=>{if(fin||my!==token)return;vo.onended=onE;vo.onerror=onR;
+  vo.src=url||voUrl(V,id);vo.play().then(()=>{if(fin||my!==token)return;lg("声ファイル："+chunks[chunk].slice(0,12));
+   tm=setTimeout(()=>{if(fin)return;if(my!==token){fin=true;return}lg("声ファイルが終わらない→次へ");end(true)},((isFinite(vo.duration)&&vo.duration>0?vo.duration:20)+8)*1000)})
   .catch(x=>{lg("声ファイル再生失敗 "+x.name);end(false)})};
  /* 読み込み済みならすぐ、まだなら最大2.5秒待って、だめならネットから直接 */
  let w=false;const p=voFetch(V,id);const t=setTimeout(()=>{if(!w){w=true;go(null)}},2500);p.then(u=>{if(!w){w=true;clearTimeout(t);go(u)}})}

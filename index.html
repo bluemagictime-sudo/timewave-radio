@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v1.16</span></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v1.17</span></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
@@ -53,6 +53,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .ytbox{width:min(100%,440px);aspect-ratio:16/9;min-height:220px;margin:12px 0;border-radius:12px;overflow:hidden;background:#000}.ytbox iframe{width:100%;height:100%;border:0}.ytbox.off{position:absolute;left:-9999px;top:0;width:360px;height:220px}
 [hidden]{display:none!important}
 .sppanel{margin-top:10px;padding:12px;border-radius:12px;background:var(--panel)}.sppanel .seg button{min-height:44px;font-size:15px}
+.spsil{margin-top:12px;font-size:14px}.spsil .seg{margin:8px 0}
 .spcid{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-bottom:10px}.spcid input{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--mute);background:var(--bg);color:var(--ink);font:15px Oxanium,monospace}
 .seg button small{display:block;font-size:13px;color:inherit;opacity:.8}
 .go{margin-top:24px;width:100%;min-height:68px;border:0;border-radius:16px;background:var(--needle);color:#fff;font-size:22px;font-weight:900}
@@ -69,6 +70,9 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
    <div id="sppanel" class="sppanel" hidden>
     <label id="spcidrow" class="spcid">Client ID<input id="spcid" autocomplete="off" spellcheck="false" placeholder="Spotifyのアプリ画面の Client ID（32文字）"></label>
     <div class="seg"><button id="splogin">Spotifyにログイン</button><button id="spdev">再生する機器を確認</button><button id="spout">ログアウト</button><button id="spexp">見つけた曲の番号を書き出す</button></div>
+    <div id="spsilrow" class="spsil"><b>トーク中に流す無音の曲</b>：<span id="spsilname"></span>
+     <div class="seg"><button id="spsiltry">試聴</button><button id="spsilnext">別の候補にする</button></div>
+     <label class="spcid">自分で選ぶとき：Spotifyアプリの曲の「…」→「共有」→「リンクをコピー」して貼り付け<input id="spsilurl" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/track/…"></label></div>
     <p class="note" id="spmsg">曲はiPhone（またはPC）のSpotifyアプリから流れます。放送の前にSpotifyアプリを一度開いておいてください。</p>
    </div></div>
   <p class="note" style="margin:0">冬から年の瀬まで、一年を季節の順にめぐります。出来事は月の順に、曲はその季節によく聴かれていた曲を選びます。組み合わせは聴くたびに変わります。</p>
@@ -412,14 +416,28 @@ const spPauseNow=()=>spSeq(()=>spApi("PUT","/me/player/pause"+(spDev?"?device_id
 function spStop(keep){clearInterval(spPoll);if(SP.mode==="sp"&&!keep)spPauseNow();if(SP.mode==="mock")MOCK.pause();SP.mode=null;SP.extPaused=false}
 /* トーク・ジングルの間は、Spotifyを止めずに「無音の曲」を流しておく（v1.16）。
    iPhoneは裏で止まったSpotifyを約15秒で眠らせ、次の曲を頼めなくなるため。DJの声はその上に重ねて鳴らす（spAmbient） */
-let spSil=lsG("twrspsil")||"",spKeepOn=false;
-async function spSilence(){if(spSil)return spSil;
- const BAD=/noise|rain|white|brown|pink|wave|ocean|fan|sleep sound|ノイズ|雨|波|川/i;let best=null;
- for(const q of ["silence","silent track","無音"]){const j=await spApi("GET","/search?"+new URLSearchParams({q,type:"track",market:"JP",limit:"10"}));
-  for(const it of (j.tracks&&j.tracks.items)||[]){const n=it.name||"";if(!/silen|無音/i.test(n)||BAD.test(n)||it.duration_ms<180000||it.duration_ms>3600000)continue;if(!best||it.duration_ms>best.duration_ms)best=it}
-  if(best)break}
- if(!best){lg("無音の曲が見つからない→トーク中は一時停止");spSil="-"}else{spSil=best.id;lg("無音の曲："+best.name+" / "+best.artists.map(x=>x.name).join("、")+"（"+Math.round(best.duration_ms/60000)+"分）")}
- lsS("twrspsil",spSil);return spSil}
+let spSil=lsG("twrspsil")||"",spSilName=lsG("twrspsilname")||"",spKeepOn=false;
+let spSilNo=[];try{spSilNo=JSON.parse(lsG("twrspsilno")||"[]")}catch(e){}
+/* v1.16 で選んだ曲は音入りだったので、一度だけ捨てて×リストに入れる */
+if(lsG("twrspsilv")!=="17"){if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo))}spSil="";spSilName="";lsS("twrspsil",null);lsS("twrspsilname",null);lsS("twrspsilv","17")}
+/* 無音の曲の候補：曲名が「Silence」「無音」「Silent Track」などだけのもの（雨・波・ノイズ・睡眠用などは除外）。試聴で×にした曲は使わない */
+const SIL_OK=/^(silence|silent|silent track|pure silence|absolute silence|complete silence|total silence|無音|無音トラック|サイレンス|\d+\s*(sec(ond)?s?|min(ute)?s?|分|秒)\s*(of\s*)?(pure\s*)?silence|(pure\s*)?silence\s*[\(\-–]?\s*\d+\s*(sec(ond)?s?|min(ute)?s?|分|秒)?\)?)$/i;
+const SIL_BAD=/noise|rain|white|brown|pink|wave|ocean|fan|sleep|relax|ambient|nature|meditat|piano|night|ノイズ|雨|波|川|睡眠|瞑想|自然|カバー|ver/i;
+async function spSilence(next){if(spSil&&spSil!=="-"&&!next)return spSil;const cand=[];
+ for(const q of ["silence","無音","silent track","pure silence","10 minutes of silence"]){let j;try{j=await spApi("GET","/search?"+new URLSearchParams({q,type:"track",market:"JP",limit:"10"}))}catch(e){continue}
+  for(const it of (j.tracks&&j.tracks.items)||[]){const n=(it.name||"").trim(),al=(it.album&&it.album.name)||"";
+   if(!SIL_OK.test(n)||SIL_BAD.test(n)||SIL_BAD.test(al)||spSilNo.includes(it.id)||it.id===spSil||it.duration_ms<120000||it.duration_ms>3600000||cand.some(c=>c.id===it.id))continue;
+   cand.push({id:it.id,name:n+" / "+it.artists.map(x=>x.name).join("、")+"（"+Math.round(it.duration_ms/60000)+"分）",exact:/^(silence|無音)$/i.test(n)?1:0,d:it.duration_ms})}}
+ cand.sort((a,b)=>b.exact-a.exact||b.d-a.d);const c=cand[0];
+ if(!c){lg("無音の曲が見つからない→トーク中は一時停止");spSil="-";spSilName="（見つからず。トーク中は一時停止）"}else{spSil=c.id;spSilName=c.name;lg("無音の曲："+c.name)}
+ lsS("twrspsil",spSil==="-"?null:spSil);lsS("twrspsilname",spSil==="-"?null:spSilName);spSilPaint();return spSil}
+function spSilPaint(){const e=$("spsilname");if(e)e.textContent=spSil&&spSil!=="-"?spSilName||spSil:spSil==="-"?spSilName:"（まだ選んでいません。放送開始か「試聴」で自動で選びます）"}
+let spPrevT=null;
+async function spSilPreview(){clearTimeout(spPrevT);try{const id=await spSilence();if(id==="-"){spMsg("無音の曲が見つかりませんでした。下の欄にSpotifyのリンクを貼ってください");return}
+  if(!spDev)await spDevice();if(!spDev){spMsg("機器が見つかりません。Spotifyアプリで曲を再生したまま戻って、もう一度押してください");return}
+  await spSeq(()=>spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:30000}));
+  spMsg("試聴中（15秒）：Spotifyの音量を上げて、何も聞こえなければOKです。音が聞こえたら「別の候補にする」");
+  spPrevT=setTimeout(()=>{spPauseNow();spMsg("試聴おわり")},15000)}catch(e){spMsg("試聴できませんでした："+e.message)}}
 function spKeep(){const my=token;spSeq(async()=>{if(my!==token||!playing||!spTok)return;try{
   const id=await spSilence();if(id==="-"||my!==token||!playing){if(spKeepOn){spKeepOn=false;await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>{})}return}
   if(!spDev)await spDevice();if(!spDev)return;
@@ -469,7 +487,10 @@ function spWatch(my){clearInterval(spPoll);let seen=false,miss=0,busy=false;
  },2000)}
 function spPaint(){const on=!!spTok,b=document.querySelector('[data-v=spotify]');$("sps").textContent=on?"ログイン済み":"未ログイン";
  $("sppanel").hidden=st.svc!=="spotify";$("spcidrow").hidden=!!SP_CID_FIXED||on;if(!SP_CID_FIXED&&!$("spcid").value)$("spcid").value=lsG("twrspcid")||"";
- $("splogin").hidden=on;$("spout").hidden=!on;$("spdev").hidden=!on;$("spexp").hidden=!Object.keys(spIds).length}
+ $("spsilrow").hidden=!on;spSilPaint();$("splogin").hidden=on;$("spout").hidden=!on;$("spdev").hidden=!on;$("spexp").hidden=!Object.keys(spIds).length}
+$("spsiltry").addEventListener("click",spSilPreview);
+$("spsilnext").addEventListener("click",async()=>{if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo));lg("無音の曲を×："+spSilName)}spMsg("別の候補を探しています…");try{await spSilence(true);spSilPreview()}catch(e){spMsg("探せませんでした："+e.message)}});
+$("spsilurl").addEventListener("input",()=>{const m=$("spsilurl").value.match(/track[\/:]([A-Za-z0-9]{22})/);if(!m)return;spSil=m[1];spSilName="自分で選んだ曲（"+m[1]+"）";lsS("twrspsil",spSil);lsS("twrspsilname",spSilName);spSilPaint();spMsg("無音の曲を設定しました。「試聴」で確かめられます");lg("無音の曲を手動で設定："+m[1])});
 $("spcid").addEventListener("input",()=>lsS("twrspcid",$("spcid").value.trim()));
 $("splogin").addEventListener("click",()=>spLogin().catch(e=>spMsg("ログインを始められませんでした："+e.message)));
 $("spout").addEventListener("click",()=>{spTok=null;lsS("twrsptok",null);spDev=null;spMsg("ログアウトしました");spPaint();paint()});

@@ -58,6 +58,36 @@ select{font:inherit;min-height:44px;border-radius:10px;padding:0 10px;border:1px
 const API="http://127.0.0.1:50021",CHARA="冥鳴ひまり",STYLE="ノーマル",CREDIT="VOICEVOX:冥鳴ひまり";
 const RATE=16000,GAP=1.0,LEAD=0.5,PART_BYTES=19*1024*1024; /* 1ファイル19MBまで（GitHubの画面から入れられる大きさ） */
 const YEARS=[1995];
+const INTONATION=1.2; /* 抑揚の強さ（VOICEVOX の初期値は1.0。大きいほど上がり下がりがはっきりする） */
+/* VOICEVOX 用の読み直し（ブラウザの声用の読み替え YOMI を通したあとの文に、さらにかける） */
+const VV_REP=[
+ /* ひらがなにした人名は、VOICEVOX では漢字のほうが正しい区切り・アクセントで読める */
+ ["あむろなみえ","安室奈美恵"],["おかもとまよ","岡本真夜"],["おざわけんじ","小沢健二"],["さかいのりこ","酒井法子"],
+ ["なかじまみゆき","中島みゆき"],["ひむろきょうすけ","氷室京介"],["ふくやままさはる","福山雅治"],["まつとうやゆみ","松任谷由実"],
+ ["くわたけいすけ","桑田佳祐"],["あおしまゆきお","青島幸男"],["よこやまノック","横山ノック"],["のもひでお","野茂英雄"],
+ ["おおぐろまき","大黒摩季"],["しんじんおう","新人王"],
+ /* 月の言い方：ひらがなだと「は」を「わ」と読む */
+ ["ろくがつからはちがつ","六月から八月"],["さんがつからごがつ","三月から五月"],["くがつからじゅういちがつ","九月から十一月"],
+ ["いちがつ、にがつ","一月、二月"],["じゅうにがつ","十二月"],
+ /* そのほかの読み間違い */
+ ["少しまをおいて","少し、マをおいて"],["混じる","まじる"],["ら・ら・ら","ラララ"],["サンキュ.","サンキュ"],
+];
+/* VOICEVOX のユーザー辞書に入れる語：[書き方, 読み（カタカナ）, アクセントの位置（0=平ら、n=n拍目のあとで下がる）] */
+const VV_DICT=[
+ ["大黒摩季","オオグロマキ",5],["モーテル","モーテル",1],["ノモ","ノモ",1],
+ ["ノッキンオンユアドア","ノッキンオンユアドア",9],["ジョイトゥザラブ","ジョイトゥザラブ",5],
+ ["トゥモローネバーノウズ","トゥモローネバーノウズ",8],["ゴーイングゴーイングホーム","ゴーイングゴーイングホーム",11],["ドリームズカムトゥルー","ドリームズカムトゥルー",8],
+];
+function vv(t){
+ for(const [a,b] of VV_REP)t=t.split(a).join(b);
+ t=t.replace(/([ァ-ヴー])・(?=[ァ-ヴー])/g,"$1");   /* カタカナの間の「・」で間が空くので、つなげる */
+ t=t.replace(/[ 　]+、/g,"、").replace(/、+/g,"、").replace(/、([。！？])/g,"$1").replace(/^、/,"");
+ return t}
+/* VV_DICT を VOICEVOX のユーザー辞書に入れる（同じ書き方の語があれば上書き） */
+async function setupDict(){const cur=await (await fetch(API+"/user_dict")).json();
+ for(const [surface,pron,acc] of VV_DICT){const id=Object.keys(cur).find(k=>cur[k].surface===surface||cur[k].surface===surface.normalize("NFKC"));
+  const qs="surface="+encodeURIComponent(surface)+"&pronunciation="+encodeURIComponent(pron)+"&accent_type="+acc+"&word_type=PROPER_NOUN&priority=9";
+  const r=await fetch(API+"/user_dict_word"+(id?"/"+id:"")+"?"+qs,{method:id?"PUT":"POST"});if(!r.ok)throw new Error("辞書の登録に失敗："+surface)}}
 const $=id=>document.getElementById(id);let SPK=null;
 $("org").textContent=location.origin;
 $("yr").innerHTML=YEARS.map(y=>`<option>${y}</option>`).join("");
@@ -87,12 +117,13 @@ function wavBlob(chunks,rate){let n=0;for(const c of chunks)n+=c.length;const b=
  let o=44;for(const c of chunks){new Int16Array(b,o,c.length).set(c);o+=c.length*2}return new Blob([b],{type:"audio/wav"})}
 
 async function say(text){
- const q=await (await fetch(API+"/audio_query?speaker="+SPK+"&text="+encodeURIComponent(text),{method:"POST"})).json();
- q.speedScale=0.95;q.prePhonemeLength=0.1;q.postPhonemeLength=0.15;q.outputSamplingRate=RATE;q.outputStereo=false;
+ const q=await (await fetch(API+"/audio_query?speaker="+SPK+"&text="+encodeURIComponent(vv(text)),{method:"POST"})).json();
+ q.speedScale=0.95;q.intonationScale=INTONATION;q.prePhonemeLength=0.1;q.postPhonemeLength=0.15;q.outputSamplingRate=RATE;q.outputStereo=false;
  const r=await fetch(API+"/synthesis?speaker="+SPK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(q)});
  if(!r.ok)throw new Error("synthesis "+r.status);return pcmOf(await r.arrayBuffer())}
 
 async function make(){const y=+$("yr").value;$("go").disabled=true;$("chk").disabled=true;$("dl").innerHTML="";
+ $("prg").textContent="読み方の辞書を VOICEVOX に入れています…";await setupDict();
  const list=await (await fetch("voice/"+y+".list.json",{cache:"no-store"})).json();
  const parts=[],map={};let cur=[],curN=0,rate=RATE,miss=[];const t0=Date.now();
  const sil=s=>new Int16Array(Math.round(s*rate));

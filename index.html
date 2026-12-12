@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.34</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.35</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
@@ -139,7 +139,7 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.34";
+const APP_V="1.35";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -398,7 +398,14 @@ function build(){
  if(L10)corner("秋のカルチャー","秋",{k:"c",greet:false,pre:"秋の話題をもうひとつ。"});
  if(!L3){jingle("corner");corner("年の瀬","暮",{k:"c",n:true})}
  /* エンディング：一年を振り返って、落ち着いた曲で締める */
- jingle("corner");curSea="暮";const z=choose("暮","c",true);
+ /* v1.35 最後の曲：年の瀬の落ち着いた曲は少ないので、一年じゅうの落ち着いた曲から選ぶ（季節限定の曲は冬だけ可）。前の曲と同じアーティストと、最近4回の最後の曲は避ける。秋冬の曲は3割強で優先 */
+ jingle("corner");curSea="暮";
+ const z=(()=>{let h={};try{h=JSON.parse(localStorage.getItem("twrend")||"{}")}catch(e){}const rec=Array.isArray(h[y])?h[y]:[];
+  const la=out.filter(x=>x.type==="music").map(x=>x.song[1]).pop();
+  const EP=D.songs.filter(x=>x[3]==="c"&&!used.has(x[0])&&(!x[5]||x[5]==="冬")&&x[1]!==la),E2=EP.filter(x=>!rec.slice(0,4).includes(x[0]));
+  const E3=E2.filter(x=>x[4]>=10||x[5]==="冬"); /* 3割くらいは、年の終わりらしい秋冬の曲を優先 */
+  const v=E3.length&&Math.random()<.35?pickOne(E3):E2.length?pickOne(E2):EP.length?pickOne(EP):choose("暮","c",true);
+  h[y]=[v[0]].concat(rec.filter(t=>t!==v[0])).slice(0,8);try{localStorage.setItem("twrend",JSON.stringify(h))}catch(e){}return v})();
  talk("ENDING","さて、"+y+"年の旅も、そろそろおしまいです。"+BRK+TK[tk++%TK.length]+BRK+pk(LD.end)+CUT[pk([0,3])](z));song("MUSIC & ENDING",z);
  /* v1.30 最後のあいさつはメインテーマを小さく流し、話し終えたらテーマの終わりを元の音量で流して放送終了 */
  talk("ENDING",y+"年の旅、いかがでしたか。"+(LV?pickNR("lout",LIVE.lout,1):"")+byeT(m),{bed:"theme"});jingle("ending");

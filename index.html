@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v1.23</span><!-- 版を上げたら、この表記も必ず書き換える --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.23</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
@@ -128,6 +128,11 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
 <audio id="au" loop playsinline></audio>
 
 <script>
+/* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
+const APP_V="1.23";
+fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
+ const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
+
 {
 const $=id=>document.getElementById(id);
 const st={len:"30",mood:"classic",pick:"hits",svc:"mock"};

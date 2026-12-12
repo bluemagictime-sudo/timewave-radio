@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v1.18</span></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v1.19</span></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
@@ -576,15 +576,20 @@ function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";
  u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};lastSpeak=Date.now();sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
 function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
-function play(){lg("再生");if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();if(svc()===SP){clearTimeout(spIdleT);if(!spKeepOn)spKeep()}speak()}else svc().play();render()}
-function pause(){lg("一時停止");if(!playing)return;playing=false;au.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
-function finish(){if(svc()===SP)spIdle("番組のあと");playing=false;au.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶"}
-$("go").addEventListener("click",()=>{spAmbient(svc()===SP);if(svc()===SP){spKeepOn=false;spKeep("放送開始")}unlockVo();const yv=+$("year").value;if(!(DATA&&DATA.year===yv&&DATA.voice))primeTTS();withData(()=>{if(!prog.length)prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);document.body.classList.add("on");showCredit();idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})})});
-$("pp").addEventListener("click",()=>{unlockVo();if(!(DATA&&DATA.voice))primeTTS();if(idx>=prog.length){playing=true;start(0);return}playing?pause():play()});
+function play(){lg("再生");if(playing)return;playing=true;wakeOn();const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();if(svc()===SP){clearTimeout(spIdleT);if(!spKeepOn)spKeep()}speak()}else svc().play();render()}
+/* v1.19：放送中は画面が自動で消えない（ロックされない）ようにする（Screen Wake Lock。iPhone Safari 16.4以降）。
+   一時停止・番組の終わり・設定に戻ると解除。ボタンでロックした場合は止まる（ブラウザの限界。根本対策はアプリ化） */
+let wl=null;
+async function wakeOn(){try{if(!("wakeLock" in navigator)){lg("画面を消さない機能に未対応");return}if(wl&&!wl.released)return;wl=await navigator.wakeLock.request("screen");lg("画面を消さない：オン");wl.addEventListener("release",()=>lg("画面を消さない：解除"))}catch(e){lg("画面を消さない 失敗 "+e.name)}}
+function wakeOff(){try{if(wl){wl.release();wl=null}}catch(e){}}
+function pause(){lg("一時停止");wakeOff();if(!playing)return;playing=false;au.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
+function finish(){wakeOff();if(svc()===SP)spIdle("番組のあと");playing=false;au.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶"}
+$("go").addEventListener("click",()=>{wakeOn();spAmbient(svc()===SP);if(svc()===SP){spKeepOn=false;spKeep("放送開始")}unlockVo();const yv=+$("year").value;if(!(DATA&&DATA.year===yv&&DATA.voice))primeTTS();withData(()=>{if(!prog.length)prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);document.body.classList.add("on");showCredit();idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})})});
+$("pp").addEventListener("click",()=>{if(!playing)wakeOn();unlockVo();if(!(DATA&&DATA.voice))primeTTS();if(idx>=prog.length){playing=true;start(0);return}playing?pause():play()});
 $("sk").addEventListener("click",()=>{lg("▶▶ボタン");start(idx+1)});
 $("bk").addEventListener("click",()=>start(Math.max(0,idx-1)));
 $("stop").addEventListener("click",()=>{pause();token++;prog=[];document.body.classList.remove("on");if($("sc").classList.contains("open"))withData(script)});
-$("again").addEventListener("click",()=>{pause();spAmbient(svc()===SP);if(svc()===SP){spKeepOn=false;spKeep("放送開始")}unlockVo();if(!(DATA&&DATA.voice))primeTTS();showCredit();prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})});
+$("again").addEventListener("click",()=>{pause();wakeOn();spAmbient(svc()===SP);if(svc()===SP){spKeepOn=false;spKeep("放送開始")}unlockVo();if(!(DATA&&DATA.voice))primeTTS();showCredit();prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})});
 /* iPhoneは読み上げが始まるときなどに、自分で「一時停止→再生」を一瞬送ってくることがある。
    そのまま止めると文の頭から読み直して「二回読んだ」ように聞こえるので、0.7秒以内に再生が来たら止めずに続ける */
 let sysPause=null;
@@ -595,7 +600,7 @@ if("mediaSession" in navigator){const ms=navigator.mediaSession;
 au.addEventListener("play",()=>lg("裏の音が鳴り始めた"));
 /* iPhoneはページが裏に回ると読み上げを止める。画面に戻ったら、トーク中なら途切れた文を頭から読み直す */
 let wasHidden=false;
-document.addEventListener("visibilitychange",()=>{lg("画面 "+(document.hidden?"非表示":"表示"));if(document.hidden){wasHidden=true;return}
+document.addEventListener("visibilitychange",()=>{lg("画面 "+(document.hidden?"非表示":"表示"));if(document.hidden){wasHidden=true;return}if(playing)wakeOn();
  const s=prog[idx],was=wasHidden;wasHidden=false;if(playing&&s&&s.type==="talk"&&was){lg("画面が戻った→途切れた文を読み直す");token++;if(sy)sy.cancel();setTimeout(()=>{if(playing)speak()},300)}});
 /* 再生中なのに端末側で裏の音（無音・BGM・ジングル）が止められたら、少し待ってから流し直す（最後まで鳴り終わったときは除く） */
 au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){if(s.type==="music"&&svc()===YT_&&YT_.cur)return;if(s.type==="music"&&svc()===SP&&SP.mode!=="mock")return;if(s.type==="talk"&&sy&&(sy.speaking||sy.pending)){lg("トーク中なので裏の音は流し直さない");return}lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});

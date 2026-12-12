@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v1.15</span></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v1.16</span></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
@@ -409,9 +409,25 @@ async function spDevice(){const j=await spApi("GET","/me/player/devices");const 
  spDev=p?p.id:null;spDevName=p?p.name+"（"+p.type+"）":"";lg("Spotifyの機器："+(p?spDevName:"なし")+" / 全"+d.length+"台");return spDev}
 let spPoll=null;
 const spPauseNow=()=>spSeq(()=>spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(e=>lg("Spotify停止 "+(e.status||"")+" "+e.message)));
-function spStop(){clearInterval(spPoll);if(SP.mode==="sp")spPauseNow();if(SP.mode==="mock")MOCK.pause();SP.mode=null;SP.extPaused=false}
+function spStop(keep){clearInterval(spPoll);if(SP.mode==="sp"&&!keep)spPauseNow();if(SP.mode==="mock")MOCK.pause();SP.mode=null;SP.extPaused=false}
+/* トーク・ジングルの間は、Spotifyを止めずに「無音の曲」を流しておく（v1.16）。
+   iPhoneは裏で止まったSpotifyを約15秒で眠らせ、次の曲を頼めなくなるため。DJの声はその上に重ねて鳴らす（spAmbient） */
+let spSil=lsG("twrspsil")||"",spKeepOn=false;
+async function spSilence(){if(spSil)return spSil;
+ const BAD=/noise|rain|white|brown|pink|wave|ocean|fan|sleep sound|ノイズ|雨|波|川/i;let best=null;
+ for(const q of ["silence","silent track","無音"]){const j=await spApi("GET","/search?"+new URLSearchParams({q,type:"track",market:"JP",limit:"10"}));
+  for(const it of (j.tracks&&j.tracks.items)||[]){const n=it.name||"";if(!/silen|無音/i.test(n)||BAD.test(n)||it.duration_ms<180000||it.duration_ms>3600000)continue;if(!best||it.duration_ms>best.duration_ms)best=it}
+  if(best)break}
+ if(!best){lg("無音の曲が見つからない→トーク中は一時停止");spSil="-"}else{spSil=best.id;lg("無音の曲："+best.name+" / "+best.artists.map(x=>x.name).join("、")+"（"+Math.round(best.duration_ms/60000)+"分）")}
+ lsS("twrspsil",spSil);return spSil}
+function spKeep(){const my=token;spSeq(async()=>{if(my!==token||!playing||!spTok)return;try{
+  const id=await spSilence();if(id==="-"||my!==token||!playing){if(spKeepOn){spKeepOn=false;await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>{})}return}
+  if(!spDev)await spDevice();if(!spDev)return;
+  await spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:0});spKeepOn=true;lg("Spotify：トーク中は無音の曲")}
+ catch(e){lg("無音の曲を流せない "+(e.status||"")+" "+e.message)}})}
+function spKeepOff(){if(spKeepOn){spKeepOn=false;spPauseNow()}}
 const SP={name:"Spotify",get ready(){return !!spTok},song:null,cur:null,mode:null,t0:0,extPaused:false,
- load(song){this.song=song;this.cur=null;this.mode=null;this.extPaused=false;au.pause()},
+ load(song){this.song=song;this.cur=null;this.mode=null;this.extPaused=false;spKeepOn=false;au.pause()},
  async play(){const my=token,s=this.song;
   if(this.mode==="mock"){MOCK.play();return}
   try{
@@ -476,7 +492,7 @@ function render(){const s=prog[idx];if(!s)return;if($("sc").classList.contains("
  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:"DJミナト",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
-function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;if(voReady)vo.pause();ytStop();spStop();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
+function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;if(voReady)vo.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();if(!nx_&&spKeepOn)spKeepOff();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
  const s=prog[idx];chunk=0;mPos=0;render();setFill(0);
  if(s.type==="talk"){chunks=s.text.split(/(?<=[。！])/).filter(x=>x.trim());au.src=bedOn?bed():SIL;if(playing){au.play().catch(()=>{});speak()}}
  else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
@@ -528,12 +544,12 @@ function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";
  u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};lastSpeak=Date.now();sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
 function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
-function play(){lg("再生");if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();speak()}else svc().play();render()}
-function pause(){lg("一時停止");if(!playing)return;playing=false;au.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();token++;if(sy)sy.cancel();render()}
-function finish(){playing=false;au.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶"}
+function play(){lg("再生");if(playing)return;playing=true;const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){au.play().catch(()=>{});token++;if(sy)sy.cancel();if(svc()===SP)spKeep();speak()}else svc().play();render()}
+function pause(){lg("一時停止");if(!playing)return;playing=false;au.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();else spKeepOff();token++;if(sy)sy.cancel();render()}
+function finish(){spKeepOff();playing=false;au.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶"}
 $("go").addEventListener("click",()=>{spAmbient(svc()===SP);unlockVo();const yv=+$("year").value;if(!(DATA&&DATA.year===yv&&DATA.voice))primeTTS();withData(()=>{if(!prog.length)prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);document.body.classList.add("on");showCredit();idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})})});
 $("pp").addEventListener("click",()=>{unlockVo();if(!(DATA&&DATA.voice))primeTTS();if(idx>=prog.length){playing=true;start(0);return}playing?pause():play()});
-$("sk").addEventListener("click",()=>start(idx+1));
+$("sk").addEventListener("click",()=>{lg("▶▶ボタン");start(idx+1)});
 $("bk").addEventListener("click",()=>start(Math.max(0,idx-1)));
 $("stop").addEventListener("click",()=>{pause();token++;prog=[];document.body.classList.remove("on");if($("sc").classList.contains("open"))withData(script)});
 $("again").addEventListener("click",()=>{pause();spAmbient(svc()===SP);unlockVo();if(!(DATA&&DATA.voice))primeTTS();showCredit();prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})});
@@ -543,7 +559,7 @@ let sysPause=null;
 const extPause=()=>{lg("外から一時停止の合図");if(Date.now()-lastSpeak<3000){lg("→読み上げ開始によるものなので無視");if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing";return}if(!playing||sysPause)return;sysPause=setTimeout(()=>{sysPause=null;pause()},700)};
 const extPlay=()=>{lg("外から再生の合図");if(sysPause){clearTimeout(sysPause);sysPause=null;au.play().catch(()=>{});return}play()};
 if("mediaSession" in navigator){const ms=navigator.mediaSession;
- [["play",extPlay],["pause",extPause],["nexttrack",()=>start(idx+1)],["previoustrack",()=>start(Math.max(0,idx-1))]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
+ [["play",extPlay],["pause",extPause],["nexttrack",()=>{lg("外から次へ の合図");start(idx+1)}],["previoustrack",()=>start(Math.max(0,idx-1))]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
 au.addEventListener("play",()=>lg("裏の音が鳴り始めた"));
 /* iPhoneはページが裏に回ると読み上げを止める。画面に戻ったら、トーク中なら途切れた文を頭から読み直す */
 let wasHidden=false;

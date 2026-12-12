@@ -13,8 +13,8 @@
    PICTURE: 横長の目盛りダイヤルと赤い針、LCDの表示窓
    COLOUR and TYPE: 墨色の筐体、LCDの淡い光、赤い針 / Oxanium＋Zen Kaku Gothic New
    LAYOUT: 上にチューナー、下に設定。再生中は大ボタンの運転画面 */
-:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#0f1112);--panel:light-dark(#d9d5cc,#191c1e);--lcd:light-dark(#1d2a24,#0b1310);--glow:#bfe8cf;--ink:light-dark(#16181a,#e8ebe8);--mute:light-dark(#5b5f5c,#9aa29e);--needle:#ff4b2e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* v1.38 真夜中のカーステレオ：夜の運転でまぶしくないよう、いつも暗い色。光るのは液晶の緑と赤い針だけ */
+:root{color-scheme:dark;--bg:#07090a;--panel:#141a1d;--lcd:#0d1712;--glow:#bfe8cf;--ink:#e8ebe8;--mute:#93a09a;--line:#26302c;--needle:#ff4b2e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--needle);outline-offset:2px}
@@ -64,8 +64,9 @@ body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tme
 .opts{display:grid;gap:18px;margin-top:22px}
 .grp h2{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{min-height:48px;padding:8px 16px;border-radius:12px;border:1.5px solid light-dark(#b9b4a9,#30363a);background:var(--panel);color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button{min-height:48px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:#0c1113;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--glow);color:#0b1310;border-color:var(--glow)}
+[data-k=svc] button:disabled{display:none}
 .seg button:disabled{opacity:.45}
 .ytbox{width:min(100%,440px);aspect-ratio:16/9;min-height:220px;margin:12px 0;border-radius:12px;overflow:hidden;background:#000}.ytbox iframe{width:100%;height:100%;border:0}.ytbox.off{position:absolute;left:-9999px;top:0;width:360px;height:220px}
 [hidden]{display:none!important}
@@ -78,27 +79,50 @@ body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tme
 .note{color:var(--mute);font-size:13px;margin-top:10px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px}
 .chk input{width:22px;height:22px;accent-color:var(--needle)}
+/* v1.38 案B：設定画面は 年・行き先パネル・要約・放送開始 を最初の画面に。好みは設定シート、たまに使うものはメニューへ */
+.head{margin-bottom:10px}.logo{font-size:clamp(22px,5vw,34px)}.prev{display:none}
+.sum{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:14px;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);text-align:left;font-size:14px;min-height:48px;align-items:center}
+.sum span{background:#0c1113;border-radius:999px;padding:4px 10px}.sum .ok{color:var(--glow)}.sum .ng{color:#ffb4a6}.sum b{margin-left:auto;color:var(--mute);font-weight:400}
+.go{margin-top:14px}
+.sbg{position:fixed;inset:0;background:#000a;z-index:30}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:86vh;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;padding:10px max(4vw,16px) calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px #000c;max-width:880px;margin:0 auto}
+.shd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-10px;background:var(--panel);padding:8px 0;z-index:1}
+.shd h2{font-size:18px;margin:0}.shd button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--mute);background:none;color:var(--ink)}
+.sheet details{border-top:1px solid var(--line);padding-top:10px}.sheet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute);font-weight:700}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mg button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:#0c1113;color:var(--ink);font-size:16px}.mg .w{grid-column:1/-1}.mg .end{border-color:#b23a2a;color:#ffb4a6}
+.ptools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ptools button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:none;color:var(--glow);font-size:17px}
+body.on .head,body.on .lcd,body.on .fnote,body.on .sum{display:none}
+.freq{font-size:clamp(46px,11vw,84px)}.tuner{padding:14px 16px 10px}.tpan .tr{padding:5px 2px}.tuner input[type=range]{margin-top:0}body.on .tuner{padding:8px 14px 10px}body.on .tpan{margin-top:0;border-top:0}body.on .tpan.arrived .tr{border-bottom:0}
+.tarr:empty{display:none}
 </style>
-<section class="opts" id="setup">
+<button class="sum" id="sum" aria-label="番組の設定を開く"></button>
+<button class="go" id="go">放送開始</button>
+<div class="tools" id="t1"><button id="scb">台本を読む</button><button id="shuf">組み替える</button><button id="setb">設定</button></div>
+<div class="sbg" id="setbg" hidden></div>
+<section class="opts sheet" id="setup" hidden aria-label="設定">
+  <div class="shd"><h2>番組の設定</h2><button class="shx" data-close="setup">閉じる</button></div>
   <div class="grp"><h2>あなたのいまの年齢（入れると、その年のあなたに合わせた番組に）</h2><label class="spcid"><input id="age" type="number" inputmode="numeric" min="1" max="110" autocomplete="off" placeholder="例：41（空欄なら年齢に関係なく作ります）"></label><p class="note" id="agenote" style="margin-top:0"></p></div>
   <div class="grp"><h2>番組の長さ（季節をめぐる順番は同じ）</h2><div class="seg" data-k="len"><button data-v="15">ショート（3曲）</button><button data-v="30">レギュラー（6曲）</button><button data-v="60">ロング（9曲）</button></div></div>
   <div class="grp"><h2>DJの雰囲気</h2><div class="seg" data-k="mood"><button data-v="auto">おまかせ（時間帯に合わせる）</button><button data-v="classic">王道FM・懐かしい雰囲気</button><button data-v="night">深夜の落ち着いたFM</button><button data-v="bright">明るくテンポの良いFM</button></div></div>
   <div class="grp"><h2>選曲方針</h2><div class="seg" data-k="pick"><button data-v="hits">年間ヒット曲を中心に</button><button data-v="hidden">隠れた名曲も混ぜる</button><button data-v="mix">ジャンルを幅広くミックス</button></div></div>
-  <div class="grp"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="mock">モック音源<small>テスト用</small></button><button data-v="youtube" disabled>YouTube<small id="yts">読み込み中</small></button><button data-v="spotify">Spotify<small id="sps">未ログイン</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div>
+  <div class="grp"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="youtube" disabled>YouTube<small id="yts">読み込み中</small></button><button data-v="spotify">Spotify<small id="sps">未ログイン</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div>
    <div id="sppanel" class="sppanel" hidden>
+    <div class="seg"><button id="splogin">Spotifyにログイン</button><button id="spopen">Spotifyアプリを開く</button></div>
+    <details><summary>Spotifyの管理</summary>
     <label id="spcidrow" class="spcid">Client ID<input id="spcid" autocomplete="off" spellcheck="false" placeholder="Spotifyのアプリ画面の Client ID（32文字）"></label>
-    <div class="seg"><button id="splogin">Spotifyにログイン</button><button id="spopen">Spotifyアプリを開く</button><button id="spdev">再生する機器を確認</button><button id="spout">ログアウト</button><button id="spexp">見つけた曲の番号を書き出す</button></div>
+    <div class="seg"><button id="spdev">再生する機器を確認</button><button id="spout">ログアウト</button><button id="spexp">見つけた曲の番号を書き出す</button></div>
     <div id="spsilrow" class="spsil"><b>トーク中に流す無音の曲</b>：<span id="spsilname"></span>
      <div class="seg"><button id="spsiltry">試聴</button><button id="spsilnext">別の候補にする</button></div>
      <label class="spcid">自分で選ぶとき：Spotifyアプリの曲の「…」→「共有」→「リンクをコピー」して貼り付け<input id="spsilurl" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/track/…"></label></div>
+    </details>
     <p class="note" id="spmsg">曲はiPhone（またはPC）のSpotifyアプリから流れます。放送の前にSpotifyアプリを一度開いておいてください。</p>
    </div></div>
-  <p class="note" style="margin:0">冬から年の瀬まで、一年を季節の順にめぐります。出来事は月の順に、曲はその季節によく聴かれていた曲を選びます。組み合わせは聴くたびに変わります。</p>
-  <label class="chk"><input type="checkbox" id="short" checked>お試しモード（曲を30秒に短縮）</label>
+  <details><summary>テスト用</summary>
+   <div class="seg" data-k="svc"><button data-v="mock">モック音源（曲の代わりの音）</button></div>
+   <label class="chk"><input type="checkbox" id="short" checked>お試しモード（曲を30秒に短縮）</label></details>
+  <p class="note" style="margin:0">冬から年の瀬まで、季節の順にめぐります。組み合わせは聴くたびに変わります。</p>
 </section>
-<button class="go" id="go">放送開始</button>
-<div class="tools" id="t1"><button id="scb">台本を読む</button><button id="shuf">組み替える</button></div>
-<p class="note">番組で紹介するリスナーのお便りは、当時の雰囲気を伝えるための架空のものです。</p>
+<p class="note fnote">番組で紹介するリスナーのお便りは、当時の雰囲気を伝えるための架空のものです。</p>
 <p class="note" id="msg">いまは1990〜2005年の台本が入っています（各年、話題と曲を毎回ランダムに組み替え）。曲の部分は本物の曲ではなく、雰囲気だけのモック音源です。DJの声は端末の読み上げ音声です。</p>
 
 <style>
@@ -107,18 +131,18 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
 .now{margin-top:20px;background:var(--panel);border-radius:18px;padding:20px}
 .corner{font:700 clamp(30px,8vw,48px)/1.1 Oxanium,"Zen Kaku Gothic New",sans-serif;margin:0}
 .what{font-size:18px;margin:6px 0 14px;min-height:1.6em}
-.bar{height:14px;border-radius:7px;background:light-dark(#c3beb3,#2a2f32);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--needle);transition:width .5s linear}
+.bar{height:10px;border-radius:5px;background:#222b28;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--needle);transition:width .5s linear}
 .time{display:flex;justify-content:space-between;font:500 14px Oxanium,sans-serif;color:var(--mute);margin-top:6px}
 .ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px;margin-top:18px}
-.ctl button{min-height:96px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);font-size:20px;font-weight:900}
-.ctl #pp{background:var(--needle);color:#fff;font-size:28px}
+.ctl button{min-height:clamp(110px,18vh,150px);border-radius:22px;border:1.5px solid var(--line);background:#1b2326;color:var(--glow);font-size:26px;font-weight:900}
+.ctl #pp{background:var(--needle);border-color:var(--needle);color:#fff;font-size:36px}
 .next{margin-top:16px;font-size:17px}.next b{color:var(--mute);font-weight:700;margin-right:8px}
 .list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:4px}
 .list li{display:flex;gap:12px;padding:8px 10px;border-radius:10px;font-size:15px;color:var(--mute)}
 .list li.cur{background:var(--panel);color:var(--ink);font-weight:700}.list li span:first-child{font-family:Oxanium,sans-serif;width:3.5em;flex:none}
 /* v1.27 ON AIR ランプと、いま旅している年・和暦・季節 */
 .air{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
-.onair{font:800 15px/1 Oxanium,sans-serif;letter-spacing:.12em;padding:7px 12px;border-radius:8px;border:2px solid #7a2a2a;color:#7a2a2a;background:transparent;transition:all .4s}
+.onair{font:800 15px/1 Oxanium,sans-serif;letter-spacing:.12em;padding:7px 12px;border-radius:8px;border:2px solid #5a2222;color:#8a3a3a;background:transparent;transition:all .4s}
 .onair.talk{background:#e0262a;border-color:#e0262a;color:#fff;box-shadow:0 0 14px 2px rgba(224,38,42,.65)}
 .onair.music{background:#8f1d20;border-color:#b82a2d;color:#ffd9d9;animation:airp 3.2s ease-in-out infinite}
 @keyframes airp{0%,100%{box-shadow:0 0 4px 0 rgba(224,38,42,.25);opacity:.75}50%{box-shadow:0 0 12px 2px rgba(224,38,42,.5);opacity:1}}
@@ -145,10 +169,15 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
     <div class="ctl"><button id="bk" aria-label="前のコーナー">◀◀</button><button id="pp" aria-label="再生・一時停止">❚❚</button><button id="sk" aria-label="次へスキップ">▶▶</button></div>
     <p class="next" id="next"></p>
   </div>
-  <div class="tools"><button id="capt">字幕：オン</button><button id="bedt">トークBGM：オン</button><button id="jint">ジングル：オン</button><button id="scb2">台本を全部読む</button><button id="logb">動作ログ</button><button id="again">別の年をもう一度</button></div>
+  <div class="ptools"><button id="capt">字幕：オン</button><button id="menub">… メニュー</button></div>
+  <div class="sbg" id="menubg" hidden></div>
+  <div class="sheet" id="menu" hidden aria-label="メニュー">
+   <div class="shd"><h2>メニュー</h2><button class="shx" data-close="menu">閉じる</button></div>
+   <div class="mg"><button id="bedt">トークBGM：オン</button><button id="jint">ジングル：オン</button><button id="scb2">台本を全部読む</button><button id="again">別の年をもう一度</button><button id="logb">動作ログ</button><button id="stopask" class="end">番組を終了</button></div>
+  </div>
   <ol class="list" id="list"></ol>
   <p class="note" id="vcred" hidden></p>
-  <button class="back" id="stop">番組を終了して設定に戻る</button>
+  <button class="back" id="stop" hidden>番組を終了して設定に戻る</button>
 </section>
 <pre id="log" style="display:none;white-space:pre-wrap;font-size:12px;line-height:1.5;background:var(--panel);border-radius:12px;padding:12px;margin:12px 0;max-height:60vh;overflow:auto"></pre>
 <section id="sc" aria-label="台本"></section>
@@ -187,7 +216,7 @@ const tpanUpd=y=>{const n=new Date(),e=id=>document.getElementById(id);if(!e("tp
 const tpanGo=y=>{const e=id=>document.getElementById(id),p=e("tpan");if(!p)return;tpanUpd(y);p.classList.remove("arrived");e("tpan").closest(".tuner").classList.remove("arr");p.classList.add("run");
  const n=new Date(),CY=n.getFullYear(),red=matchMedia("(prefers-reduced-motion:reduce)").matches,dur=red?1:2600,t0=performance.now();e("tarr").textContent=y<CY?"時をさかのぼっています…":"時を進んでいます…";
  const step=t=>{const k=Math.min(1,(t-t0)/dur),yy=Math.round(CY+(y-CY)*(1-(1-k)**3));e("td1").textContent=tpD(yy,k<1?n.getMonth()+1:1,n.getDate());e("tmt").style.width=k*100+"%";
-  if(k<1)requestAnimationFrame(step);else{p.classList.remove("run");p.classList.add("arrived");p.closest(".tuner").classList.add("arr");e("tarr").textContent="到着しました。"+y+"年の冬から、放送を始めます。";setTimeout(()=>{e("tmt").style.width="0"},1500)}};
+  if(k<1)requestAnimationFrame(step);else{p.classList.remove("run");p.classList.add("arrived");p.closest(".tuner").classList.add("arr");e("tarr").textContent="到着しました。"+y+"年の冬から、放送を始めます。";setTimeout(()=>{if(p.classList.contains("arrived"))e("tarr").textContent=""},4000);setTimeout(()=>{e("tmt").style.width="0"},1500)}};
  requestAnimationFrame(step)};
 const tpanBack=()=>{const p=document.getElementById("tpan");if(!p)return;p.classList.remove("arrived","run");p.closest(".tuner").classList.remove("arr");document.getElementById("tarr").textContent="";tpanUpd(+document.getElementById("year").value)};
 setInterval(()=>{const p=document.getElementById("tpan");if(p&&!p.classList.contains("arrived"))tpanUpd(+document.getElementById("year").value)},30000);
@@ -458,6 +487,9 @@ function paint(){
  document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st[g.dataset.k])));
  const y=+$("year").value;$("yr").textContent=y;tpanUpd(y);
  $("prev").textContent="日本全国・"+y+"年 / "+L.len[st.len]+" / "+L.mood[st.mood]+(st.mood==="auto"?"（いまは"+{am:"朝",noon:"昼",eve:"夜",late:"深夜"}[tod()]+"）":"")+" / "+L.pick[st.pick]+" / 曲："+svc().name;
+ {const a=ageAt(y),S=$("sum"),ch=[];if(a!=null)ch.push([a<0?"生まれる前":"その年 "+a+"歳"]);ch.push([L.len[st.len]],[{auto:"おまかせ",classic:"王道FM",night:"深夜FM",bright:"明るいFM"}[st.mood]],[{hits:"ヒット中心",hidden:"隠れた名曲も",mix:"ジャンル幅広く"}[st.pick]]);
+  const sv=svc();ch.push([sv===SP?(spTok?"Spotify":"Spotify 未ログイン"):sv.name,sv===SP?(spTok?"ok":"ng"):""]);
+  S.replaceChildren(...ch.map(([x,c])=>{const e=document.createElement("span");e.textContent=x;if(c)e.className=c;return e}));const b=document.createElement("b");b.textContent="変える ›";S.append(b)}
  {const a=ageAt(y);$("agenote").textContent=a==null?"空欄なら、年齢に関係なく番組を作ります。":y+"年のあなたは、"+ageDesc(a)+"。"+(AGE_Y.includes(y)?"その年齢に合わせた曲・話題・コーナーでお届けします。":"（年齢に合わせた番組は、いまは1995年だけです）")}
  const ok=AV.includes(y);$("go").disabled=!ok;$("scb").disabled=!ok;$("shuf").disabled=!ok;$("go").textContent=ok?"放送開始":y+"年は準備中（いまは1990〜2005年）";if(ok)load(y).catch(()=>{});$("again").textContent="別の"+y+"年をもう一度";
  dial();spPaint();try{localStorage.setItem("twr",JSON.stringify(st))}catch(e){}}
@@ -570,7 +602,7 @@ async function spTokenReq(p){const r=await fetch("https://accounts.spotify.com/a
  if(!r.ok){if(p.grant_type==="refresh_token"&&j.error==="invalid_grant"){spTok=null;lsS("twrsptok",null);spPaint()}throw new Error(j.error_description||j.error||("HTTP "+r.status))}
  spTok={a:j.access_token,r:j.refresh_token||(spTok&&spTok.r),x:Date.now()+((j.expires_in||3600)-60)*1000};lsS("twrsptok",JSON.stringify(spTok));return spTok}
 async function spCallback(){const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return;
- history.replaceState(null,"",location.pathname);st.svc="spotify";
+ history.replaceState(null,"",location.pathname);st.svc="spotify";try{shO("setup")}catch(e){}/* v1.38 ログインの結果は設定シートに出るので開く */
  if(q.get("error"))spMsg("ログインが取り消されました（"+q.get("error")+"）");
  else if(q.get("state")!==lsG("twrspstate"))spMsg("ログインの確認に失敗しました。もう一度「Spotifyにログイン」を押してください");
  else try{await spTokenReq({grant_type:"authorization_code",code:q.get("code"),redirect_uri:SP_REDIR,code_verifier:lsG("twrspver")});lg("Spotifyログイン成功");spMsg("Spotifyにログインしました。「再生する機器を確認」で、iPhoneが出るか確かめてください")}
@@ -880,6 +912,13 @@ $("bedt").addEventListener("click",()=>{bedOn=!bedOn;try{localStorage.setItem("t
 $("capt").addEventListener("click",()=>{capOn=!capOn;try{localStorage.setItem("twrcap",capOn?"1":"0")}catch(e){}capPaint()});capPaint();
 document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",()=>{prog=[];if($("sc").classList.contains("open"))withData(script)}));
 $("logb").addEventListener("click",()=>{const e=$("log");const o=e.style.display==="none";e.style.display=o?"block":"none";$("logb").textContent=o?"動作ログを閉じる":"動作ログ";if(o){e.textContent=LOGS.join("\n")||"（まだ記録なし）";e.scrollIntoView({behavior:"smooth"})}});
+/* v1.38 設定シート・メニュー（下から出る画面） */
+const SB={setup:"setbg",menu:"menubg"};const shO=id=>{$(id).hidden=false;$(SB[id]).hidden=false},shC=id=>{$(id).hidden=true;$(SB[id]).hidden=true};
+$("sum").addEventListener("click",()=>shO("setup"));$("setb").addEventListener("click",()=>shO("setup"));$("menub").addEventListener("click",()=>shO("menu"));
+document.querySelectorAll(".shx").forEach(b=>b.addEventListener("click",()=>shC(b.dataset.close)));$("setbg").addEventListener("click",()=>shC("setup"));$("menubg").addEventListener("click",()=>shC("menu"));
+["scb2","again","logb"].forEach(i=>$(i).addEventListener("click",()=>shC("menu")));
+let stopT=0;$("stopask").addEventListener("click",()=>{if(Date.now()-stopT<4000){stopT=0;$("stopask").textContent="番組を終了";shC("menu");$("stop").click();return}stopT=Date.now();$("stopask").textContent="もう一度押すと終了します";setTimeout(()=>{if(Date.now()-stopT>=3900)$("stopask").textContent="番組を終了"},4000)});
+$("go").addEventListener("click",()=>shC("setup"));
 paint();spCallback();
 }
 </script>

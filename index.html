@@ -160,7 +160,7 @@ const AV=[1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,
 let DATA=null,LOADING=null;
 function load(y){if(DATA&&DATA.year===y)return Promise.resolve(DATA);
  if(LOADING&&LOADING.y===y)return LOADING.p;
- const p=Promise.all([fetch("years/"+y+".json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("voice/"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,v])=>{d.voice=v&&v.map?v:null;if(+$("year").value===y)DATA=d;return d});LOADING={y,p};return p}
+ const p=Promise.all([fetch("years/"+y+".json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("voice/"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,v])=>{d.voice=v&&v.map?v:null;if(d.voice)voPre(d.voice);if(+$("year").value===y)DATA=d;return d});LOADING={y,p};return p}
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cut=s=>s[1]+"で、"+s[0]+"。";
 /* 毎回ランダム：話題は各5〜7種から、曲は選曲方針の系統を中心に（約3分の2）ほかから混ぜる */
@@ -559,12 +559,17 @@ let speakU=null;
    目録にない文や、再生できなかった文はブラウザの読み上げで代わりに読む */
 const vo=new Audio();vo.preload="auto";vo.setAttribute("playsinline","");let voReady=false;
 function unlockVo(){if(voReady)return;try{vo.src=SIL;vo.play().then(()=>{vo.pause();voReady=true;lg("声ファイル用の再生許可OK")}).catch(e=>lg("声ファイル用の再生許可 失敗 "+e.name))}catch(e){}}
-function playVoice(hit,my,done,fail){const V=DATA.voice,url="voice/"+V.parts[hit[0]],s=hit[1],e=hit[2];let fin=false,t0=Date.now();
+/* 声ファイルは番組の前に丸ごと端末に読み込み（blob）、文ごとの頭出しで通信待ちが起きないようにする。読み込み前はネットから直接流す */
+function voPre(V){if(V.blob)return;V.blob=[];V.parts.forEach((n,i)=>fetch("voice/"+n).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;V.blob[i]=URL.createObjectURL(b.type?b:new Blob([b],{type:"audio/mpeg"}));lg("声ファイルを端末に読み込み完了（"+(b.size/1048576).toFixed(1)+"MB）")}).catch(e=>lg("声ファイルの先読み失敗 "+e)))}
+function playVoice(hit,my,done,fail){const V=DATA.voice,url=(V.blob&&V.blob[hit[0]])||"voice/"+V.parts[hit[0]],s=hit[1],e=hit[2];let fin=false,t0=Date.now();
  const end=ok=>{if(fin)return;fin=true;clearInterval(iv);vo.removeEventListener("timeupdate",chk);if(my!==token)return;vo.pause();ok?done():fail()};
  const chk=()=>{if(my!==token){end(true);return}if(vo.currentTime>=e)end(true);else if(Date.now()-t0>(e-s)*1000+10000){lg("声ファイルが進まない→ブラウザの声");end(false)}};
  const iv=setInterval(chk,50);vo.addEventListener("timeupdate",chk);
- const go=()=>{if(fin)return;try{vo.currentTime=s}catch(x){}vo.play().then(()=>lg("声ファイル："+chunks[chunk].slice(0,12))).catch(x=>{lg("声ファイル再生失敗 "+x.name);end(false)})};
- if(!vo.src.endsWith(url)){vo.src=url;vo.addEventListener("loadedmetadata",go,{once:true});vo.load()}else go()}
+ /* 頭出しが終わる（seeked）のを待ってから鳴らす。待たずに鳴らすと、iPhoneでは前の位置の音が一瞬出たり途切れたりする */
+ const go=()=>{if(fin)return;const play=()=>{if(fin)return;t0=Date.now();vo.play().then(()=>lg("声ファイル："+chunks[chunk].slice(0,12))).catch(x=>{lg("声ファイル再生失敗 "+x.name);end(false)})};
+  if(Math.abs(vo.currentTime-s)<0.02){play();return}let sk=false;const onSk=()=>{if(sk)return;sk=true;vo.removeEventListener("seeked",onSk);play()};
+  vo.addEventListener("seeked",onSk);setTimeout(()=>{if(!sk)lg("声ファイルの頭出し待ち1.5秒→再生");onSk()},1500);try{vo.currentTime=s}catch(x){onSk()}};
+ if(vo.src!==url&&!vo.src.endsWith("/"+url)){vo.src=url;vo.addEventListener("loadedmetadata",go,{once:true});vo.load()}else go()}
 function showCredit(){const v=DATA&&DATA.voice;$("vcred").hidden=!v;$("vcred").textContent=v?"DJの声："+v.credit:""}
 function advance(my){if(my!==token||!playing)return;speak.retried=false;chunk++;setFill(chunk/chunks.length);const gap={classic:450,night:700,bright:300}[em()]*(chunk>=chunks.length?2:1);setTimeout(()=>{if(my===token&&playing)speak()},gap)}
 function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";

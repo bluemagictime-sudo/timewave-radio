@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.24</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.25</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
@@ -130,7 +130,7 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.24";
+const APP_V="1.25";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -180,7 +180,7 @@ const AV=[1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,
 let DATA=null,LOADING=null;
 function load(y){if(DATA&&DATA.year===y)return Promise.resolve(DATA);
  if(LOADING&&LOADING.y===y)return LOADING.p;
- const p=Promise.all([fetch("years/"+y+".json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("voice/"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,v])=>{d.voice=v&&v.map?v:null;if(d.voice)voPre(d.voice);if(+$("year").value===y)DATA=d;return d});LOADING={y,p};return p}
+ const p=Promise.all([fetch("years/"+y+".json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("voice/"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,v])=>{d.voice=v&&v.map?v:null;if(d.voice&&!d.voice.dir)voPre(d.voice);if(+$("year").value===y)DATA=d;return d});LOADING={y,p};return p}
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cut=s=>s[1]+"で、"+s[0]+"。";
 /* 毎回ランダム：話題は各5〜7種から、曲は選曲方針の系統を中心に（約3分の2）ほかから混ぜる */
@@ -560,7 +560,7 @@ function render(){const s=prog[idx];if(!s)return;if($("sc").classList.contains("
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
 function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;if(voReady)vo.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
- const s=prog[idx];chunk=0;mPos=0;render();setFill(0);
+ const s=prog[idx];chunk=0;mPos=0;voAhead(idx);render();setFill(0);
  if(s.type==="talk"){chunks=s.text.split(/(?<=[。！])/).filter(x=>x.trim());au.src=bedOn?bedSrc():SIL;if(bedOn)bedErr();if(playing){au.play().catch(()=>{});speak()}}
  else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
  else{$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1];const P=svc();P.load(s.song);if(playing)P.play()}}
@@ -592,7 +592,22 @@ const vo=new Audio();vo.preload="auto";vo.setAttribute("playsinline","");let voR
 function unlockVo(){if(voReady)return;try{vo.src=SIL;vo.play().then(()=>{vo.pause();voReady=true;lg("声ファイル用の再生許可OK")}).catch(e=>lg("声ファイル用の再生許可 失敗 "+e.name))}catch(e){}}
 /* 声ファイルは番組の前に丸ごと端末に読み込み（blob）、文ごとの頭出しで通信待ちが起きないようにする。読み込み前はネットから直接流す */
 function voPre(V){if(V.blob)return;V.blob=[];V.parts.forEach((n,i)=>fetch("voice/"+n).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;V.blob[i]=URL.createObjectURL(b.type?b:new Blob([b],{type:"audio/mpeg"}));lg("声ファイルを端末に読み込み完了（"+(b.size/1048576).toFixed(1)+"MB）")}).catch(e=>lg("声ファイルの先読み失敗 "+e)))}
-function playVoice(hit,my,done,fail){const V=DATA.voice,url=(V.blob&&V.blob[hit[0]])||"voice/"+V.parts[hit[0]],s=hit[1],e=hit[2];let fin=false,t0=Date.now();
+/* v1.25〜：声は1文ずつの小さなファイル（voice/年/番号.m4a、目録 map は {文: 番号}）。番組の少し先の文まで端末に読み込んでおき、頭出しせずに最初から流す */
+function voUrl(V,id){return "voice/"+V.dir+"/"+id+"."+(V.ext||"m4a")}
+function voFetch(V,id){V.cache=V.cache||{};if(V.cache[id])return V.cache[id];
+ return V.cache[id]=fetch(voUrl(V,id)).then(r=>r.ok?r.blob():null).then(b=>b?URL.createObjectURL(b):null).catch(()=>null)}
+function voAhead(from){const V=DATA&&DATA.voice;if(!V||!V.dir)return;let n=0;
+ for(let i=from;i<prog.length&&n<3;i++){const p=prog[i];if(p.type!=="talk")continue;n++;
+  for(const c of p.text.split(/(?<=[。！])/).filter(x=>x.trim())){const id=V.map[yomi(c).trim()];if(id!=null)voFetch(V,id)}}}
+function playVoiceFile(id,my,done,fail){const V=DATA.voice;let fin=false,tm=null;
+ const end=ok=>{if(fin)return;fin=true;clearTimeout(tm);vo.onended=vo.onerror=null;if(my!==token)return;vo.pause();ok?done():fail()};
+ const go=url=>{if(fin||my!==token)return;vo.onended=()=>end(true);vo.onerror=()=>{lg("声ファイル読めず→ブラウザの声");end(false)};
+  vo.src=url||voUrl(V,id);vo.play().then(()=>{lg("声ファイル："+chunks[chunk].slice(0,12));
+   tm=setTimeout(()=>{lg("声ファイルが終わらない→次へ");end(true)},((isFinite(vo.duration)&&vo.duration>0?vo.duration:20)+8)*1000)})
+  .catch(x=>{lg("声ファイル再生失敗 "+x.name);end(false)})};
+ /* 読み込み済みならすぐ、まだなら最大2.5秒待って、だめならネットから直接 */
+ let w=false;const p=voFetch(V,id);const t=setTimeout(()=>{if(!w){w=true;go(null)}},2500);p.then(u=>{if(!w){w=true;clearTimeout(t);go(u)}})}
+function playVoice(hit,my,done,fail){if(DATA.voice.dir)return playVoiceFile(hit,my,done,fail);const V=DATA.voice,url=(V.blob&&V.blob[hit[0]])||"voice/"+V.parts[hit[0]],s=hit[1],e=hit[2];let fin=false,t0=Date.now();
  const end=ok=>{if(fin)return;fin=true;clearInterval(iv);vo.removeEventListener("timeupdate",chk);if(my!==token)return;vo.pause();ok?done():fail()};
  const chk=()=>{if(my!==token){end(true);return}if(vo.currentTime>=e)end(true);else if(Date.now()-t0>(e-s)*1000+10000){lg("声ファイルが進まない→ブラウザの声");end(false)}};
  const iv=setInterval(chk,50);vo.addEventListener("timeupdate",chk);
@@ -606,7 +621,7 @@ function advance(my){if(my!==token||!playing)return;speak.retried=false;chunk++;
 function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";
  if(chunk>=chunks.length){start(idx+1);return}
  const hit=DATA&&DATA.voice&&DATA.voice.map[yomi(chunks[chunk]).trim()];
- if(hit&&!speak.noVoice){playVoice(hit,my,()=>advance(my),()=>{speak.noVoice=true;speak();speak.noVoice=false});return}
+ if(hit!=null&&!speak.noVoice){playVoice(hit,my,()=>advance(my),()=>{speak.noVoice=true;speak();speak.noVoice=false});return}
  if(!sy){fake(my);return}
  const u=new SpeechSynthesisUtterance(yomi(chunks[chunk]));u.lang="ja-JP";const v=voice();if(v)u.voice=v;speakU=u;
  const M=em();u.rate={classic:.95,night:.88,bright:1.04}[M];u.pitch={classic:.95,night:.85,bright:1.1}[M];

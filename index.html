@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needle)}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.28</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.29</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
@@ -139,7 +139,7 @@ body.on #player{display:block}body.on #setup,body.on .go,body.on #msg,body.on #t
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.28";
+const APP_V="1.29";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -168,7 +168,20 @@ const HI={am:["おはようございます。","おはようございます。�
  eve:["こんばんは。","こんばんは。一日おつかれさまでした。","こんばんは。お仕事帰りの車の中で聴いている方もいるでしょうか。"],
  late:["こんばんは。夜も更けてきましたね。","こんな遅い時間まで、おつかれさまです。","こんばんは。静かな夜に、ようこそ。"]};
 const ME={classic:"タイムウェーブ・レディオ、DJのミナトです。",night:"タイムウェーブ・レディオ、ミナトです。今夜もゆっくり、お付き合いください。",bright:"タイムウェーブ・レディオ、DJのミナトです！今日も元気にいきましょう！"};
-const helloT=m=>{const t=tod();let me=ME[m];if(m==="night"&&(t==="am"||t==="noon"))me="タイムウェーブ・レディオ、ミナトです。ゆっくり、お付き合いください。";return pickOne(HI[t])+me};
+/* v1.29 同じ年を続けて選んでも、冒頭が同じにならないように：直近に使った番号をこの端末に覚えて、避けて選ぶ */
+const pickNR=(key,a,keep)=>{let h={};try{h=JSON.parse(localStorage.getItem("twrop")||"{}")}catch(e){}const last=Array.isArray(h[key])?h[key]:[];
+ const k=Math.min(keep,a.length-1);let c=a.map((_,i)=>i).filter(i=>!last.slice(0,k).includes(i));if(!c.length)c=a.map((_,i)=>i);
+ const i=c[Math.floor(Math.random()*c.length)];h[key]=[i].concat(last.filter(x=>x!==i)).slice(0,8);try{localStorage.setItem("twrop",JSON.stringify(h))}catch(e){}return a[i]};
+/* v1.29 番組の口上（あいさつと名乗りのあと。メインテーマに乗せる部分。年に関係なく使う） */
+const PITCH=["この番組は、ダイヤルを合わせたその年へ、音楽と出来事で旅をする時間です。",
+ "あの頃のヒット曲と、街の空気。ラジオのダイヤルを回して、時をさかのぼっていきましょう。",
+ "ここは、時を旅するFM局。一年分の季節を、音楽と一緒にめぐります。",
+ "カーラジオのダイヤルを、少しだけ過去に合わせてみてください。懐かしい音が、聞こえてくるはずです。",
+ "冬から年の瀬まで。ひとつの年を、季節の順にめぐっていく旅に、どうぞお付き合いください。",
+ "流れる曲は、どれもその年に聴かれていたものばかり。あの頃のあなたに、会いに行きましょう。",
+ "ハンドルを握るあなたも、家でくつろぐあなたも。少しだけ、あの頃へ寄り道しませんか。",
+ "懐かしいメロディーには、そのとき見ていた景色がしまわれています。その扉を、ひとつずつ開けていきましょう。"];
+const helloT=m=>{const t=tod();let me=ME[m];if(m==="night"&&(t==="am"||t==="noon"))me="タイムウェーブ・レディオ、ミナトです。ゆっくり、お付き合いください。";return pickNR("hi"+t,HI[t],2)+me+pickNR("pitch",PITCH,4)};
 const BYEW={am:"いってらっしゃい。よい一日を。",noon:"午後もどうぞ、よい時間をお過ごしください。",eve:"今夜もゆっくり、お休みください。",late:"おやすみなさい。"};
 const byeT=m=>"また次の時代で、お会いしましょう。"+BYEW[tod()]+(m==="bright"?"ミナトでした！":"お相手は、ミナトでした。");
 /* ---- リスナーの年齢（v1.21）：設定の「いまの年齢」から、選んだ年に何歳だったかを計算し5段階に分ける ----
@@ -270,7 +283,14 @@ function build(){
    if(a.length)w=a}
   if(KIDS){const kw=w.filter(x=>x[2]==="k"||KH.has(x[0]));if(kw.length&&Math.random()<(sg==="small"?.75:.65))return pickOne(kw)}
   const t=w.filter(x=>x[2]===tag);return pickOne(t.length&&Math.random()<.75?t:w)};
- const lead=(x,ser,sea,ctx="")=>{if(ser)return pk(LEAD.s)+CUT[pk([0,3])](x);if(x[5]&&LEAD.th[x[5]])return pk(LEAD.th[x[5]])+CUT[pk([0,3])](x);
+ /* 曲名の言い方：「曲」「聴いて」などが重ならないように選ぶ */
+ const cutQ=(q,x)=>CUT[pk((x[5]?[0,3]:[0,1,2,3]).filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q))))](x);
+ /* v1.29 曲紹介：前の話題からのつなぎ(br) → 曲フリ(その曲のわけ・年データの fr) → 曲名。重い出来事のあとは曲フリを入れない */
+ const lead=(x,ser,sea,ctx="",br="")=>{const F=(D0.fr||{})[x[0]];
+  if(ser)return (br||pk(LEAD.s))+CUT[pk([0,3])](x);
+  if(br){const f=F&&!(/一曲|曲です/.test(br)&&/一曲|曲です/.test(F))&&Math.random()<.6?F:"";return br+f+cutQ(ctx.slice(-70)+br+f,x)}
+  if(F&&Math.random()<.55)return F+cutQ(ctx.slice(-70)+F,x);
+  if(x[5]&&LEAD.th[x[5]])return pk(LEAD.th[x[5]])+CUT[pk([0,3])](x);
   const r=Math.random();let p;
   if(x[2]==="k")p=pk(LEAD_AGE.k);else if(sg==="pre"&&Math.random()<.25)p=pk(LEAD_AGE.pre);
   else if(r<.35)p=pk(LEAD.n);else if(r<.6)p=pk(LEAD.sea[sea]);else if(r<.75)p=pk(LEAD.t[tod()]);
@@ -288,6 +308,7 @@ function build(){
  /* お便り：1番組に1通。その季節のコーナーで紹介し、内容に合う雰囲気の曲へ */
  const toSea=mo=>mo<=2?"冬":mo<=5?"春":mo<=8?"夏":mo<=11?"秋":"暮";
  const LS=(D.letters||[]).filter(x=>toSea(x.mo)!=="冬");const LSA=(AG&&AG.letters[sg]||[]).filter(x=>toSea(x.mo)!=="冬");const LET=LSA.length&&Math.random()<.7?pickOne(LSA):LS.length?pickOne(LS):null;let letDone=false;
+ const LETI=["ここで、お便りを一通ご紹介します。ラジオネーム、{n}さんから。","さて、ここで一通、お便りをご紹介しましょう。ラジオネーム、{n}さんから。","スタジオに届いたお便りから。ラジオネーム、{n}さん。","ここで、お便りを読ませてください。ラジオネーム、{n}さんからです。"];
  const REACT={b:["思わず笑顔になりますね。","わかります、その気持ち。","目に浮かぶようです。"],c:["しみじみしますね。","なんだか胸が温かくなります。","いいお話を、ありがとうございます。"]};
  const jingle=(kind)=>{if(jOn)out.push({c:"TIME WAVE RADIO",type:"jingle",kind,sea:curSea})};
  const corner=(name,sea,opt={})=>{curSea=sea;const it=items(sea);let pick=[];
@@ -297,28 +318,30 @@ function build(){
   pick.sort((p,q)=>p.mo-q.mo);pick.forEach(x=>{usedT.add(x.t);lastMo=Math.max(lastMo,x.mo)});
   const ser=pick.some(x=>x.m==="s");
   let t=(opt.pre||"")+(opt.greet===false?"":pickOne(SEA[sea].g)+BRK);
-  pick.forEach(x=>{t+=plain(x.t)});if(pick.length){const lastN=pick[pick.length-1];const A2=sg&&AFTER_AGE[sg]&&AFTER_AGE[sg][lastN.m];t+=A2&&Math.random()<.6?pk(A2):pk(AFTER[lastN.m]||AFTER.c)}
+  pick.forEach(x=>{t+=plain(x.t)});let br="";if(pick.length){const lastN=pick[pick.length-1];const A2=sg&&AFTER_AGE[sg]&&AFTER_AGE[sg][lastN.m];const fmC=!!D0.fr&&lastN.k==="c"&&!lastN.af; /* 書き直した年のカルチャーは本文に締めがあるので足さない */t+=fmC?"":A2&&Math.random()<.6?pk(A2):lastN.af||pk(AFTER[lastN.m]||AFTER.c);br=lastN.to||""} /* v1.29：締めは話題ごとの af、曲紹介の頭に話題ごとのつなぎ to */
   if(!pick.length){const c=C0.length?C0.shift():null;t+=c?plain(c.t):TK[tk++%TK.length]}
   if(opt.talk)t+=TK[tk++%TK.length];
   t+=BRK; /* 話題のあと、曲紹介の前でひと呼吸 */
   if(LET&&!letDone&&!opt.noLetter&&toSea(LET.mo)===sea){letDone=true;
    talk(name,t);name="お便り";
    const x=choose(sea,ser?"c":LET.w,true);
-   t="ここで、お便りを一通ご紹介します。ラジオネーム、"+LET.name+"さんから。"+BRK+LET.t+BRK+LET.name+"さん、ありがとうございます。"+pk(REACT[LET.w])+"そんな"+LET.name+"さんに、この曲を贈ります。";
+   /* v1.29：読み始めの言い方を4種類から。読んだあとは、お便りごとの受け止め(re)と曲へのつなぎ(to)。無い年は従来どおり */
+   t=pickOne(LETI).split("{n}").join(LET.name)+BRK+LET.t+BRK+LET.name+"さん、ありがとうございます。"+(LET.re||pk(REACT[LET.w]))+(LET.to||"そんな"+LET.name+"さんに、この曲を贈ります。");
    talk(name,t+CUT[pk([0,3])](x));song("MUSIC",x);return}
-  const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t));song("MUSIC",x)};
+  const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t,br));song("MUSIC",x)};
  const L3=st.len==="15",L10=st.len==="60";
  /* オープニング（冬） */
  /* 前回の年からの時間移動コメント（初回はなし） */
  /* v1.27 コールドオープン：ジングルの前に、BGMなしで年と和暦をひと言。VOICEVOXの声が全文そろっている年だけ（ブラウザの声は混ぜない） */
  const vok=t=>{const V=D0.voice;return !!(V&&V.map)&&t.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>V.map[yomi(c).trim()]!=null)};
- const cold=y+"年、"+(D0.era||"")+"。あの頃の空気を、もう一度。",hasCold=!!D0.era&&vok(cold);
+ const COLD=["あの頃の空気を、もう一度。","あの頃の街へ、ダイヤルを合わせます。","もう一度、あの季節へ。"]; /* v1.29：3種類 */
+ const cold0=y+"年、"+(D0.era||"")+"。",hasCold=!!D0.era&&COLD.every(c=>vok(cold0+c)),cold=hasCold?cold0+pickNR("cold",COLD,1):"";
  if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});
  let tm="";const pv=lastYear();
  if(pv&&pv!==y){const df=y-pv;tm="前回旅した"+pv+"年から、時計の針を"+Math.abs(df)+"年"+(df>0?"進めました。":"巻き戻しました。")}
  else if(pv===y)tm=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
  /* v1.27：「1995年」を短い間に2回言わない。コールドオープンか「もう一度1995年へ」で年を言ったら、オープニングの年の文は省く */
- let op=pickOne(D.open);if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
+ let op=pickNR("op"+y,D.open,4);if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
  jingle("station_id");
  /* オープニングの曲：明るいFMは明るい曲。それ以外は明るい曲と落ち着いた曲を半々（冬の落ち着いた名曲も流れるように） */
  corner("OPENING","冬",{pre:helloT(m)+tm+BRK+op+(AG?ageLine(y,ag):"")+BRK,greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true});

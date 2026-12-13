@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.61</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.62</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -341,7 +341,7 @@ body.cinema .list li.cur{background:#3d1218;color:#ffe2a0}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.61";
+const APP_V="1.62";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -659,7 +659,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
    if(k===0){const gt=GTALK(sel);txt=pk(GM.intro2)+BRK /* v1.52 コーナー名はジングルのタイトルコールで言うので、中身から（GM.intro は使わない） */+(gt.length&&Math.random()<.5?"その前に、もうひとつ。"+pickOne(gt)+BRK:"")}
    if(k===2&&GLET){txt+=pickOne(LETI).split("{n}").join(GLET[0])+BRK+GLET[1]+BRK+GLET[0]+"さん、ありがとうございます。"+GLET[3]+BRK}
    txt+=g.t+(k===0||Math.random()<.5?GM.comp.split("{by}").join(g.by):"")+call(g,t);
-   talk(k===2&&GLET?"お便り":nm,txt,{bed:k===2&&GLET?"letter":"game"}); /* v1.44 ゲームのトークの下は game_bed */
+   talk(k===2&&GLET?"お便り":nm,txt,{bed:"game"}); /* v1.44 ゲームのトークの下は game_bed。v1.62 ゲームのお便りも game_bed のまま（コーナーの途中でお便りのBGMに替わると「違う曲が流れた」ように聞こえるため） */
    const x=[t[0],g.g,"g","b",g.mo,""];x.gm={sp:t[1],s:t[2],e:t[3]};used.add(x[0]);out.push({c:nm,type:"music",song:x,sea:curSea})});
   talk(nm,pk(GM.outro),{bed:"game"})}
  /* v1.40：ゲームコーナーの部品に gm 印（画面をレトロゲーム機の見た目にする目印） */
@@ -672,10 +672,17 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   const wt=f=>(f.w||1)*(KIDS&&f.kids?3:1);let r=Math.random()*pool.reduce((a,f)=>a+wt(f),0),k=0;for(;k<pool.length-1;k++){r-=wt(pool[k]);if(r<0)break}const f=pool[k];
   h[y]=[f.f].concat(rec.filter(t=>t!==f.f)).slice(0,6);try{localStorage.setItem("twrcine",JSON.stringify(h))}catch(e){}
   const CLET=CM.letters&&CM.letters.length&&(opt.cinemaOnly||Math.random()<.4)?pickOne(CM.letters):null;
-  if(CLET)talk("お便り",pk(CM.intro2)+BRK+pickOne(LETI).split("{n}").join(CLET[0])+BRK+CLET[1]+BRK+CLET[0]+"さん、ありがとうございます。"+CLET[3],{bed:"letter"});
+  if(CLET)talk("お便り",pk(CM.intro2)+BRK+pickOne(LETI).split("{n}").join(CLET[0])+BRK+CLET[1]+BRK+CLET[0]+"さん、ありがとうございます。"+CLET[3],{bed:"cinema"}); /* v1.62 映画のお便りも cinema_bed のまま */
   talk(nm,(CLET?"":pk(CM.intro2)+BRK)+pickOne(f.t)+(KIDS&&f.tk?f.tk:"")+BRK+f.c,{bed:"cinema"});
   const x=[f.tr[0],f.tr[1]+"（"+f.f+"）","m","b",f.mo,""];x.cm={sp:f.tr[2],f:f.f};used.add(x[0]);out.push({c:nm,type:"music",song:x,sea:curSea});
-  talk(nm,pk(CM.outro),{bed:"cinema"})}
+  /* v1.62 曲終わりの余韻：曲が終わったら、まずBGMだけを2.5秒かけてゆっくり上げ、約3秒たってから話し始める（lead・fade）。
+     しめは「余韻のひと言」＋ひと呼吸＋「また観たくなりますね。以上、シネマ・セレクトでした。」の2段（今ある声だけ）。話し終えてもBGMを2.5秒残し、2秒かけて下げてから次へ（tail） */
+  /* v1.62 曲のあとの話を長く：映画ごとの余韻の3文（f.a＝曲の紹介をもう一度＋名場面・台詞のひと言）を、余韻のひと言・しめの前に。
+     声のある年は、f.a の声が全部そろってから使う（ブラウザの声を混ぜない）。そろうまでは今の声だけのしめ */
+  const V0=D0.voice,hasV=t=>!V0||!V0.map||t.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>V0.map[yomi(c).trim()]!=null);
+  const fa=f.a&&f.a.length&&f.a.every(hasV)?f.a.join("")+BRK:"";
+  const CO=CM.outro||[],co=CO.length>2?pickOne(CO.slice(0,-1))+BRK+CO[CO.length-1]:pk(CO);
+  talk(nm,fa+co,{bed:"cinema",lead:3000,fade:2.5,tail:2500})}
  const cinemaBlock=()=>{const i0=out.length;jingle("cinema_jingle");cinemaSel();for(let i=i0;i<out.length;i++)out[i].cm=1};
  if(opt.gameOnly){if(GM)gameBlock();return out;}
  if(opt.cinemaOnly){if(CM)cinemaBlock();return out;}
@@ -807,8 +814,8 @@ function bedAhead(i){if(IOS){for(let j=i;j<Math.min(prog.length,i+4);j++){const 
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const bedWA=(k="talk")=>!IOS&&!!(AC&&BUF[k]&&AC.state==="running");
 /* 鳴らし始めたら true（声はフェードインが終わる0.6秒後から）。同じ種類がすでに鳴っていれば false */
-function bedIn(k="talk"){if(!bedOn||!bedWA(k))return false;if(bedNode&&bedKind===k)return false;if(bedNode)bedOut(1.0);
- try{const t=AC.currentTime,g=AC.createGain(),n=AC.createBufferSource();n.buffer=BUF[k];n.loop=true;if(BEDLOOP[k]){n.loopStart=BEDLOOP[k];n.loopEnd=BUF[k].duration}g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(GV(),t+(BEDFADE[k]||0.6));n.connect(g).connect(AC.destination);n.start(t);bedNode=n;bedGain=g;bedKind=k;lg("BGM（"+k+"）フェードイン");return true}catch(e){lg("BGMフェードイン失敗 "+e.message);return false}}
+function bedIn(k="talk",fd){if(!bedOn||!bedWA(k))return false;if(bedNode&&bedKind===k)return false;if(bedNode)bedOut(1.0);
+ try{const t=AC.currentTime,g=AC.createGain(),n=AC.createBufferSource();n.buffer=BUF[k];n.loop=true;if(BEDLOOP[k]){n.loopStart=BEDLOOP[k];n.loopEnd=BUF[k].duration}g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(GV(),t+(fd||BEDFADE[k]||0.6));n.connect(g).connect(AC.destination);n.start(t);bedNode=n;bedGain=g;bedKind=k;lg("BGM（"+k+"）フェードイン");return true}catch(e){lg("BGMフェードイン失敗 "+e.message);return false}}
 function bedOut(sec=1.2){if(!bedNode)return;const n=bedNode,g=bedGain,k=bedKind;bedNode=bedGain=bedKind=null;
  try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0.0001,t+sec);n.stop(t+sec+0.05);lg("BGM（"+k+"）フェードアウト "+sec+"秒")}catch(e){try{n.stop()}catch(x){}}
  if(k!=="talk")setTimeout(()=>{if(bedKind!==k)delete BUF[k]},(sec+1)*1000)}
@@ -1060,9 +1067,9 @@ function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり
  const s=prog[idx];chunk=0;mPos=0;voAhead(idx);bedAhead(idx);render();setFill(0);
  if(s.type!=="talk"||s.noBed)bedOut(1.2);
  if(s.type==="talk"){const P=parts(s.text);chunks=P.ch;brks=P.br;const wa=talkBed(s);
-  if(playing){au.play().catch(()=>{});const fresh=wa&&bedIn(bedK(s));
+  if(playing){au.play().catch(()=>{});const fresh=wa&&bedIn(bedK(s),s.fade);
    /* BGMが立ち上がってから話し始める（フェードインのときも、フェードできないときも0.6秒） */
-   const lead=s.noBed||!bedOn?0:bedK(s)==="opening"?150:fresh||!wa?600:0;if(lead){const my=token;$("cap").textContent="";setTimeout(()=>{if(my===token&&playing)speak()},lead)}else speak()}}
+   const lead=s.noBed||!bedOn?0:s.lead?s.lead:bedK(s)==="opening"?150:fresh||!wa?600:0; /* v1.62 lead：曲のあとの余韻（映画のしめ） */if(lead){const my=token;$("cap").textContent="";setTimeout(()=>{if(my===token&&playing)speak()},lead)}else speak()}}
  else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
  else{$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1];const P=svc();P.load(s.song);if(playing)P.play()}}
 /* ジングル：年代ごとのアレンジ（jingles/e1990・e1995・e2000）を流す。なければ jingles/直下の音、それも読めないときは作った音で代用 */
@@ -1129,7 +1136,7 @@ function playVoice(hit,my,done,fail){if(DATA.voice.dir)return playVoiceFile(hit,
 function showCredit(){const v=DATA&&DATA.voice;$("vcred").hidden=!v;$("vcred").textContent=v?"DJの声："+v.credit:""}
 /* v1.27 文の間（ブレス）：ふつうの文は短め、「…」で終わる文は長め、話題の切れ目は1.1秒。トークの終わりは、次が曲やジングルならBGMを1.2秒で下げながらつなぐ */
 function gapAfter(i){const base={classic:400,night:650,bright:280}[em()],prev=chunks[i]||"",s=prog[idx]||{};
- if(i>=chunks.length-1){const nx=prog[idx+1];if(!nx)return base*2;if(s.noBed)return 700;if(nx.type==="talk")return 1100;bedOut(1.2);return 400}
+ if(i>=chunks.length-1){const nx=prog[idx+1];if(!nx)return base*2;if(s.noBed)return 700;if(nx.type==="talk")return 1100;if(s.tail){const my=token;setTimeout(()=>{if(my===token)bedOut(2.0)},s.tail);return s.tail+2400} /* v1.62 tail：話し終えてもBGMを残してから下げる（映画のしめ） */bedOut(1.2);return 400}
  if(brks.has(i))return 1100;if(/[…‥]/.test(prev))return Math.round(base*2.2);return base}
 function advance(my){if(my!==token||!playing)return;speak.retried=false;const gap=gapAfter(chunk);chunk++;setFill(chunk/chunks.length);setTimeout(()=>{if(my===token&&playing)speak()},gap)}
 /* v1.55 字幕の見せ方：ゲームコーナーは一文字ずつ（声の長さに合わせて速さを直す）、映画コーナーは文ごとにふわっと */

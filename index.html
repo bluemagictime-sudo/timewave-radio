@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.43</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.45</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -202,7 +202,7 @@ body.game .onair{border-radius:2px}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.43";
+const APP_V="1.45";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -263,6 +263,10 @@ const PITCH=["この番組は、ダイヤルを合わせたその年へ、音楽
  "懐かしいメロディーには、そのとき見ていた景色がしまわれています。その扉を、ひとつずつ開けていきましょう。"];
 const helloT=m=>{const t=tod();let me=ME[m];if(m==="night"&&(t==="am"||t==="noon"))me="タイムウェーブ・レディオ、ミナトです。ゆっくり、お付き合いください。";return pickNR("hi"+t,HI[t],2)+me+pickNR("pitch",PITCH,4)};
 const BYEW={am:"いってらっしゃい。今日も、いい一日になりますように。",noon:"午後も、肩の力を抜いて、いきましょうね。",eve:"今夜もゆっくり、お休みください。",late:"遅くまで、ありがとうございました。おやすみなさい。"};
+/* v1.45 エンディングの振り返り・お礼・番組名の締め（全年代共通。深夜は BYEW にお礼があるので THANK は入れない） */
+const RECAP=["冬のはじめから、年の終わりまで、季節をひとつずつ、めぐってきました。","懐かしい曲のどれかが、今日のあなたに、そっと残ってくれたらうれしいです。","こうして振り返ると、本当に、いろんなことがあった一年でしたよね。","あの頃の街の空気、少しでも、思い出してもらえたでしょうか。"];
+const THANK="最後まで、お付き合いいただいて、ありがとうございました。";
+const SIGN=["時を旅するラジオ、タイムウェーブ・レディオでした。","この時間は、タイムウェーブ・レディオを、お送りしました。"];
 const byeT=m=>"また次の時代で、お会いしましょう。"+BYEW[tod()]+(m==="bright"?"ミナトでした！":"お相手は、ミナトでした。");
 /* ---- リスナーの年齢（v1.21）：設定の「いまの年齢」から、選んだ年に何歳だったかを計算し5段階に分ける ----
    pre=生まれる前 / small=0〜6歳 / kid=7〜12歳 / teen=13〜18歳 / adult=19歳以上。年齢データ（years/年.json の age）がある年だけ番組が変わる */
@@ -519,7 +523,8 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   h[y]=[v[0]].concat(rec.filter(t=>t!==v[0])).slice(0,8);try{localStorage.setItem("twrend",JSON.stringify(h))}catch(e){}return v})();
  talk("ENDING","いやあ、"+y+"年の旅も、そろそろおしまいです。早いですね。"+BRK+TK[tk++%TK.length]+BRK+pk(LD.end)+CUT[pk([0,3])](z));song("MUSIC & ENDING",z);
  /* v1.30 最後のあいさつはメインテーマを小さく流し、話し終えたらテーマの終わりを元の音量で流して放送終了 */
- talk("ENDING",y+"年の旅、いかがでしたか。"+(LV?pickNR("lout",LIVE.lout,1):"")+nextT(y,pv)+byeT(m),{bed:"theme"});jingle("ending");
+ /* v1.45 最後のあいさつを長く（ひと言の振り返り・お礼・番組名の締め）。テーマの終わり（ending）は最後の約13秒だけにして、曲だけの時間を短く */
+ talk("ENDING",y+"年の旅、いかがでしたか。"+pickNR("recap",RECAP,2)+(LV?pickNR("lout",LIVE.lout,1):"")+nextT(y,pv)+(tod()==="late"?"":THANK)+byeT(m)+pickNR("sign",SIGN,1),{bed:"theme"});jingle("ending");
  return out}
 
 /* ---- 設定画面 ---- */

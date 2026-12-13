@@ -472,9 +472,9 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,t+NL[1]+CUT[pk([0,3])](s),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
   const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t,br),opt.bed?{bed:opt.bed}:{});song("MUSIC",x)};
  /* v1.39 ゲームミュージック・セレクト（年データの game）：その年の人気ゲームの曲を、Spotifyの公式サントラから3本、1ループずつ。
-    ロングは毎回、レギュラーは2回に1回、ショートはなし。秋のコーナーのあと。ゲームは選ばれやすさ（w）つきで3本、曲は候補からランダム。最近流した曲は避ける。
+    レギュラー・ロングは毎回（v1.47）、ショートはなし。秋のコーナーのあと。ゲームは選ばれやすさ（w）つきで3本、曲は候補からランダム。最近流した曲は避ける。
     Spotifyのルールで、曲の上に声を重ねない。曲はループの切れ目（年データの止める位置）で止める */
- const GM=D0.game,GON=!!GM&&(opt.gameOnly||L10||(!L3&&Math.random()<.5));let GLET=null;
+ const GM=D0.game,GON=!!GM&&(opt.gameOnly||!L3) /* v1.47 レギュラー・ロングは毎回（ディレクター指示）。ショートはなし */;let GLET=null;
  if(GON&&GM.letters&&GM.letters.length&&(opt.gameOnly||Math.random()<.4)){GLET=pickOne(GM.letters)} /* v1.47 ゲームのお便りはゲームコーナーの中で（季節のお便りはお便りコーナーで） */
  function gameSel(){curSea=L3?"夏":"秋";const nm=GM.name;let h={};try{h=JSON.parse(localStorage.getItem("twrgame")||"{}")}catch(e){}const rec=Array.isArray(h[y])?h[y]:[];
   let pool=GM.games.map((g,i)=>({...g,i}));const sel=[];

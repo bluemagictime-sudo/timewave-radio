@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.57</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.58</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -334,7 +334,7 @@ body.cinema .list li.cur{background:#3d1218;color:#ffe2a0}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.57";
+const APP_V="1.58";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -760,12 +760,17 @@ const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
 const MEM={},MEMP={};
 function memPre(u){if(!MEMP[u])MEMP[u]=fetch(u).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{MEM[u]=URL.createObjectURL(b);return MEM[u]}).catch(()=>null);return MEMP[u]}
 const memSrc=u=>MEM[u]||u;
-function jPre(){for(const k in BEDS)if(!IOS||k==="talk"||k==="opening")memPre(bedU(k)); /* iPhoneは長い版なので、ほかは使う少し前に読む（bedAhead） */for(const k of ["station_id","corner","mid_id","ending","letter_jingle","anokoro_jingle","game_jingle","cinema_jingle"])memPre(jU(k))}
+function jPre(){for(const k in BEDS)if(!IOS||k==="talk"||(k==="opening"&&!sopOK()))memPre(bedU(k));if(sopOK())memPre(sopU()); /* iPhoneは長い版なので、ほかは使う少し前に読む（bedAhead） */for(const k of ["station_id","corner","mid_id","ending","letter_jingle","anokoro_jingle","game_jingle","cinema_jingle"])memPre(jU(k))}
 const jU=k=>{const u="jingles/"+jDir()+"/"+k+".mp3";return jDir()==="theme"?vF(u,JV):u};
 /* v1.50 iPhone・iPad（au で鳴らす）では、opening はくり返しをあらかじめつないだ約3分48秒の版を使う。
    audio 要素で最後から loopStart へ戻すと、iPhoneでは戻るたびに音が一瞬止まったため（v1.43の実機ログ） */
 /* v1.53 ほかのBGMも同じ：audio 要素のふつうのループでも、iPhoneでは曲の最後から頭へ戻るところで一瞬止まる（エンディングで確認）。
    どれもくり返しをつないだ約3分以上の版にする（作り方：元の曲を音のまま3〜6回つないで mp3 に） */
+/* v1.58 iPhone・iPad のオープニング：ジングル（station_id）が終わって opening のBGMに切りかえるとき、audio 要素の入れかえで音が一瞬止まった（v1.57の実機ログ）。
+   ジングルとBGMをあらかじめ1本につないだ版（station_open_ジングルの大きさBGMの大きさ.mp3＝station_id＋opening_bed_long）を鳴らし、
+   ジングルの長さ（SOP_LEN秒）まで来たら、音はそのままでトークへ進む。作り方：ffmpeg の concat で2本をつないで128kbpsの mp3 に */
+const SOP_LEN=8.12,sopU=()=>"jingles/theme/station_open_"+JV+BV+".mp3",sopOK=()=>IOS&&JSTYLE==="theme"&&bedOn&&jOn;
+const sopNow=()=>{const u=sopU();return !au.paused&&(au.src===MEM[u]||au.src.endsWith("/"+u))};
 const BEDS_IOS={opening:"jingles/opening_bed_long.mp3",talk:"jingles/talk_bed_long.mp3",letter:"jingles/letter_bed_long.mp3",anokoro:"jingles/anokoro_bed_long.mp3",theme:"jingles/theme_bed_long.mp3",game:"jingles/game_bed_long.mp3",cinema:"jingles/cinema_bed_long.mp3"};
 /* v1.57 音のバランス：BV=トークBGM、JV=ジングル（s小・m中・l大）。audio 要素で鳴らす音（iPhoneのBGM・ジングル）は、
    iPhoneのSafariが音量の指定を受けつけないので、大きさ違いのファイル（_s.mp3＝-6dB・_l.mp3＝+4dB）を流す。PCのBGM（Web Audio）は音量で */
@@ -782,7 +787,7 @@ function bedDecode(k){if(!AC||BUF[k]||BDEC[k])return;BDEC[k]=true;const u=BEDS[k
 function acInit(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C){lg("Web Audio 未対応→BGMはフェードなし");return}AC=new C();AC.onstatechange=()=>lg("Web Audio："+AC.state)}
  if(AC.state!=="running")AC.resume().catch(()=>{});if(!IOS)bedDecode("talk")}catch(e){lg("Web Audio 準備失敗 "+e.message)}}
 /* この先のトークで使うBGMを先に準備しておく */
-function bedAhead(i){if(IOS){for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)memPre(bedU(bedK(p)))}return}if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)bedDecode(bedK(p))}}
+function bedAhead(i){if(IOS){for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed&&!(bedK(p)==="opening"&&sopOK()))memPre(bedU(bedK(p)))}return}if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)bedDecode(bedK(p))}}
 /* v1.43 iPhone・iPad では、Web Audio が「鳴らした」ことになっても音が出ない（Spotifyと重ねる音の種類 ambient のときなど。v1.42の実機ログで確認）。
    ジングルと同じ audio 要素（au）でBGMを鳴らす（フェードなし）。PCのブラウザはこれまでどおり Web Audio でフェード */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -795,6 +800,8 @@ function bedOut(sec=1.2){if(!bedNode)return;const n=bedNode,g=bedGain,k=bedKind;
  if(k!=="talk")setTimeout(()=>{if(bedKind!==k)delete BUF[k]},(sec+1)*1000)}
 /* トークの始めの裏の音：フェードできるときは au は無音、できないときは au でBGM */
 function talkBed(s){const k=bedK(s),wa=bedOn&&!s.noBed&&bedWA(k),useAu=bedOn&&!s.noBed&&!wa;
+ if(useAu&&k==="opening"&&IOS&&sopNow()&&au.currentTime>=SOP_LEN-0.5){ /* v1.58 つないだ版がもう鳴っている：入れかえずにそのまま。最後まで来たらふつうの長い版へ */
+  au.loop=false;au.onended=()=>{au.onended=null;au.src=bedSrc("opening");au.loop=true;lg("BGM（opening）を audio で再生");if(playing)au.play().catch(()=>{})};lg("BGM（opening）はジングルからそのまま");bedErr();return wa}
  if(useAu){const u=bedSrc(k),same=!au.paused&&(au.src===u||au.src.endsWith("/"+u));if(!same){au.src=u;lg("BGM（"+k+"）を audio で再生")}
   au.loop=true;bedErr()}
  else au.src=SIL;return wa}
@@ -1035,7 +1042,7 @@ function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);docu
  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:"DJミナト",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
-function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=null;idx=i;if(idx>=prog.length){finish();return}
+function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=au.ontimeupdate=null;idx=i;if(idx>=prog.length){finish();return}
  const s=prog[idx];chunk=0;mPos=0;voAhead(idx);bedAhead(idx);render();setFill(0);
  if(s.type!=="talk"||s.noBed)bedOut(1.2);
  if(s.type==="talk"){const P=parts(s.text);chunks=P.ch;brks=P.br;const wa=talkBed(s);
@@ -1051,10 +1058,12 @@ const JSTYLE="theme";const jDir=()=>JSTYLE==="era"?jEra():"theme";
 function playJingle(kind){const my=token;au.loop=false;let done=false;
  const next=()=>{if(done||my!==token)return;done=true;au.loop=true;au.onended=au.onerror=null;const nx=prog[idx+1];setTimeout(()=>{if(my===token&&playing)start(idx+1)},nx&&nx.type==="talk"&&bedOn&&!nx.noBed?0:600)}; /* v1.27：ジングルのあとは0.6秒の余韻（次がBGM付きのトークなら、BGMが0.6秒で立ち上がる間がその余韻） */
  const toChime=()=>{lg("ジングル読めず→チャイム");au.onerror=null;au.src=chime();au.play().catch(e=>{lg("チャイム再生失敗 "+e.name);next()})};
- const ju=jU(kind);
+ const ju0=jU(kind),nx0=prog[idx+1],sop=kind==="station_id"&&sopOK()&&nx0&&nx0.type==="talk"&&!nx0.noBed&&bedK(nx0)==="opening",ju=sop?sopU():ju0;
  const go=()=>{if(done||my!==token)return;const srcs=[memSrc(ju),"jingles/"+(kind==="mid_id"||kind.endsWith("_jingle")?"corner":kind)+".mp3"];let si=0;
  au.onended=()=>{lg("ジングル終わり");next()};
- au.onerror=()=>{if(my!==token)return;si++;if(si<srcs.length){lg("ジングル読めず→"+srcs[si]);au.src=srcs[si];if(playing)au.play().catch(()=>{})}else toChime()};
+ /* v1.58 つないだ版：ジングルの長さまで来たら、音を止めずにトークへ */
+ au.ontimeupdate=sop?()=>{if(my!==token||si||au.currentTime<SOP_LEN)return;au.ontimeupdate=null;lg("ジングル終わり（BGMはそのまま続く）");next()}:null;
+ au.onerror=()=>{if(my!==token)return;au.ontimeupdate=null;si++;if(si<srcs.length){lg("ジングル読めず→"+srcs[si]);au.src=srcs[si];if(playing)au.play().catch(()=>{})}else toChime()};
  au.src=srcs[0];if(playing)au.play().then(()=>lg("ジングル再生開始 "+kind+(si?"（代わりの音）":srcs[0].startsWith("blob:")?"（先読み済み）":""))).catch(e=>{lg("ジングル再生失敗 "+e.name);if(e.name!=="NotSupportedError"&&e.name!=="AbortError")toChime()})};
  /* 先読みが途中なら最長1.5秒だけ待つ */
  if(!MEM[ju]&&MEMP[ju])Promise.race([MEMP[ju],new Promise(r=>setTimeout(r,1500))]).then(go);else go();

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1番の終わりに印をつける｜TIME WAVE RADIO</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark;--bg:#0b0f0d;--panel:#121915;--ink:#e6efe9;--dim:#9fb3a7;--lcd:#7dff9a;--red:#ff4d3d;--line:#24302a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:24px;margin:0 0 6px}
+p{margin:6px 0}.dim{color:var(--dim);font-size:14px}.lcd{color:var(--lcd);font-family:ui-monospace,Consolas,monospace}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+button,select{font:inherit;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:#1b241f;color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--lcd);outline-offset:2px}
+button.main{background:var(--lcd);color:#08110b;border-color:var(--lcd);font-weight:700}
+button.red{background:var(--red);color:#fff;border-color:var(--red);font-weight:700;font-size:20px;min-height:64px;padding:8px 22px}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#now{font-size:20px;font-weight:700}
+#pos{font-size:28px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}
+th{color:var(--dim);font-weight:400;font-size:13px}
+tr.cur{background:#17251c}
+tr td:first-child{cursor:pointer}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.ok{border-color:var(--lcd);color:var(--lcd)}.tag.full{color:var(--dim)}
+textarea{width:100%;height:120px;background:#0e1411;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:13px ui-monospace,Consolas,monospace}
+#msg{color:var(--lcd);min-height:1.6em}
+</style></head><body><main>
+<h1>1番の終わりに印をつける</h1>
+<p class="dim">ショート・レギュラーで「1番まで」流す曲の、止める位置を決める画面です。PCのSpotifyアプリで聴きながら使います（運転中は使わないでください）。印をつけた曲から、番組で1番まで流れるようになります。印のない曲はフルで流れます。</p>
+
+<div class="box">
+<div class="row"><label>年 <select id="year"></select></label><label>鳴らす機器 <select id="dev"><option value="">（読み込み中）</option></select></label><button id="devre">機器を探し直す</button></div>
+<p id="login" class="dim" hidden>Spotifyにログインしていません。先に <a href="./" style="color:var(--lcd)">番組のページ</a> の「設定」→「Spotifyにログイン」をしてから、この画面を開き直してください。</p>
+</div>
+
+<div class="box">
+<p id="now">曲を選んでください</p>
+<p class="dim" id="nowsub">下の一覧の曲名を押すと、その曲を選びます。</p>
+<p><span class="lcd" id="pos">--:--</span> <span class="dim" id="mark"></span></p>
+<div class="row">
+<button class="main" id="play">▶ 45秒から流す</button>
+<button id="play0">頭から</button>
+<button class="red" id="hit">ここで1番おわり</button>
+<button id="stop">■ 止める</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button id="chk">止まる直前の6秒を確かめる</button>
+<button id="m1">−0.5秒</button><button id="p1">＋0.5秒</button>
+<button id="full">この曲はフルのまま</button>
+<button id="clr">印を消す</button>
+<button class="main" id="next">次の曲へ ▶</button>
+</div>
+<p id="msg"></p>
+<p class="dim">止める位置は「1番のサビの最後の音が鳴り終わって、間奏が始まる直前」。ボタンを押すのが少し遅れても、あとで±0.5秒で直せます。</p>
+</div>
+
+<div class="box">
+<div class="row"><b id="cnt"></b></div>
+<div style="overflow-x:auto"><table><thead><tr><th>曲</th><th>アーティスト</th><th>長さ</th><th>1番の終わり</th></tr></thead><tbody id="list"></tbody></table></div>
+</div>
+
+<div class="box">
+<p><b>終わったら（途中でもOK）</b>：「書き出す」を押して、出てきた文字を Claude に送ってください（コピーしてチャットに貼るか、保存したファイルを AI作業\TIMEWAVE_AI\01_入れる に置く）。印はこのPCのブラウザに覚えているので、閉じても続きからできます。</p>
+<div class="row"><button class="main" id="exp">書き出す</button><button id="copy">コピー</button><button id="save">ファイルに保存</button></div>
+<textarea id="out" readonly></textarea>
+</div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CID="c07b7356aaa34a749f69ffb1e9abb812",YEARS=[1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005];
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let tok=null;try{tok=JSON.parse(lsG("twrsptok")||"null")}catch(e){}
+let ids={};try{ids=JSON.parse(lsG("twrspids")||"{}")}catch(e){}
+let marks={};try{marks=JSON.parse(lsG("twrocmark")||"{}")}catch(e){}
+const msg=t=>{$("msg").textContent=t};
+const fmt=ms=>{if(ms==null)return"--:--";const s=ms/1000;return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---- Spotify（番組のページと同じログインを使う。新しい鍵は番組のページにも書き戻す） ---- */
+async function at(){if(!tok)throw new Error("未ログイン");if(Date.now()>tok.x){
+ const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:CID,grant_type:"refresh_token",refresh_token:tok.r})});
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(j.error==="invalid_grant"){tok=null;try{localStorage.removeItem("twrsptok")}catch(e){};$("login").hidden=false}throw new Error(j.error_description||j.error||"HTTP "+r.status)}
+ tok={a:j.access_token,r:j.refresh_token||tok.r,x:Date.now()+((j.expires_in||3600)-60)*1000};lsS("twrsptok",JSON.stringify(tok))}return tok.a}
+async function api(m,p,b,retry){const a=await at();const r=await fetch("https://api.spotify.com/v1"+p,{method:m,headers:Object.assign({Authorization:"Bearer "+a},b?{"Content-Type":"application/json"}:{}),body:b?JSON.stringify(b):undefined});
+ if(r.status===401&&!retry){tok.x=0;return api(m,p,b,true)}
+ if(r.status===429&&!retry){await new Promise(f=>setTimeout(f,(+(r.headers.get("Retry-After")||2))*1000));return api(m,p,b,true)}
+ if(r.status===204||r.status===202)return{};const j=await r.json().catch(()=>null);
+ if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||"HTTP "+r.status);e.status=r.status;throw e}return j||{}}
+const N=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s'’"“”.,!?！？・、。〜~\-–—_()（）\[\]【】「」『』&＆*＊\/:;♪☆]/g,"");
+const BAD=/karaoke|カラオケ|instrumental|インストゥルメンタル|オルゴール|music ?box|cover|カバー|off ?vocal|live|ライブ|remix|リミックス|acoustic|tribute/i;
+async function find(s){const k=s[0]+"|"+s[1];if(ids[k])return ids[k];
+ const t=N(s[0]),a=N(s[1]);let best=null,bs=0;const qs=[s[0]+" "+s[1],'track:"'+s[0]+'"'];
+ for(let qi=0;qi<qs.length;qi++){const j=await api("GET","/search?"+new URLSearchParams({q:qs[qi],type:"track",market:"JP",limit:"10"}));
+  for(const it of (j.tracks&&j.tracks.items)||[]){const n=N(it.name),base=N(it.name.replace(/\s*[-–(（\[].*$/,""));let sc=qi===0?1:0;
+   if(n===t||base===t)sc+=4;else if(t.length>1&&(n.includes(t)||(base.length>1&&t.includes(base))))sc+=2;
+   const ar=(it.artists||[]).map(x=>N(x.name));if(ar.some(x=>x===a))sc+=4;else if(ar.some(x=>x.length>1&&(x.includes(a)||a.includes(x))))sc+=2;
+   if(BAD.test(it.name)&&!BAD.test(s[0]))sc-=3;if(sc>bs){bs=sc;best=it}}
+  if(bs>=6)break}
+ const id=bs>=5&&best?best.id:"";if(id){ids[k]=id;lsS("twrspids",JSON.stringify(ids))}return id}
+
+/* ---- 機器 ---- */
+async function devs(){try{const j=await api("GET","/me/player/devices");const d=(j.devices||[]).filter(x=>!x.is_restricted);
+ const pref=d.find(x=>x.type==="Computer")||d.find(x=>x.is_active)||d[0];
+ $("dev").innerHTML=d.length?d.map(x=>`<option value="${esc(x.id)}"${pref&&x.id===pref.id?" selected":""}>${esc(x.name)}（${esc(x.type)}）</option>`).join(""):'<option value="">見つかりません：Spotifyアプリで何か1曲流してから「機器を探し直す」</option>'}
+ catch(e){msg("機器を探せませんでした："+e.message)}}
+const dev=()=>$("dev").value;
+
+/* ---- 曲の一覧 ---- */
+let Y=1995,SONGS=[],cur=-1,DATA=null;
+const M=()=>marks[Y]||(marks[Y]={});
+const saveM=()=>lsS("twrocmark",JSON.stringify(marks));
+async function loadYear(y){Y=y;cur=-1;$("list").innerHTML="";msg("読み込み中…");
+ const r=await fetch("years/"+y+".json?"+Date.now());DATA=await r.json();
+ const seen=new Set(),L=[];const add=s=>{if(!s||!s[0]||seen.has(s[0]))return;seen.add(s[0]);L.push([s[0],s[1]])};
+ (DATA.songs||[]).forEach(add);(DATA.mt||[]).forEach(o=>add(o.s));(DATA.lsongs||[]).forEach(add);if(DATA.age)(DATA.age.songs||[]).forEach(add);
+ /* 番組のデータにある印（前に取り込んだもの）を、まだ印のない曲に入れておく */
+ const base=DATA.oc||{};for(const k in base)if(!(k in M()))M()[k]=base[k];
+ SONGS=L.map(s=>({t:s[0],a:s[1],id:"",dur:0}));paint();msg("");
+ if(tok)lookup()}
+async function lookup(){for(const s of SONGS){if(s.id)continue;try{const sp=DATA.ids&&DATA.ids[s.t]&&DATA.ids[s.t].spotify;s.id=sp||await find([s.t,s.a]);}catch(e){msg("曲を探せませんでした："+e.message);break}}
+ const got=SONGS.filter(s=>s.id);for(let i=0;i<got.length;i+=50){try{const j=await api("GET","/tracks?market=JP&ids="+got.slice(i,i+50).map(s=>s.id).join(","));(j.tracks||[]).forEach((t,k)=>{if(t)got[i+k].dur=t.duration_ms})}catch(e){}}
+ paint()}
+function paint(){const m=M();let ok=0,fl=0;
+ $("list").innerHTML=SONGS.map((s,i)=>{const v=m[s.t];if(v>0)ok++;if(v===0)fl++;
+  const st=v>0?`<span class="tag ok">${fmt(v*1000)}</span>`:v===0?'<span class="tag full">フルのまま</span>':!s.id&&tok?'<span class="tag">Spotifyで探し中／見つからない</span>':'<span class="tag">まだ</span>';
+  return `<tr data-i="${i}"${i===cur?' class="cur"':""}><td>${esc(s.t)}</td><td>${esc(s.a)}</td><td>${s.dur?fmt(s.dur).replace(/\.\d$/,""):""}</td><td>${st}</td></tr>`}).join("");
+ $("cnt").textContent=`${Y}年：${SONGS.length}曲のうち、印あり ${ok}曲・フルのまま ${fl}曲・まだ ${SONGS.length-ok-fl}曲`;
+ const s=SONGS[cur];$("now").textContent=s?s.t:"曲を選んでください";$("nowsub").textContent=s?s.a+(s.dur?"（"+fmt(s.dur).replace(/\.\d$/,"")+"）":""):"下の一覧の曲名を押すと、その曲を選びます。";
+ const v=s&&m[s.t];$("mark").textContent=v>0?"印："+fmt(v*1000):v===0?"フルのまま":"";
+ ["play","play0","hit","stop","chk","m1","p1","full","clr"].forEach(k=>$(k).disabled=!s);}
+$("list").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;cur=+tr.dataset.i;paint();window.scrollTo({top:0,behavior:"smooth"})});
+
+/* ---- 再生と印 ---- */
+let poll=null,stopT=null,lastPos=null,lastAt=0,playingId="";
+function watch(){clearInterval(poll);poll=setInterval(async()=>{try{const p=await api("GET","/me/player");if(p&&p.item){lastPos=p.progress_ms;lastAt=Date.now();playingId=p.item.id;$("pos").textContent=fmt(p.progress_ms)}}catch(e){}},1000)}
+async function play(ms){const s=SONGS[cur];if(!s)return;clearTimeout(stopT);
+ if(!s.id){msg("この曲はSpotifyで見つかっていません");return}if(!dev()){msg("鳴らす機器がありません。「機器を探し直す」を押してください");return}
+ try{await api("PUT","/me/player/play?device_id="+encodeURIComponent(dev()),{uris:["spotify:track:"+s.id],position_ms:Math.max(0,Math.round(ms))});msg("再生中："+fmt(ms)+"から");watch()}catch(e){msg("再生できませんでした："+e.message)}}
+$("play").addEventListener("click",()=>play(45000));
+$("play0").addEventListener("click",()=>play(0));
+$("stop").addEventListener("click",async()=>{clearTimeout(stopT);try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}msg("止めました")});
+$("hit").addEventListener("click",async()=>{const s=SONGS[cur];if(!s)return;const tap=Date.now();
+ try{const p=await api("GET","/me/player");if(!p||!p.item||p.item.id!==s.id){msg("この曲が流れていません。先に「▶ 45秒から流す」を押してください");return}
+  /* 押した瞬間の位置：返ってきた位置から、問い合わせにかかった時間の半分を引く */
+  const ms=p.progress_ms-(Date.now()-tap)/2;const v=Math.round(ms/100)/10;M()[s.t]=v;saveM();
+  try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}
+  paint();msg("印をつけました："+fmt(v*1000)+"。「止まる直前の6秒を確かめる」で聴き直せます")}catch(e){msg("位置をとれませんでした："+e.message)}});
+async function check(){const s=SONGS[cur],v=s&&M()[s.t];if(!(v>0)){msg("まだ印がありません");return}
+ await play(Math.max(0,v*1000-6000));const t0=Date.now();
+ /* 再生が始まったのを確かめてから、印の位置で止める（番組と同じ止め方） */
+ const go=async()=>{try{const p=await api("GET","/me/player");if(p&&p.is_playing&&p.item&&p.item.id===s.id){const w=Math.max(0,v*1000-p.progress_ms-300);stopT=setTimeout(async()=>{try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}msg("ここで止まります（"+fmt(v*1000)+"）。早ければ＋0.5秒、遅ければ−0.5秒")},w);return}}catch(e){}
+  if(Date.now()-t0<8000)setTimeout(go,400)};go()}
+$("chk").addEventListener("click",check);
+const nudge=d=>{const s=SONGS[cur];if(!s||!(M()[s.t]>0))return;M()[s.t]=Math.round((M()[s.t]+d)*10)/10;saveM();paint();check()};
+$("m1").addEventListener("click",()=>nudge(-.5));$("p1").addEventListener("click",()=>nudge(.5));
+$("full").addEventListener("click",()=>{const s=SONGS[cur];if(!s)return;M()[s.t]=0;saveM();paint();msg("この曲はフルで流します")});
+$("clr").addEventListener("click",()=>{const s=SONGS[cur];if(!s)return;delete M()[s.t];saveM();paint();msg("印を消しました")});
+$("next").addEventListener("click",()=>{const m=M();let i=SONGS.findIndex((s,k)=>k>cur&&!(s.t in m));if(i<0)i=SONGS.findIndex(s=>!(s.t in m));if(i<0){msg("この年は全部の曲が終わりました。「書き出す」を押してください");return}cur=i;paint();play(45000)});
+
+/* ---- 書き出し ---- */
+const out=()=>{const m=M(),o={};SONGS.forEach(s=>{if(s.t in m)o[s.t]=m[s.t]});return JSON.stringify({year:Y,oc:o},null,1)};
+$("exp").addEventListener("click",()=>{$("out").value=out();msg("書き出しました。コピーかファイルに保存してください")});
+$("copy").addEventListener("click",async()=>{$("out").value=out();try{await navigator.clipboard.writeText($("out").value);msg("コピーしました。チャットに貼り付けてください")}catch(e){$("out").select();msg("コピーできませんでした。文字を選んで Ctrl+C でコピーしてください")}});
+$("save").addEventListener("click",()=>{const b=new Blob([out()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="chorus_"+Y+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);msg("chorus_"+Y+".json を保存しました")});
+
+$("year").innerHTML=YEARS.map(y=>`<option${y===1995?" selected":""}>${y}</option>`).join("");
+$("year").addEventListener("change",()=>loadYear(+$("year").value));
+$("devre").addEventListener("click",devs);
+if(!tok){$("login").hidden=false}else devs();
+loadYear(1995);
+}
+</script>
+</body></html>

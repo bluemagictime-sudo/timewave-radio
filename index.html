@@ -518,6 +518,12 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  /* v1.32 つながりの曲：ふだんの曲・子ども枠・つながり専用の曲（lsongs）から曲名で探す。使っていない・前の曲と同じアーティストでない曲だけ */
  const findS=t=>D.songs.find(s=>s[0]===t)||(D0.age&&D0.age.songs.find(s=>s[0]===t))||(D0.lsongs||[]).find(s=>s[0]===t);
  const okS=s=>!!s&&!used.has(s[0])&&s[1]!==out.filter(x=>x.type==="music").map(x=>x.song[1]).pop();
+ /* v1.63 話題と曲の結びつき（年データの nlinks：話題 → [曲名か候補の配列, つなぎ, 1]）。3つ目が1の話題（曲・主題歌・ドラマ・アニメ・映画の歌に触れる話題）は、
+    すぐあとに必ずその曲を流す（音楽の話題より先。前の曲と同じアーティストでも流す）。その曲がもう流れた・お便りで使うときは、その話題を使わない */
+ let LKP=null;const NLK=D0.nlinks||{},lkM=t=>!!(t&&NLK[t]&&NLK[t][2]);
+ const lkS=(t,calm)=>{const v=t&&NLK[t];if(!v)return null;const c=[].concat(v[0]).map(findS).filter(s=>s&&!used.has(s[0])&&(!calm||s[3]==="c"));if(!c.length)return null;
+  const la=out.filter(x=>x.type==="music").map(x=>x.song[1]).pop(),c2=c.filter(s=>s[1]!==la);return pickOne(c2.length?c2:c)};
+ const lkNG=t=>lkM(t)&&!lkS(t);
  /* 曲選び：季節に合う曲 → 選曲方針の系統を優先 → ムード（重いニュースの後は落ち着いた曲） */
  const choose=(sea,want,loose)=>{const S=SEA[sea];
   const ok=x=>!used.has(x[0])&&(x[5]?S.th.includes(x[5]):true);
@@ -570,9 +576,10 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  /* v1.47 ゲームコーナーがある回は、ゲームの話題（ゲーム機・ソフトの発売など）をふつうのコーナーでは話さない（ゲームコーナーで話す） */
  const GAMET=/ゲーム機|ゲームボーイ|ファミコン|プレイステーション|セガサターン/,noG=x=>!(D0.game&&GAMET.test(x.t))&&!(D0.cinema&&CINET.test(x.t)); /* v1.55 映画の話題はシネマ・セレクトだけで話す（ディレクター指示）。v1.59 ゲーム機・ソフトの話題も、ゲームコーナーのある年は、コーナーがない回でもニュースで話さない（ゲームコーナーの話題 GTALK へ移す） */
  const CINET=/映画|上映|劇場公開/;
- const items=sea=>{const r=SEA[sea].r;const n=NEWS.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)).map(x=>({...x,k:"n"}));
-  const c=D.culture.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)).map(x=>({...x,k:"c",m:"b"}));const ns=shuf(n);if(KIDS)ns.sort((p,q)=>rk(p)-rk(q));return {n:ns,c:shuf(c)}};
+ const items=sea=>{const r=SEA[sea].r;const n=NEWS.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)&&!lkNG(x.t)).map(x=>({...x,k:"n"}));
+  const c=D.culture.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)&&!lkNG(x.t)).map(x=>({...x,k:"c",m:"b"}));const ns=shuf(n);if(KIDS)ns.sort((p,q)=>rk(p)-rk(q));return {n:ns,c:shuf(c)}};
  const TK=shuf(AG&&AG.talk[sg]||[]).concat(shuf(D.talk)),C0=shuf(D.culture.filter(x=>!x.mo));let tk=0;
+ const tkNext=()=>{for(let n=0;n<TK.length;n++){const v=TK[tk++%TK.length];if(!lkNG(v))return v}return TK[tk++%TK.length]}; /* v1.63 曲に触れるトークで、その曲が流せないものは飛ばす */
  /* お便り：1番組に1通。その季節のコーナーで紹介し、内容に合う雰囲気の曲へ */
  const toSea=mo=>mo<=2?"冬":mo<=5?"春":mo<=8?"夏":mo<=11?"秋":"暮";
  const LS=(D.letters||[]).filter(x=>toSea(x.mo)!=="冬");const LSA=(AG&&AG.letters[sg]||[]).filter(x=>toSea(x.mo)!=="冬");/* v1.34 リクエストのお便り（年データの req）：選ばれにくい曲から逆算したお便り。半分の番組で、最近読んだものを避けて選ぶ。その曲はお便りまで取っておく */
@@ -612,6 +619,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   if(opt.first){it.n.sort((p,q)=>p.mo-q.mo);it.c.sort((p,q)=>p.mo-q.mo)}
   if(opt.k==="c")pick=it.c.slice(0,1).concat(it.n.slice(0,opt.n?1:0));else pick=it.n.slice(0,1).concat(opt.both?it.c.slice(0,1):[]);
   if(!pick.length)pick=it.c.slice(0,1);
+  if(pick.length>1&&pick.some(x=>x.m==="s"))pick=pick.filter(x=>!lkM(x.t)||lkS(x.t,true)); /* v1.63 重い出来事と一緒のときは、明るい曲に結びつく話題を外す（落ち着いた曲しか流せないので） */
   pick.sort((p,q)=>p.mo-q.mo);pick.forEach(x=>{usedT.add(x.t);lastMo=Math.max(lastMo,x.mo)});
   const ser=pick.some(x=>x.m==="s");
   /* v1.53 季節の入りのひと言と情景のひと言は、前の口上・このあとの話題・つなぎ・音楽の話題と言葉がかぶりにくいものを選ぶ */
@@ -619,14 +627,17 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   const g0=opt.greet===false?"":pickLow(SEA[sea].g,body,body2); /* すぐあとの話題（body）とのかぶりを重く、曲紹介の前のつなぎ（body2）とのかぶりを軽く見る */
   let t=(opt.pre||"")+(opt.greet===false?"":g0+scn(sea,ser,g0+body+body2)+BRK); /* v1.37 情景のひと言 */
   pick.forEach(x=>{t+=plain(x.t)});let br="";if(pick.length){const lastN=pick[pick.length-1];const sgA=sg==="jhs"?"kid":sg,A2=sgA&&AA[sgA]&&AA[sgA][lastN.m];const fmC=!!D0.fr&&lastN.k==="c"&&!lastN.af; /* 書き直した年のカルチャーは本文に締めがあるので足さない */t+=fmC?"":A2&&Math.random()<.6?pkc(A2,t):lastN.af||pkc(AF[lastN.m]||AF.c,t);br=lastN.to||""} /* v1.29：締めは話題ごとの af、曲紹介の頭に話題ごとのつなぎ to */
-  if(!pick.length){let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v))c=v}t+=c?plain(c.t):TK[tk++%TK.length]}
-  if(opt.talk)t+=TK[tk++%TK.length];
+  let LT=pick.length?(pick.filter(x=>lkM(x.t)).pop()||pick[pick.length-1]).t:null; /* v1.63 曲の直前の話題（結びつきを見る。曲に触れた話題があればそれ） */
+  if(!pick.length){let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v)&&!lkNG(v.t))c=v}const v=c?c.t:tkNext();t+=c?plain(v):v;LT=v}
+  if(opt.talk){const v=tkNext();t+=v;LT=v}
+  let lkB=null;if(!lkM(LT)&&LKP&&!ser&&lkS(LKP)){LT=LKP;if(name!=="OPENING")lkB="冒頭でお話しした、あの曲を、ここで聴きましょう。";LKP=null} /* オープニングの口上で曲に触れたとき。オープニングが重いニュースなら、次のコーナーで */
   t+=BRK; /* 話題のあと、曲紹介の前でひと呼吸 */
   /* v1.33 音楽の話題：その季節に話題があれば、曲紹介の代わりに話題と曲（その年以外の曲もある）。重い出来事のあとは入れない */
+  if(lkM(LT)){const s=lkS(LT,ser);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,t+b+CUTN(pk([0,3]),s,t.slice(-260)+b),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
   const MO=MTS.get(sea);
   if(MO&&!MO.done&&!ser){const s=findS(MO.s[0])||MO.s;if(okS(s)){MO.done=true;const mt=/話題/.test(opt.pre||"")?MO.t.replace(/^ここで、音楽の話題です。/,""):MO.t; /* v1.53「〇〇の話題をもうひとつ」のあとは「音楽の話題です」を言わない */talk(name,t+mt+CUTN(pk([0,3]),s,mt),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
   /* v1.32 ニュース・カルチャーとつながりのある曲（年データの nlinks）：重い出来事のあとは使わない。毎回同じにならないよう6割だけ */
-  const NL=pick.length&&!ser&&(D0.nlinks||{})[pick[pick.length-1].t];
+  const NL=pick.length&&!ser&&!lkM(LT)&&(D0.nlinks||{})[pick[pick.length-1].t];
   if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,t+NL[1]+CUTN(pk([0,3]),s,t.slice(-260)+NL[1]),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
   const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t,br),opt.bed?{bed:opt.bed}:{});song("MUSIC",x)};
  /* v1.39 ゲームミュージック・セレクト（年データの game）：その年の人気ゲームの曲を、Spotifyの公式サントラから3本、1ループずつ。
@@ -683,7 +694,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  if(pv&&pv!==y){const df=y-pv;tm="前回旅した"+pv+"年から、時計の針を"+Math.abs(df)+"年"+(df>0?"進めました。":"巻き戻しました。")}
  else if(pv===y)tm=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
  /* v1.27：「1995年」を短い間に2回言わない。コールドオープンか「もう一度1995年へ」で年を言ったら、オープニングの年の文は省く */
- const hi=helloT(m);let op=pickNRlow("op"+y,D.open,4,hi+tm); /* v1.53 口上は、あいさつ・前回の年の文と言葉がかぶりにくいものを */if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
+ const hi=helloT(m);let op=pickNRlow("op"+y,D.open,4,hi+tm);if(lkNG(op)){const a=D.open.filter(x=>!lkNG(x));if(a.length)op=pickNRlow("op"+y,a,4,hi+tm)}LKP=lkM(op)?op:null; /* v1.63 口上で曲に触れたら、オープニングの曲はその曲 */ /* v1.53 口上は、あいさつ・前回の年の文と言葉がかぶりにくいものを */if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
  jingle("station_id");
  /* オープニングの曲：明るいFMは明るい曲。それ以外は明るい曲と落ち着いた曲を半々（冬の落ち着いた名曲も流れるように） */
  corner("OPENING","冬",{pre:hi+tm+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm+op):"")+BRK, /* v1.33 生放送の年は「ここから生放送」の合図 */greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
@@ -698,7 +709,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  function anokoro(){const A=AG.anokoro[sg].map(o=>({...o,c:o.s.filter(e=>okS(findS(e[0])))}));
   const i=pickNRok("ak"+y+sg,A,3,o=>o.c.length>0);let tp,s,intro="";
   if(i>=0){tp=A[i];const e=tp.c[pickNRok("aks"+y+sg+i,tp.c,1,()=>true)];s=findS(e[0]);intro=e[1]}
-  else{tp=pickOne(A);curSea="夏";s=choose("夏",null,true)} /* つながる曲が全部使われていたら、ふだんの選曲で */
+  else{const AK=/主題歌|オープニング|エンディング|ドラマ|コマーシャル|歌っ|歌う|歌が|デビュー曲/,A2=A.filter(o=>!AK.test(o.t));tp=pickOne(A2.length?A2:A);curSea="夏";s=choose("夏",null,true)} /* v1.63 曲が決まっている話題（主題歌など）は、その曲が流せないときは選ばない */ /* つながる曲が全部使われていたら、ふだんの選曲で */
   if(!intro)intro=pk(["あの頃を思い出しながら、どうぞ。","あの頃の景色と一緒に、この一曲を。","そんな毎日のそばに、この曲がありました。"]);
   talk("あの頃のあなた",tp.t /* v1.52 コーナー名はジングルのタイトルコールで言うので、すぐ中身から */.split("{age}").join(ag)+BRK+intro+CUTN(pk([0,3]),s,tp.t+intro),{bed:"anokoro"});
   song("MUSIC",s,1)}
@@ -719,7 +730,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   const E3=E2.filter(x=>x[4]>=10||x[5]==="冬"); /* 3割くらいは、年の終わりらしい秋冬の曲を優先 */
   const v=E3.length&&Math.random()<.35?pickOne(E3):E2.length?pickOne(E2):EP.length?pickOne(EP):choose("暮","c",true);
   h[y]=[v[0]].concat(rec.filter(t=>t!==v[0])).slice(0,8);try{localStorage.setItem("twrend",JSON.stringify(h))}catch(e){}return v})();
- const tk1=TK[tk++%TK.length],le=pkc(LD.end,tk1),e1="いやあ、"+y+"年の旅も、そろそろおしまいです。早いですね。"+BRK+tk1+BRK+le; /* v1.53 最後の曲の紹介は、直前の話と言葉がかぶりにくいものを */
+ let tk1=TK[tk++%TK.length];for(let n=0;n<TK.length&&lkM(tk1);n++)tk1=TK[tk++%TK.length]; /* v1.63 最後の曲の前は、曲に触れるトークを使わない */const le=pkc(LD.end,tk1),e1="いやあ、"+y+"年の旅も、そろそろおしまいです。早いですね。"+BRK+tk1+BRK+le; /* v1.53 最後の曲の紹介は、直前の話と言葉がかぶりにくいものを */
  talk("ENDING",e1+CUTN(pk([0,3]),z,tk1+le));const nx=nextT(y,pv);song("MUSIC & ENDING",z);
  /* v1.30 最後のあいさつはメインテーマを小さく流し、話し終えたらテーマの終わりを元の音量で流して放送終了 */
  /* v1.45 最後のあいさつを長く（ひと言の振り返り・お礼・番組名の締め）。テーマの終わり（ending）は最後の約13秒だけにして、曲だけの時間を短く */

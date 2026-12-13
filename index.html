@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.57</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.59</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -334,7 +334,7 @@ body.cinema .list li.cur{background:#3d1218;color:#ffe2a0}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.57";
+const APP_V="1.59";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -568,7 +568,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  const NEWS=KIDS?D.news.concat(AG.news):D.news;
  const rk=x=>x.a==="k"||x.m==="s"?0:x.a==="a"?2:1;
  /* v1.47 ゲームコーナーがある回は、ゲームの話題（ゲーム機・ソフトの発売など）をふつうのコーナーでは話さない（ゲームコーナーで話す） */
- const GAMET=/ゲーム機|ゲームボーイ|ファミコン|プレイステーション|セガサターン/,noG=x=>!(GON&&GAMET.test(x.t))&&!(D0.cinema&&CINET.test(x.t)); /* v1.55 映画の話題はシネマ・セレクトだけで話す（ディレクター指示） */
+ const GAMET=/ゲーム機|ゲームボーイ|ファミコン|プレイステーション|セガサターン/,noG=x=>!(D0.game&&GAMET.test(x.t))&&!(D0.cinema&&CINET.test(x.t)); /* v1.55 映画の話題はシネマ・セレクトだけで話す（ディレクター指示）。v1.59 ゲーム機・ソフトの話題も、ゲームコーナーのある年は、コーナーがない回でもニュースで話さない（ゲームコーナーの話題 GTALK へ移す） */
  const CINET=/映画|上映|劇場公開/;
  const items=sea=>{const r=SEA[sea].r;const n=NEWS.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)).map(x=>({...x,k:"n"}));
   const c=D.culture.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)).map(x=>({...x,k:"c",m:"b"}));const ns=shuf(n);if(KIDS)ns.sort((p,q)=>rk(p)-rk(q));return {n:ns,c:shuf(c)}};
@@ -636,6 +636,11 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  const GM=D0.game,CM=D0.cinema,CON=!!CM&&!opt.gameOnly&&(opt.cinemaOnly||(!L3&&(L10||!GM||Math.random()<.5)));
  const GON=!!GM&&!opt.cinemaOnly&&(opt.gameOnly||(!L3&&(L10||!CON))) /* v1.47 ゲームはレギュラー・ロング毎回 → v1.55 レギュラーは映画と半分ずつ */;let GLET=null;
  if(GON&&GM.letters&&GM.letters.length&&(opt.gameOnly||Math.random()<.4)){GLET=pickOne(GM.letters)} /* v1.47 ゲームのお便りはゲームコーナーの中で（季節のお便りはお便りコーナーで） */
+ /* v1.59 ゲームコーナーの話題：GM.talks に、ニュース・カルチャーから外したゲームの話題（GAMET）を足す。
+    選んだゲームの紹介と同じもの（ゲーム名・ゲーム機・おもちゃ売り場）を話す話題は使わない（ダブり防止） */
+ const GKW=/クロノ・トリガー|聖剣伝説|ロマンシング|バーチャファイター|テイルズ|ドラゴンクエスト|スーパーマリオ|ヨッシー|バーチャルボーイ|プレイステーション|セガサターン|ゲームボーイ|おもちゃ売り場/g;
+ const GTALK=sel=>{const all=[...new Set((GM.talks||[]).concat(D.news.concat(D.culture).filter(x=>GAMET.test(x.t)).map(x=>x.t)))];
+  const hit=new Set(sel.flatMap(g=>(g.t+g.g).match(GKW)||[]));return all.filter(t=>!(t.match(GKW)||[]).some(w=>hit.has(w)))};
  function gameSel(){curSea=L3?"夏":"秋";const nm=GM.name;let h={};try{h=JSON.parse(localStorage.getItem("twrgame")||"{}")}catch(e){}const rec=Array.isArray(h[y])?h[y]:[];
   let pool=GM.games.map((g,i)=>({...g,i}));const sel=[];
   while(sel.length<3&&pool.length){let tot=pool.reduce((a,g)=>a+(g.w||1),0),r=Math.random()*tot,k=0;for(;k<pool.length-1;k++){r-=pool[k].w||1;if(r<0)break}sel.push(pool[k]);pool.splice(k,1)}
@@ -644,7 +649,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   h[y]=tr.map(t=>t[0]).concat(rec.filter(t=>!tr.some(x=>x[0]===t))).slice(0,12);try{localStorage.setItem("twrgame",JSON.stringify(h))}catch(e){}
   const call=(g,t)=>pk(GM.call).split("{g}").join(g.g).split("{t}").join(t[0]);
   sel.forEach((g,k)=>{const t=tr[k];let txt="";
-   if(k===0)txt=pk(GM.intro2)+BRK /* v1.52 コーナー名はジングルのタイトルコールで言うので、中身から（GM.intro は使わない） */+(GM.talks&&GM.talks.length&&Math.random()<.35?"その前に、もうひとつ。"+pickOne(GM.talks)+BRK:"");
+   if(k===0){const gt=GTALK(sel);txt=pk(GM.intro2)+BRK /* v1.52 コーナー名はジングルのタイトルコールで言うので、中身から（GM.intro は使わない） */+(gt.length&&Math.random()<.5?"その前に、もうひとつ。"+pickOne(gt)+BRK:"")}
    if(k===2&&GLET){txt+=pickOne(LETI).split("{n}").join(GLET[0])+BRK+GLET[1]+BRK+GLET[0]+"さん、ありがとうございます。"+GLET[3]+BRK}
    txt+=g.t+(k===0||Math.random()<.5?GM.comp.split("{by}").join(g.by):"")+call(g,t);
    talk(k===2&&GLET?"お便り":nm,txt,{bed:k===2&&GLET?"letter":"game"}); /* v1.44 ゲームのトークの下は game_bed */

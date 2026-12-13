@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.49</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.50</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -202,7 +202,7 @@ body.game .onair{border-radius:2px}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.49";
+const APP_V="1.50";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -584,8 +584,12 @@ const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
 const MEM={},MEMP={};
 function memPre(u){if(!MEMP[u])MEMP[u]=fetch(u).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{MEM[u]=URL.createObjectURL(b);return MEM[u]}).catch(()=>null);return MEMP[u]}
 const memSrc=u=>MEM[u]||u;
-function jPre(){for(const k in BEDS)memPre(BEDS[k]);for(const k of ["station_id","corner","mid_id","ending"])memPre("jingles/"+jDir()+"/"+k+".mp3")}
-function bedSrc(k="talk"){return bedBad?bed():memSrc(BEDS[k]||BEDF)}
+function jPre(){for(const k in BEDS)memPre(bedU(k));for(const k of ["station_id","corner","mid_id","ending"])memPre("jingles/"+jDir()+"/"+k+".mp3")}
+/* v1.50 iPhone・iPad（au で鳴らす）では、opening はくり返しをあらかじめつないだ約3分48秒の版を使う。
+   audio 要素で最後から loopStart へ戻すと、iPhoneでは戻るたびに音が一瞬止まったため（v1.43の実機ログ） */
+const BEDS_IOS={opening:"jingles/opening_bed_long.mp3"};
+const bedU=k=>(IOS&&BEDS_IOS[k])||BEDS[k]||BEDF;
+function bedSrc(k="talk"){return bedBad?bed():memSrc(bedU(k))}
 /* v1.27 トークBGMのフェード：BGMだけ Web Audio で鳴らし、0.6秒で上げて1.2秒で下げる（iPhoneのSafariは audio 要素の音量をページから変えられないため）。
    Web Audio が使えない・止まっているときは、これまでどおり au で鳴らす（フェードなし）。うまく鳴らなくても BGM が出ないだけで、番組は止まらない
    v1.30：BGMの種類ごとに読み込み（BUF）。種類が変わるときは1.0秒で下げながら0.6秒で次を上げる。お便り・あの頃・テーマは使い終わったらメモリから外す */
@@ -609,10 +613,9 @@ function bedOut(sec=1.2){if(!bedNode)return;const n=bedNode,g=bedGain,k=bedKind;
 /* トークの始めの裏の音：フェードできるときは au は無音、できないときは au でBGM */
 function talkBed(s){const k=bedK(s),wa=bedOn&&!s.noBed&&bedWA(k),useAu=bedOn&&!s.noBed&&!wa;
  if(useAu){const u=bedSrc(k),same=!au.paused&&(au.src===u||au.src.endsWith("/"+u));if(!same){au.src=u;lg("BGM（"+k+"）を audio で再生")}
-  /* opening は最後まで行ったらブレイク後（BEDLOOP秒）から繰り返す */
-  if(BEDLOOP[k]){au.loop=false;au.onended=()=>{au.currentTime=BEDLOOP[k];au.play().catch(()=>{})}}else au.loop=true;bedErr()}
+  au.loop=true;bedErr()}
  else au.src=SIL;return wa}
-function bedErr(){au.onerror=()=>{const bad=Object.values(BEDS).some(u=>au.src.indexOf(u)>=0||au.src===MEM[u]);if(!bedBad&&bad){bedBad=true;lg("トークBGM読めず→作った音");au.onerror=null;au.src=bed();if(playing)au.play().catch(()=>{})}}}
+function bedErr(){au.onerror=()=>{const bad=Object.values(BEDS).concat(Object.values(BEDS_IOS)).some(u=>au.src.indexOf(u)>=0||au.src===MEM[u]);if(!bedBad&&bad){bedBad=true;lg("トークBGM読めず→作った音");au.onerror=null;au.src=bed();if(playing)au.play().catch(()=>{})}}}
 let BED=null;function bed(){return BED||(BED=wav(16,t=>{const bar=Math.floor(t/4)%4,c=BCH[bar],st=t%0.5,n=Math.floor(t/0.5)%4,f=c[n];
  const pl=Math.exp(-st*5)*(Math.sin(2*Math.PI*f*t)+.25*Math.sin(4*Math.PI*f*t));
  const pad=(Math.sin(2*Math.PI*c[0]/2*t)+Math.sin(2*Math.PI*c[2]/2*t))*.35*Math.min(1,(t%4)*2,(4-t%4)*2);

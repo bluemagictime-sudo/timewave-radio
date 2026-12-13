@@ -453,7 +453,7 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   if(LETS.length===2&&art(LETS[0])&&art(LETS[0])===la()&&art(LETS[1])!==la())LETS.reverse();
   LETS.forEach((L,k)=>{if(L.s)used.delete(L.s);const rs=L.s?findS(L.s):null,na=LETS[k+1]&&art(LETS[k+1]);
    let x=rs&&!used.has(rs[0])?rs:null;for(let n=0;!x&&n<8;n++){const v=choose(toSea(L.mo),L.w,true);if(v[1]!==na||n===7)x=v}
-   const t=pk(LETI).split("{n}").join(L.name)+BRK+L.t+BRK+L.name+"さん、ありがとうございます。"+(L.re||pk(REACT[L.w]))+(L.to||"そんな"+L.name+"さんに、この曲を贈ります。");
+   const t=(k===0?(LETS.length>1?"今日は、二通、届いています。まずは、こちらから。":"今日は、一通、届いています。"):"続いては、もう一通。")+"ラジオネーム、"+L.name+"さんから。"+BRK+L.t /* v1.52 ジングルのタイトルコール「お便りコーナー」と重ならないよう、コーナー名を言わずに通数から */+BRK+L.name+"さん、ありがとうございます。"+(L.re||pk(REACT[L.w]))+(L.to||"そんな"+L.name+"さんに、この曲を贈ります。");
    talk("お便り",t+CUT[pk([0,3])](x),{bed:"letter"});song("MUSIC",x,1)})};
  const corner=(name,sea,opt={})=>{curSea=sea;const it=items(sea);let pick=[];
   if(opt.first){it.n.sort((p,q)=>p.mo-q.mo);it.c.sort((p,q)=>p.mo-q.mo)}
@@ -486,7 +486,7 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   h[y]=tr.map(t=>t[0]).concat(rec.filter(t=>!tr.some(x=>x[0]===t))).slice(0,12);try{localStorage.setItem("twrgame",JSON.stringify(h))}catch(e){}
   const call=(g,t)=>pk(GM.call).split("{g}").join(g.g).split("{t}").join(t[0]);
   sel.forEach((g,k)=>{const t=tr[k];let txt="";
-   if(k===0)txt=pk(GM.intro)+pk(GM.intro2)+BRK+(GM.talks&&GM.talks.length&&Math.random()<.35?"その前に、もうひとつ。"+pickOne(GM.talks)+BRK:"");
+   if(k===0)txt=pk(GM.intro2)+BRK /* v1.52 コーナー名はジングルのタイトルコールで言うので、中身から（GM.intro は使わない） */+(GM.talks&&GM.talks.length&&Math.random()<.35?"その前に、もうひとつ。"+pickOne(GM.talks)+BRK:"");
    if(k===2&&GLET){txt+=pickOne(LETI).split("{n}").join(GLET[0])+BRK+GLET[1]+BRK+GLET[0]+"さん、ありがとうございます。"+GLET[3]+BRK}
    txt+=g.t+(k===0||Math.random()<.5?GM.comp.split("{by}").join(g.by):"")+call(g,t);
    talk(k===2&&GLET?"お便り":nm,txt,{bed:k===2&&GLET?"letter":"game"}); /* v1.44 ゲームのトークの下は game_bed */
@@ -523,7 +523,7 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   if(i>=0){tp=A[i];const e=tp.c[pickNRok("aks"+y+sg+i,tp.c,1,()=>true)];s=findS(e[0]);intro=e[1]}
   else{tp=pickOne(A);curSea="夏";s=choose("夏",null,true)} /* つながる曲が全部使われていたら、ふだんの選曲で */
   if(!intro)intro=pk(["あの頃を思い出しながら、どうぞ。","あの頃の景色と一緒に、この一曲を。","そんな毎日のそばに、この曲がありました。"]);
-  talk("あの頃のあなた",pickNR("akin",["ここからは、あの頃のあなたのコーナーです。","続いては、あの頃のあなたのコーナー。","ここで、あの頃のあなたのコーナーです。"],1)+BRK+tp.t.split("{age}").join(ag)+BRK+intro+CUT[pk([0,3])](s),{bed:"anokoro"});
+  talk("あの頃のあなた",tp.t /* v1.52 コーナー名はジングルのタイトルコールで言うので、すぐ中身から */.split("{age}").join(ag)+BRK+intro+CUT[pk([0,3])](s),{bed:"anokoro"});
   song("MUSIC",s,1)}
  /* v1.44 あの頃のあなたの前は専用ジングル、そのあと秋の前にいつものコーナージングル（v1.49 からショートも秋のニュースあり） */
  if(!L3&&AG&&AG.anokoro[sg]){jingle("anokoro_jingle");anokoro()}jingle("corner");corner("秋のニュース","秋",{first:L10});

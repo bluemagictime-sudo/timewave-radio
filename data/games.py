@@ -51,7 +51,7 @@ G = {
        ["SARAH", "4H7tKvD8tD9Xs1MALhXzqJ", 0, 80],
        ["JACKY", "2IEXK5bwQB9824j1UwZVXw", 0, 80]]),
   dict(g="テイルズ オブ ファンタジア", mo=12, by="桜庭統さんと、田村信二さん", w=2,
-   t="12月15日には、テイルズ オブ ファンタジアが出ます。オープニングでは、なんと、歌が流れるんです。スーパーファミコンから歌声が聞こえるなんて、ちょっと驚きですよね。",
+   t="12月15日には、テイルズ オブ ファンタジアが出ます。",
    tr=[["THE STREAM OF TIME", "1uC2F4XSND754SGepS3cdE", 0, 69],
        ["DECISIVE", "3jmyArRwcogTZN0iBtdR9T", 0, 70],
        ["MYSTIC FOREST", "03Ikb0JymCnKmhBBDxqAiB", 0, 82]]),

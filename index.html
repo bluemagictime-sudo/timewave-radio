@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.50</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.52</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -103,6 +103,7 @@ body.on .head,body.on .lcd,body.on .fnote,body.on .sum{display:none}
   <div class="shd"><h2>番組の設定</h2><button class="shx" data-close="setup">閉じる</button></div>
   <div class="grp"><h2>あなたのいまの年齢（入れると、その年のあなたに合わせた番組に）</h2><label class="spcid"><input id="age" type="number" inputmode="numeric" min="1" max="110" autocomplete="off" placeholder="例：41（空欄なら年齢に関係なく作ります）"></label><p class="note" id="agenote" style="margin-top:0"></p></div>
   <div class="grp"><h2>番組の長さ（季節をめぐる順番は同じ）</h2><div class="seg" data-k="len"><button data-v="15">ショート（5曲）</button><button data-v="30">レギュラー（8曲）</button><button data-v="60">ロング（11曲）</button></div></div>
+  <div class="grp"><h2>曲の流し方</h2><div class="seg" data-k="short"><button data-v="0">フルで流す</button><button data-v="1">お試し（曲を30秒で次へ）</button></div></div>
   <div class="grp"><h2>DJの雰囲気</h2><div class="seg" data-k="mood"><button data-v="auto">おまかせ（時間帯に合わせる）</button><button data-v="classic">王道FM・懐かしい雰囲気</button><button data-v="night">深夜の落ち着いたFM</button><button data-v="bright">明るくテンポの良いFM</button></div></div>
   <div class="grp"><h2>選曲方針</h2><div class="seg" data-k="pick"><button data-v="hits">年間ヒット曲を中心に</button><button data-v="hidden">隠れた名曲も混ぜる</button><button data-v="mix">ジャンルを幅広くミックス</button></div></div>
   <div class="grp"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="youtube" disabled>YouTube<small id="yts">読み込み中</small></button><button data-v="spotify">Spotify<small id="sps">未ログイン</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div>
@@ -118,8 +119,7 @@ body.on .head,body.on .lcd,body.on .fnote,body.on .sum{display:none}
     <p class="note" id="spmsg">曲はiPhone（またはPC）のSpotifyアプリから流れます。放送の前にSpotifyアプリを一度開いておいてください。</p>
    </div></div>
   <details><summary>テスト用</summary>
-   <div class="seg" data-k="svc"><button data-v="mock">モック音源（曲の代わりの音）</button></div>
-   <label class="chk"><input type="checkbox" id="short" checked>お試しモード（曲を30秒に短縮）</label></details>
+   <div class="seg" data-k="svc"><button data-v="mock">モック音源（曲の代わりの音）</button></div></details>
   <p class="note" style="margin:0">冬から年の瀬まで、季節の順にめぐります。組み合わせは聴くたびに変わります。</p>
 </section>
 <p class="note fnote">番組で紹介するリスナーのお便りは、当時の雰囲気を伝えるための架空のものです。</p>
@@ -202,13 +202,14 @@ body.game .onair{border-radius:2px}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.50";
+const APP_V="1.52";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
 {
 const $=id=>document.getElementById(id);
-const st={len:"30",mood:"classic",pick:"hits",svc:"mock"};
+const st={len:"30",mood:"classic",pick:"hits",svc:"mock",short:"0"}; /* v1.52 short：お試し30秒（"1"）。前は「テスト用」の中のチェックで、いつもオン・保存されなかった */
+const shortOn=()=>st.short==="1";
 /* 動作ログ：iPhoneで止まる場所を調べるため。画面の「動作ログ」で表示（最新が上） */
 const LOGS=[];const lg=m=>{const d=new Date();LOGS.unshift(String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+"."+String(d.getMilliseconds()).padStart(3,"0").slice(0,1)+" "+m);if(LOGS.length>80)LOGS.pop();const e=document.getElementById("log");if(e&&e.style.display!=="none")e.textContent=LOGS.join("\n")};
 try{Object.assign(st,JSON.parse(localStorage.getItem("twr")||"{}"))}catch(e){}
@@ -550,7 +551,7 @@ function paint(){
  document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st[g.dataset.k])));
  const y=+$("year").value;$("yr").textContent=y;tpanUpd(y);
  $("prev").textContent="日本全国・"+y+"年 / "+L.len[st.len]+" / "+L.mood[st.mood]+(st.mood==="auto"?"（いまは"+{am:"朝",noon:"昼",eve:"夜",late:"深夜"}[tod()]+"）":"")+" / "+L.pick[st.pick]+" / 曲："+svc().name;
- {const a=ageAt(y),S=$("sum"),ch=[];if(a!=null)ch.push([a<0?"生まれる前":"その年 "+a+"歳"]);ch.push([L.len[st.len]],[{auto:"おまかせ",classic:"王道FM",night:"深夜FM",bright:"明るいFM"}[st.mood]],[{hits:"ヒット中心",hidden:"隠れた名曲も",mix:"ジャンル幅広く"}[st.pick]]);
+ {const a=ageAt(y),S=$("sum"),ch=[];if(a!=null)ch.push([a<0?"生まれる前":"その年 "+a+"歳"]);ch.push([L.len[st.len]+(shortOn()?"・お試し30秒":"")],[{auto:"おまかせ",classic:"王道FM",night:"深夜FM",bright:"明るいFM"}[st.mood]],[{hits:"ヒット中心",hidden:"隠れた名曲も",mix:"ジャンル幅広く"}[st.pick]]);
   const sv=svc();ch.push([sv===SP?(spTok?"Spotify":"Spotify 未ログイン"):sv.name,sv===SP?(spTok?"ok":"ng"):""]);
   S.replaceChildren(...ch.map(([x,c])=>{const e=document.createElement("span");e.textContent=x;if(c)e.className=c;return e}));const b=document.createElement("b");b.textContent="変える ›";S.append(b)}
  {const a=ageAt(y);$("agenote").textContent=a==null?"空欄なら、年齢に関係なく番組を作ります。":y+"年のあなたは、"+ageDesc(a)+"。"+(AGE_Y.includes(y)?"その年齢に合わせた曲・話題・コーナーでお届けします。":"（年齢に合わせた番組は、いまは1995年だけです）")}
@@ -628,7 +629,7 @@ let PAD=null;function pad(){return PAD||(PAD=wav(16,t=>{const c=CH[Math.floor(t/
    曲ごとのサービス別の番号は years/年.json の ids（{曲名:{youtube,spotify,apple}}）から引く。
    本番でモック音源をなくすときは、MOCK とその選択ボタンを消し、既定値を別のサービスにする */
 const MOCK={name:"モック音源",ready:true,
- load(song){mLen=$("short").checked?30:240;au.src=pad()},
+ load(song){mLen=shortOn()?30:240;au.src=pad()},
  play(){au.play().catch(()=>{});run()},
  pause(){au.pause();clearInterval(tick)}};
 /* ---- YouTube（IFrame Player API）----
@@ -637,13 +638,13 @@ const MOCK={name:"モック音源",ready:true,
 let YTP=null,ytWait=null,ytTick=null;
 const YT_={name:"YouTube",ready:false,cur:null,
  load(song){this.cur=songId(song,"youtube");if(!this.cur){lg("YouTubeの番号なし→モック音源");MOCK.load(song);return}
-  au.pause();$("ytbox").classList.remove("off");mLen=$("short").checked?30:240},
+  au.pause();$("ytbox").classList.remove("off");mLen=shortOn()?30:240},
  play(){if(!this.cur){MOCK.play();return}const id=this.cur,my=token;
   let now="";try{now=YTP.getVideoData().video_id}catch(e){}
-  if(now!==id){const o={videoId:id,startSeconds:0};if($("short").checked)o.endSeconds=30;YTP.loadVideoById(o);lg("YouTube："+id)}else YTP.playVideo();
+  if(now!==id){const o={videoId:id,startSeconds:0};if(shortOn())o.endSeconds=30;YTP.loadVideoById(o);lg("YouTube："+id)}else YTP.playVideo();
   clearTimeout(ytWait);ytWait=setTimeout(()=>{if(my!==token||!playing)return;let st=-1;try{st=YTP.getPlayerState()}catch(e){}
    if(st!==1&&st!==3){lg("YouTubeが自動で始まらない（状態"+st+"）");$("cap").textContent="▶ 動画を1回タップすると曲が始まります"}},3500);
-  clearInterval(ytTick);ytTick=setInterval(()=>{if(my!==token){clearInterval(ytTick);return}try{const c=YTP.getCurrentTime(),d=YTP.getDuration();if(d>0)setFill(c/Math.min(d,$("short").checked?30:d))}catch(e){}},500)},
+  clearInterval(ytTick);ytTick=setInterval(()=>{if(my!==token){clearInterval(ytTick);return}try{const c=YTP.getCurrentTime(),d=YTP.getDuration();if(d>0)setFill(c/Math.min(d,shortOn()?30:d))}catch(e){}},500)},
  pause(){if(!this.cur){MOCK.pause();return}clearTimeout(ytWait);clearInterval(ytTick);try{YTP.pauseVideo()}catch(e){}}};
 function ytStop(){clearTimeout(ytWait);clearInterval(ytTick);if(YTP&&YT_.ready){try{YTP.pauseVideo()}catch(e){}}$("ytbox").classList.add("off")}
 window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("ytp",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,controls:1},
@@ -793,7 +794,7 @@ function spWatch(my){clearInterval(spPoll);clearTimeout(spCutT);let seen=false,m
  spPoll=setInterval(async()=>{if(my!==token){clearInterval(spPoll);return}if(busy)return;busy=true;let p;
   try{p=await spApi("GET","/me/player?market=JP")}catch(e){lg("Spotifyの状態がとれない "+e.message);busy=false;return}busy=false;
   if(my!==token||SP.mode!=="sp")return;
-  const it=p.item,id=it&&it.id,pos=p.progress_ms||0,dur=it&&it.duration_ms||0,short=$("short").checked&&!gOnly,GS=SP.song&&(SP.song.gm||ocCut(SP.song)),GL=SP.song&&SP.song.gm?"ゲームの曲":"1番まで",g0=GS?GS.s*1000:0,gE=GS?GS.e*1000:0;const wrap=id===SP.cur&&seen&&SP.pos>15000&&pos<SP.pos-10000;if(id===SP.cur)SP.pos=pos;if(wrap){lg("Spotify 曲が一周した→次へ");start(idx+1);return}
+  const it=p.item,id=it&&it.id,pos=p.progress_ms||0,dur=it&&it.duration_ms||0,short=shortOn()&&!gOnly,GS=SP.song&&(SP.song.gm||ocCut(SP.song)),GL=SP.song&&SP.song.gm?"ゲームの曲":"1番まで",g0=GS?GS.s*1000:0,gE=GS?GS.e*1000:0;const wrap=id===SP.cur&&seen&&SP.pos>15000&&pos<SP.pos-10000;if(id===SP.cur)SP.pos=pos;if(wrap){lg("Spotify 曲が一周した→次へ");start(idx+1);return}
   if(id===SP.cur&&p.is_playing){if(!seen&&gE){const w=Math.max(0,(short?Math.min(gE,g0+30000):gE)-pos-300);spCutT=setTimeout(()=>{if(my===token&&playing){lg(GL+"：止める位置（"+Math.round((short?Math.min(gE,g0+30000):gE)/1000)+"秒）で次へ");start(idx+1)}},w);lg(GL+"："+Math.round(pos/1000)+"秒から再生中、あと"+Math.round(w/1000)+"秒で止める")}seen=true}
   if(id===SP.cur&&gE){setFill((pos-g0)/((short?Math.min(gE,g0+30000):gE)-g0))}
   else if(id===SP.cur&&dur)setFill(pos/(short?Math.min(dur,30000):dur));

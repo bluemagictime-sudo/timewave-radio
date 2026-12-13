@@ -631,7 +631,7 @@ const SIL=wav(2,()=>0,8000);
 const BCH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];
 /* v1.30 トークBGMはコーナーごとに切り替え（全年代共通）。talk=通常のトーク / anokoro=「あの頃のあなた」 / letter=お便り / theme=エンディング（メインテーマ）。
    台本のトークに bed:"letter" などを付けると、そのBGMになる。読めないときは通常のBGM→ページ内で作る音 */
-const BEDS={talk:"jingles/talk_bed.mp3",anokoro:"jingles/anokoro_bed.mp3",letter:"jingles/letter_bed.mp3",theme:"jingles/theme_bed.mp3",opening:"jingles/opening_bed.mp3",game:"jingles/game_bed.mp3",cinema:"jingles/talk_bed.mp3"}; /* v1.55 cinema：映画のトーク中BGMが届くまでは、いつものトークBGM */ /* v1.44 game=ゲームミュージック・セレクトのトーク */
+const BEDS={talk:"jingles/talk_bed.mp3",anokoro:"jingles/anokoro_bed.mp3",letter:"jingles/letter_bed.mp3",theme:"jingles/theme_bed.mp3",opening:"jingles/opening_bed.mp3",game:"jingles/game_bed.mp3",cinema:"jingles/cinema_bed.mp3"}; /* v1.56 cinema＝シネマ・セレクトのトーク（作り直しは資料置き場 bgm_corner/make_cinema_bed.py） */ /* v1.44 game=ゲームミュージック・セレクトのトーク */
 /* v1.31 opening：オープニングのジングル（メインテーマ）の続き。ジングルの最後で音量が下がり、そのままテーマが小さく続く。頭はすぐ鳴らし、ループはブレイク後の16小節（loopStart秒から） */
 const BEDLOOP={opening:7.869},BEDFADE={opening:0.05};
 const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
@@ -644,7 +644,7 @@ function jPre(){for(const k in BEDS)if(!IOS||k==="talk"||k==="opening")memPre(be
    audio 要素で最後から loopStart へ戻すと、iPhoneでは戻るたびに音が一瞬止まったため（v1.43の実機ログ） */
 /* v1.53 ほかのBGMも同じ：audio 要素のふつうのループでも、iPhoneでは曲の最後から頭へ戻るところで一瞬止まる（エンディングで確認）。
    どれもくり返しをつないだ約3分以上の版にする（作り方：元の曲を音のまま3〜6回つないで mp3 に） */
-const BEDS_IOS={opening:"jingles/opening_bed_long.mp3",talk:"jingles/talk_bed_long.mp3",letter:"jingles/letter_bed_long.mp3",anokoro:"jingles/anokoro_bed_long.mp3",theme:"jingles/theme_bed_long.mp3",game:"jingles/game_bed_long.mp3",cinema:"jingles/talk_bed_long.mp3"};
+const BEDS_IOS={opening:"jingles/opening_bed_long.mp3",talk:"jingles/talk_bed_long.mp3",letter:"jingles/letter_bed_long.mp3",anokoro:"jingles/anokoro_bed_long.mp3",theme:"jingles/theme_bed_long.mp3",game:"jingles/game_bed_long.mp3",cinema:"jingles/cinema_bed_long.mp3"};
 const bedU=k=>(IOS&&BEDS_IOS[k])||BEDS[k]||BEDF;
 function bedSrc(k="talk"){return bedBad?bed():memSrc(bedU(k))}
 /* v1.27 トークBGMのフェード：BGMだけ Web Audio で鳴らし、0.6秒で上げて1.2秒で下げる（iPhoneのSafariは audio 要素の音量をページから変えられないため）。

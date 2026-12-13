@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.50</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.51</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -202,7 +202,7 @@ body.game .onair{border-radius:2px}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.50";
+const APP_V="1.51";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -446,7 +446,7 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   SCS.set(sea,1);return pickNR("sc"+sea+tod(),SCENE[sea][tod()],1)};
  const jingle=(kind)=>{if(jOn)out.push({c:"TIME WAVE RADIO",type:"jingle",kind,sea:curSea})};
  /* v1.47 お便りコーナー：2通を1通ずつ読んで、それぞれに合う曲へ。リクエストのお便りは頼まれた曲をそのまま流す（重いニュースの季節でも、間に落ち着いた曲が1曲入るので） */
- const letterCorner=()=>{if(!LETS.length)return;jingle("corner");curSea=LSEA;
+ const letterCorner=()=>{if(!LETS.length)return;jingle("letter_jingle");curSea=LSEA; /* v1.48 お便りコーナーの頭は専用ジングル */
   /* 同じアーティストが続かないように：リクエストの曲が直前の曲と同じアーティストなら2通の順を入れかえ、ふつうのお便りの曲は次のリクエストの曲と別のアーティストに */
   const art=L=>{const s=L.s&&findS(L.s);return s?s[1]:null},la=()=>out.filter(x=>x.type==="music").map(x=>x.song[1]).pop();
   if(LETS.length===2&&art(LETS[0])&&art(LETS[0])===la()&&art(LETS[1])!==la())LETS.reverse();
@@ -488,11 +488,11 @@ function build(opt={}){gOnly=!!opt.gameOnly;
    if(k===0)txt=pk(GM.intro)+pk(GM.intro2)+BRK+(GM.talks&&GM.talks.length&&Math.random()<.35?"その前に、もうひとつ。"+pickOne(GM.talks)+BRK:"");
    if(k===2&&GLET){txt+=pickOne(LETI).split("{n}").join(GLET[0])+BRK+GLET[1]+BRK+GLET[0]+"さん、ありがとうございます。"+GLET[3]+BRK}
    txt+=g.t+(k===0||Math.random()<.5?GM.comp.split("{by}").join(g.by):"")+call(g,t);
-   talk(k===2&&GLET?"お便り":nm,txt,{bed:k===2&&GLET?"letter":undefined});
+   talk(k===2&&GLET?"お便り":nm,txt,{bed:k===2&&GLET?"letter":"game"}); /* v1.44 ゲームのトークの下は game_bed */
    const x=[t[0],g.g,"g","b",g.mo,""];x.gm={sp:t[1],s:t[2],e:t[3]};used.add(x[0]);out.push({c:nm,type:"music",song:x,sea:curSea})});
-  talk(nm,pk(GM.outro))}
+  talk(nm,pk(GM.outro),{bed:"game"})}
  /* v1.40：ゲームコーナーの部品に gm 印（画面をレトロゲーム機の見た目にする目印） */
- const gameBlock=()=>{const i0=out.length;jingle("corner");gameSel();for(let i=i0;i<out.length;i++)out[i].gm=1};
+ const gameBlock=()=>{const i0=out.length;jingle("game_jingle");gameSel(); /* v1.44 ゲームの頭は専用ジングル */for(let i=i0;i<out.length;i++)out[i].gm=1};
  if(opt.gameOnly){if(GM)gameBlock();return out;}
  /* オープニング（冬） */
  /* 前回の年からの時間移動コメント（初回はなし） */
@@ -524,7 +524,8 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   if(!intro)intro=pk(["あの頃を思い出しながら、どうぞ。","あの頃の景色と一緒に、この一曲を。","そんな毎日のそばに、この曲がありました。"]);
   talk("あの頃のあなた",pickNR("akin",["ここからは、あの頃のあなたのコーナーです。","続いては、あの頃のあなたのコーナー。","ここで、あの頃のあなたのコーナーです。"],1)+BRK+tp.t.split("{age}").join(ag)+BRK+intro+CUT[pk([0,3])](s),{bed:"anokoro"});
   song("MUSIC",s,1)}
- jingle("corner");if(!L3&&AG&&AG.anokoro[sg])anokoro();corner("秋のニュース","秋",{first:L10});
+ /* v1.44 あの頃のあなたの前は専用ジングル、そのあと秋の前にいつものコーナージングル（v1.49 からショートも秋のニュースあり） */
+ if(!L3&&AG&&AG.anokoro[sg]){jingle("anokoro_jingle");anokoro()}jingle("corner");corner("秋のニュース","秋",{first:L10});
  if(L10)corner("秋のカルチャー","秋",{k:"c",greet:false,pre:"秋の話題をもうひとつ。"});
  if(LSEA==="秋")letterCorner();
  if(GON)gameBlock()
@@ -576,7 +577,7 @@ const SIL=wav(2,()=>0,8000);
 const BCH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];
 /* v1.30 トークBGMはコーナーごとに切り替え（全年代共通）。talk=通常のトーク / anokoro=「あの頃のあなた」 / letter=お便り / theme=エンディング（メインテーマ）。
    台本のトークに bed:"letter" などを付けると、そのBGMになる。読めないときは通常のBGM→ページ内で作る音 */
-const BEDS={talk:"jingles/talk_bed.mp3",anokoro:"jingles/anokoro_bed.mp3",letter:"jingles/letter_bed.mp3",theme:"jingles/theme_bed.mp3",opening:"jingles/opening_bed.mp3"};
+const BEDS={talk:"jingles/talk_bed.mp3",anokoro:"jingles/anokoro_bed.mp3",letter:"jingles/letter_bed.mp3",theme:"jingles/theme_bed.mp3",opening:"jingles/opening_bed.mp3",game:"jingles/game_bed.mp3"}; /* v1.44 game=ゲームミュージック・セレクトのトーク */
 /* v1.31 opening：オープニングのジングル（メインテーマ）の続き。ジングルの最後で音量が下がり、そのままテーマが小さく続く。頭はすぐ鳴らし、ループはブレイク後の16小節（loopStart秒から） */
 const BEDLOOP={opening:7.869},BEDFADE={opening:0.05};
 const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
@@ -584,7 +585,7 @@ const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
 const MEM={},MEMP={};
 function memPre(u){if(!MEMP[u])MEMP[u]=fetch(u).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{MEM[u]=URL.createObjectURL(b);return MEM[u]}).catch(()=>null);return MEMP[u]}
 const memSrc=u=>MEM[u]||u;
-function jPre(){for(const k in BEDS)memPre(bedU(k));for(const k of ["station_id","corner","mid_id","ending"])memPre("jingles/"+jDir()+"/"+k+".mp3")}
+function jPre(){for(const k in BEDS)memPre(bedU(k));for(const k of ["station_id","corner","mid_id","ending","letter_jingle","anokoro_jingle","game_jingle"])memPre("jingles/"+jDir()+"/"+k+".mp3")}
 /* v1.50 iPhone・iPad（au で鳴らす）では、opening はくり返しをあらかじめつないだ約3分48秒の版を使う。
    audio 要素で最後から loopStart へ戻すと、iPhoneでは戻るたびに音が一瞬止まったため（v1.43の実機ログ） */
 const BEDS_IOS={opening:"jingles/opening_bed_long.mp3"};
@@ -856,7 +857,7 @@ function playJingle(kind){const my=token;au.loop=false;let done=false;
  const next=()=>{if(done||my!==token)return;done=true;au.loop=true;au.onended=au.onerror=null;const nx=prog[idx+1];setTimeout(()=>{if(my===token&&playing)start(idx+1)},nx&&nx.type==="talk"&&bedOn&&!nx.noBed?0:600)}; /* v1.27：ジングルのあとは0.6秒の余韻（次がBGM付きのトークなら、BGMが0.6秒で立ち上がる間がその余韻） */
  const toChime=()=>{lg("ジングル読めず→チャイム");au.onerror=null;au.src=chime();au.play().catch(e=>{lg("チャイム再生失敗 "+e.name);next()})};
  const ju="jingles/"+jDir()+"/"+kind+".mp3";
- const go=()=>{if(done||my!==token)return;const srcs=[memSrc(ju),"jingles/"+(kind==="mid_id"?"corner":kind)+".mp3"];let si=0;
+ const go=()=>{if(done||my!==token)return;const srcs=[memSrc(ju),"jingles/"+(kind==="mid_id"||kind.endsWith("_jingle")?"corner":kind)+".mp3"];let si=0;
  au.onended=()=>{lg("ジングル終わり");next()};
  au.onerror=()=>{if(my!==token)return;si++;if(si<srcs.length){lg("ジングル読めず→"+srcs[si]);au.src=srcs[si];if(playing)au.play().catch(()=>{})}else toChime()};
  au.src=srcs[0];if(playing)au.play().then(()=>lg("ジングル再生開始 "+kind+(si?"（代わりの音）":srcs[0].startsWith("blob:")?"（先読み済み）":""))).catch(e=>{lg("ジングル再生失敗 "+e.name);if(e.name!=="NotSupportedError"&&e.name!=="AbortError")toChime()})};

@@ -6,7 +6,7 @@
 <title>TIME WAVE RADIO</title>
 <meta name="claude:search" content="架空のFMラジオ番組を年代を選んで聴く試作プレイヤー。台本の全文表示と、再生中の字幕表示もできる。1990〜2005年を収録し、曲と話題は聴くたびにランダムに組み替わる。コーナーの区切りにジングルが鳴り、架空のリスナーのお便りを1通紹介し、前回聴いた年からの時間移動をひと言添える。あいさつと曲紹介は聴いている時刻に合わせて変わり、おまかせを選ぶと朝は明るく夜は落ち着いた番組になる。読みの難しい人名や曲名は読み方を補って読み上げる。一年を冬から年の瀬まで季節の順にめぐり、その季節の出来事と曲を紹介する。重いニュースのあとには落ち着いた曲が流れる。DJトークの後ろには小さなBGMが流れる。年・番組の長さ・DJの雰囲気・選曲方針・曲を流すサービス（いまはモック音源のみ、YouTubeなどは準備中）を選び、ブラウザの音声でDJトークを再生し、曲の部分はモック音源で流れる。カーラジオのチューナーのような暗い画面に大きな再生ボタンがある、ドライブ向けの時代旅行ラジオ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Oxanium:wght@500;700&family=DotGothic16&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Oxanium:wght@500;700&family=DotGothic16&family=Zen+Old+Mincho:wght@700&family=Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 深夜のドライブ、懐かしく落ち着いた
    IDEA: 90年代カーステレオのFMチューナー。年＝周波数
@@ -56,7 +56,7 @@ body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tme
     <div class="tr lst" id="tlst" hidden><span class="tl">前回の出発</span><span class="td" id="td2"></span><span class="tt" id="tt2"></span></div>
     <div class="tmeter"><i id="tmt"></i></div><p class="tarr" id="tarr" aria-live="polite"></p>
   </div>
-  <div class="mot" id="mot" aria-hidden="true"></div><!-- v1.57 コーナーごとの動き（お便りの針メーター・ゲームの旅人・あの頃のカセット）。中身は下の script で作る -->
+  <div class="parts" id="parts" aria-hidden="true"></div><div class="mot" id="mot" aria-hidden="true"></div><!-- v1.57 コーナーごとの動き（お便りの針メーター・ゲームの旅人・あの頃のカセット）。中身は下の script で作る -->
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
   <input type="range" id="year" min="1950" max="2026" value="1995" aria-label="放送する年代">
 </section>
@@ -193,10 +193,28 @@ body.anokoro{--bg:#08131c;--panel:#10202b;--lcd:#0f2530;--glow:#a6e0dc;--ink:#e4
 body.anokoro .bar{background:#1b3340}body.anokoro .bar i{background:linear-gradient(90deg,#244150,#a6e0dc)}
 body.anokoro .ctl #pp{background:#2f8091;border-color:#2f8091;color:#effcfb}
 body.on.anokoro .tpan{display:none}
+/* v1.57 字幕の書体と出方（capFx） */
+body.letter .cap{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif}
+body.anokoro .cap{font-family:"Klee One","Zen Kaku Gothic New",sans-serif;font-weight:600;letter-spacing:.02em}
+.cap .ch{display:inline-block;opacity:0;animation:.45s ease-out forwards}
+.fx-slide .ch{animation-name:csl}.fx-warm .ch{animation-name:cwm;animation-duration:.8s}.fx-focus .ch{display:inline;animation-name:cfc;animation-duration:.6s}
+.cap.rn{color:var(--glow)}
+@keyframes csl{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes cwm{from{opacity:0;transform:translateY(10px);text-shadow:0 0 14px #f0c27e}to{opacity:1;transform:none;text-shadow:none}}
+@keyframes cfc{from{opacity:.35;filter:blur(5px)}to{opacity:1;filter:none}}
 /* v1.57 画面の動き：通常＝レベルメーター／お便り＝針メーター2つ／あの頃＝カセット／ゲーム＝ドット絵の旅人。iPhoneは本物の音を読めないので、トーク中は大きく・曲の間はゆったり・止めたら止まる作りの動き */
 .lv,.mot>div{display:none}
 body.on .tpan .dst{grid-template-columns:minmax(0,1fr) auto auto}
-body.on:not(.letter):not(.anokoro):not(.game):not(.cinema) .lv{display:inline-flex;gap:3px;align-items:flex-end;height:26px;align-self:center;margin-right:4px}
+/* v1.57 通常画面：トーク中は番組の季節の粒（春＝花びら・夏＝蛍・秋＝落ち葉・冬と年の瀬＝粉雪）、曲の間はレベルメーター */
+body.on .tuner{position:relative}.parts{display:none;position:absolute;inset:0;overflow:hidden;border-radius:18px;pointer-events:none}
+body.on:not(.letter):not(.anokoro):not(.game):not(.cinema):not(.mus) .parts{display:block}
+.parts i{position:absolute;top:-8px;width:4px;height:4px;border-radius:50%;opacity:.5;animation:pfall 6s linear infinite}
+.parts i.pt{width:5px;height:3px;border-radius:60% 0}.parts i.lf{width:5px;height:4px;border-radius:0 60%}
+.parts i.ff{top:auto;bottom:8px;width:3px;height:3px;box-shadow:0 0 6px 2px #d8f59a88;animation-name:pfly}
+@keyframes pfall{to{transform:translate(18px,110px) rotate(200deg)}}
+@keyframes pfly{0%,100%{transform:translate(0,0);opacity:.1}50%{transform:translate(10px,-40px);opacity:.7}}
+body:not(.ply) .parts i{animation-play-state:paused}
+body.on:not(.letter):not(.anokoro):not(.game):not(.cinema).mus .lv{display:inline-flex;gap:3px;align-items:flex-end;height:26px;align-self:center;margin-right:4px}
 .lv i{display:block;width:6px;border-radius:1px;background:linear-gradient(var(--needle) 0 22%,var(--glow) 22%);opacity:.8;height:5px;animation:lv 1.1s ease-in-out infinite}
 .lv i:nth-child(2){animation-duration:.9s;animation-delay:-.3s}.lv i:nth-child(3){animation-duration:1.3s;animation-delay:-.7s}.lv i:nth-child(4){animation-duration:.8s;animation-delay:-.5s}.lv i:nth-child(5){animation-duration:1.2s;animation-delay:-.1s}.lv i:nth-child(6){animation-duration:1s;animation-delay:-.6s}.lv i:nth-child(7){animation-duration:.85s;animation-delay:-.2s}
 @keyframes lv{0%,100%{height:5px}30%{height:24px}55%{height:12px}75%{height:20px}}
@@ -230,7 +248,7 @@ body.on.anokoro .mot .mcas{display:flex;align-items:center;gap:12px;padding:6px 
 @keyframes spin{to{rotate:360deg}}
 body.mus .lv i,body.mus .vn{animation-duration:2.6s}body.mus .reel{animation-duration:6s}
 body:not(.ply) .mfilm svg,body:not(.ply) .lv i,body:not(.ply) .vn,body:not(.ply) .reel,body:not(.ply) .mpx *{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.lv i,.vn,.reel,.mpx *,.mfilm svg,body.on.cinema .tuner::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.parts{display:none!important}.lv i,.vn,.reel,.mpx *,.mfilm svg,body.on.cinema .tuner::after{animation:none!important}}
 </style>
 <section id="player" aria-live="polite">
   <div class="now"><svg class="pmk" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="27" fill="none" stroke="#f0c27e" stroke-width="2"/><circle cx="31" cy="31" r="20" fill="none" stroke="#f0c27e" stroke-width="1"/><text x="31" y="35" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="9" font-weight="700" fill="#f0c27e">TWR</text></svg>
@@ -925,7 +943,9 @@ function voice(){const v=sy?sy.getVoices().filter(v=>/^ja/i.test(v.lang)):[];ret
 const SEAN={冬:"冬",春:"春",夏:"夏",秋:"秋",暮:"年の瀬"};
 function airPaint(s){const a=$("onair");a.className="onair"+(playing&&s?(s.type==="music"?" music":" talk"):"");document.body.classList.toggle("ply",!!(playing&&s));document.body.classList.toggle("mus",!!(s&&s.type==="music")); /* v1.57 画面の動き：止めている間は止まり、曲の間はゆったり */
  $("when").textContent=DATA?DATA.year+"年"+(DATA.era?"・"+DATA.era:"")+(s&&s.sea?" ／ "+SEAN[s.sea]:""):""}
-function render(){const s=prog[idx];airPaint(s);document.body.classList.toggle("game",!!(s&&s.gm));document.body.classList.toggle("letter",!!(s&&s.lt));document.body.classList.toggle("anokoro",!!(s&&s.ak));if(s&&s.ak&&DATA){const a=ageAt(DATA.year);$("casT").textContent=DATA.year+(a!=null&&a>=0?" ／ AGE "+a:"")}if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
+let partSea="";function partsSet(sea){const m={春:["#f6c1cf","pt"],夏:["#d8f59a","ff"],秋:["#e39a45","lf"],冬:["#ffffff","sn"],暮:["#ffffff","sn"]}[sea]||["#ffffff","sn"];if(partSea===m[1])return;partSea=m[1];
+ let h="";for(let i=0;i<12;i++)h+=`<i class="${m[1]}" style="left:${(i*8.3+((i*37)%7))%100}%;background:${m[0]};animation-delay:${-(i*.83).toFixed(2)}s;animation-duration:${(5+(i%4)*1.1).toFixed(1)}s"></i>`;$("parts").innerHTML=h}
+function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);document.body.classList.toggle("game",!!(s&&s.gm));document.body.classList.toggle("letter",!!(s&&s.lt));document.body.classList.toggle("anokoro",!!(s&&s.ak));if(s&&s.ak&&DATA){const a=ageAt(DATA.year);$("casT").textContent=DATA.year+(a!=null&&a>=0?" ／ AGE "+a:"")}if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
  $("what").textContent=s.type==="music"?"♪ "+s.song[0]+" ／ "+s.song[1]+"（"+svc().name+"）":s.type==="jingle"?"ジングル":"DJミナトのトーク";
  const nx=prog.slice(idx+1).find(p=>p.type==="music");$("next").innerHTML="<b>次の曲</b>"+(nx?esc(nx.song[0])+" ／ "+esc(nx.song[1]):"番組のおわり");
  const cs=[...new Set(prog.map(p=>p.c+"|"+0))];
@@ -1009,7 +1029,14 @@ function gapAfter(i){const base={classic:400,night:650,bright:280}[em()],prev=ch
  if(i>=chunks.length-1){const nx=prog[idx+1];if(!nx)return base*2;if(s.noBed)return 700;if(nx.type==="talk")return 1100;bedOut(1.2);return 400}
  if(brks.has(i))return 1100;if(/[…‥]/.test(prev))return Math.round(base*2.2);return base}
 function advance(my){if(my!==token||!playing)return;speak.retried=false;const gap=gapAfter(chunk);chunk++;setFill(chunk/chunks.length);setTimeout(()=>{if(my===token&&playing)speak()},gap)}
-function speak(){const my=token;$("cap").textContent=chunks[chunk]||"";
+/* v1.57 字幕の出方：通常＝文節ごとに左からスッと／お便り＝丸ゴシックで下からふわっと（ラジオネームの文は電球色）／あの頃＝ピントが合うように。ゲーム・映画は capSet（映画のPR） */
+function capFx(t){const c=$("cap"),B=document.body.classList,k=B.contains("game")||B.contains("cinema")?"":B.contains("letter")?"warm":B.contains("anokoro")?"focus":"slide";
+ c.classList.remove("fx-slide","fx-warm","fx-focus","rn");c.textContent="";if(!t)return;
+ if(!k||matchMedia("(prefers-reduced-motion:reduce)").matches){c.textContent=t;return}
+ void c.offsetWidth;c.classList.add("fx-"+k);if(k==="warm"&&/^ラジオネーム/.test(t))c.classList.add("rn");
+ const ps=k==="focus"?[t]:(t.match(/[^、。！？]+[、。！？]*/g)||[t]),st=k==="warm"?.4:.28;
+ ps.forEach((p,i)=>{const e=document.createElement("span");e.className="ch";e.style.animationDelay=(i*st).toFixed(2)+"s";e.textContent=p;c.appendChild(e)})}
+function speak(){const my=token;capFx(chunks[chunk]||"");
  if(chunk>=chunks.length){start(idx+1);return}
  const hit=DATA&&DATA.voice&&DATA.voice.map[yomi(chunks[chunk]).trim()];
  if(hit!=null&&!speak.noVoice){playVoice(hit,my,()=>advance(my),()=>{speak.noVoice=true;speak();speak.noVoice=false});return}

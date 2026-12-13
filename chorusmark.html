@@ -119,11 +119,11 @@ async function loadYear(y){Y=y;cur=-1;$("list").innerHTML="";msg("読み込み�
  (DATA.songs||[]).forEach(add);(DATA.mt||[]).forEach(o=>add(o.s));(DATA.lsongs||[]).forEach(add);if(DATA.age)(DATA.age.songs||[]).forEach(add);
  /* 番組のデータにある印（前に取り込んだもの）を、まだ印のない曲に入れておく */
  const base=DATA.oc||{};for(const k in base)if(!(k in M()))M()[k]=base[k];
- SONGS=L.map(s=>({t:s[0],a:s[1],id:"",dur:0}));paint();msg("");
+ SONGS=L.map(s=>({t:s[0],a:s[1],id:"",dur:0}));const m0=M();cur=Math.max(0,SONGS.findIndex(s=>!(s.t in m0)));paint();msg(tok?"Spotifyで曲を探しています…（1分ほど）":"");
  if(tok)lookup()}
 async function lookup(){for(const s of SONGS){if(s.id)continue;try{const sp=DATA.ids&&DATA.ids[s.t]&&DATA.ids[s.t].spotify;s.id=sp||await find([s.t,s.a]);}catch(e){msg("曲を探せませんでした："+e.message);break}}
  const got=SONGS.filter(s=>s.id);for(let i=0;i<got.length;i+=50){try{const j=await api("GET","/tracks?market=JP&ids="+got.slice(i,i+50).map(s=>s.id).join(","));(j.tracks||[]).forEach((t,k)=>{if(t)got[i+k].dur=t.duration_ms})}catch(e){}}
- paint()}
+ paint();msg("準備ができました。「▶ 45秒から流す」を押してください")}
 function paint(){const m=M();let ok=0,fl=0;
  $("list").innerHTML=SONGS.map((s,i)=>{const v=m[s.t];if(v>0)ok++;if(v===0)fl++;
   const st=v>0?`<span class="tag ok">${fmt(v*1000)}</span>`:v===0?'<span class="tag full">フルのまま</span>':!s.id&&tok?'<span class="tag">Spotifyで探し中／見つからない</span>':'<span class="tag">まだ</span>';
@@ -131,31 +131,42 @@ function paint(){const m=M();let ok=0,fl=0;
  $("cnt").textContent=`${Y}年：${SONGS.length}曲のうち、印あり ${ok}曲・フルのまま ${fl}曲・まだ ${SONGS.length-ok-fl}曲`;
  const s=SONGS[cur];$("now").textContent=s?s.t:"曲を選んでください";$("nowsub").textContent=s?s.a+(s.dur?"（"+fmt(s.dur).replace(/\.\d$/,"")+"）":""):"下の一覧の曲名を押すと、その曲を選びます。";
  const v=s&&m[s.t];$("mark").textContent=v>0?"印："+fmt(v*1000):v===0?"フルのまま":"";
- ["play","play0","hit","stop","chk","m1","p1","full","clr"].forEach(k=>$(k).disabled=!s);}
+ }
 $("list").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;cur=+tr.dataset.i;paint();window.scrollTo({top:0,behavior:"smooth"})});
 
 /* ---- 再生と印 ---- */
 let poll=null,stopT=null,lastPos=null,lastAt=0,playingId="";
 function watch(){clearInterval(poll);poll=setInterval(async()=>{try{const p=await api("GET","/me/player");if(p&&p.item){lastPos=p.progress_ms;lastAt=Date.now();playingId=p.item.id;$("pos").textContent=fmt(p.progress_ms)}}catch(e){}},1000)}
-async function play(ms){const s=SONGS[cur];if(!s)return;clearTimeout(stopT);
- if(!s.id){msg("この曲はSpotifyで見つかっていません");return}if(!dev()){msg("鳴らす機器がありません。「機器を探し直す」を押してください");return}
- try{await api("PUT","/me/player/play?device_id="+encodeURIComponent(dev()),{uris:["spotify:track:"+s.id],position_ms:Math.max(0,Math.round(ms))});msg("再生中："+fmt(ms)+"から");watch()}catch(e){msg("再生できませんでした："+e.message)}}
+const need=()=>{if(!tok){msg("Spotifyにログインしていません。番組のページの「設定」でログインしてから、この画面を開き直してください");return null}const s=SONGS[cur];if(!s){msg("先に、下の一覧の曲名を押して曲を選んでください");return null}return s};
+async function play(ms){const s=need();if(!s)return;clearTimeout(stopT);
+ if(!s.id){msg(SONGS.some(x=>x.id)?"この曲はSpotifyで見つかっていません。「次の曲へ」で飛ばしてください":"まだSpotifyで曲を探しています。少し待ってから押してください");return}if(!dev()){msg("鳴らす機器がありません。「機器を探し直す」を押してください");return}
+ const at=Math.max(0,Math.round(ms));
+ try{await api("PUT","/me/player/play?device_id="+encodeURIComponent(dev()),{uris:["spotify:track:"+s.id],position_ms:at});paused=false;$("stop").textContent="■ 止める";msg("再生中："+fmt(at)+"から");watch();
+  /* PCのSpotifyは始める位置を無視することがあるので、曲が始まったのを確かめてから、その位置へ飛ばす */
+  if(at>0){const t0=Date.now();for(;;){await new Promise(f=>setTimeout(f,400));let p=null;try{p=await api("GET","/me/player")}catch(e){}
+   if(p&&p.item&&p.item.id===s.id&&p.is_playing){if(Math.abs(p.progress_ms-at)>2500)await api("PUT","/me/player/seek?position_ms="+at+"&device_id="+encodeURIComponent(dev()));break}
+   if(Date.now()-t0>6000)break}}
+ }catch(e){msg("再生できませんでした："+e.message)}}
 $("play").addEventListener("click",()=>play(45000));
 $("play0").addEventListener("click",()=>play(0));
-$("stop").addEventListener("click",async()=>{clearTimeout(stopT);try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}msg("止めました")});
-$("hit").addEventListener("click",async()=>{const s=SONGS[cur];if(!s)return;const tap=Date.now();
+/* 止める／続きから（同じボタン） */
+let paused=false;
+$("stop").addEventListener("click",async()=>{const s=need();if(!s)return;clearTimeout(stopT);
+ if(!paused){try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}paused=true;$("stop").textContent="▶ 続きから";msg("止めました。もう一度押すと続きから流れます")}
+ else{try{await api("PUT","/me/player/play?device_id="+encodeURIComponent(dev()));paused=false;$("stop").textContent="■ 止める";msg("続きから流しています")}catch(e){msg("続きから流せませんでした："+e.message)}}});
+$("hit").addEventListener("click",async()=>{const s=need();if(!s)return;const tap=Date.now();
  try{const p=await api("GET","/me/player");if(!p||!p.item||p.item.id!==s.id){msg("この曲が流れていません。先に「▶ 45秒から流す」を押してください");return}
   /* 押した瞬間の位置：返ってきた位置から、問い合わせにかかった時間の半分を引く */
   const ms=p.progress_ms-(Date.now()-tap)/2;const v=Math.round(ms/100)/10;M()[s.t]=v;saveM();
-  try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}
+  try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}paused=true;$("stop").textContent="▶ 続きから";
   paint();msg("印をつけました："+fmt(v*1000)+"。「止まる直前の6秒を確かめる」で聴き直せます")}catch(e){msg("位置をとれませんでした："+e.message)}});
-async function check(){const s=SONGS[cur],v=s&&M()[s.t];if(!(v>0)){msg("まだ印がありません");return}
+async function check(){const s=need();if(!s)return;const v=M()[s.t];if(!(v>0)){msg("まだ印がありません");return}
  await play(Math.max(0,v*1000-6000));const t0=Date.now();
  /* 再生が始まったのを確かめてから、印の位置で止める（番組と同じ止め方） */
- const go=async()=>{try{const p=await api("GET","/me/player");if(p&&p.is_playing&&p.item&&p.item.id===s.id){const w=Math.max(0,v*1000-p.progress_ms-300);stopT=setTimeout(async()=>{try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}msg("ここで止まります（"+fmt(v*1000)+"）。早ければ＋0.5秒、遅ければ−0.5秒")},w);return}}catch(e){}
+ const go=async()=>{try{const p=await api("GET","/me/player");if(p&&p.is_playing&&p.item&&p.item.id===s.id){const w=Math.max(0,v*1000-p.progress_ms-300);stopT=setTimeout(async()=>{try{await api("PUT","/me/player/pause?device_id="+encodeURIComponent(dev()))}catch(e){}paused=true;$("stop").textContent="▶ 続きから";msg("ここで止まります（"+fmt(v*1000)+"）。早ければ＋0.5秒、遅ければ−0.5秒")},w);return}}catch(e){}
   if(Date.now()-t0<8000)setTimeout(go,400)};go()}
 $("chk").addEventListener("click",check);
-const nudge=d=>{const s=SONGS[cur];if(!s||!(M()[s.t]>0))return;M()[s.t]=Math.round((M()[s.t]+d)*10)/10;saveM();paint();check()};
+const nudge=d=>{const s=need();if(!s)return;if(!(M()[s.t]>0)){msg("まだ印がありません。先に「ここで1番おわり」を押してください");return}M()[s.t]=Math.round((M()[s.t]+d)*10)/10;saveM();paint();check()};
 $("m1").addEventListener("click",()=>nudge(-.5));$("p1").addEventListener("click",()=>nudge(.5));
 $("full").addEventListener("click",()=>{const s=SONGS[cur];if(!s)return;M()[s.t]=0;saveM();paint();msg("この曲はフルで流します")});
 $("clr").addEventListener("click",()=>{const s=SONGS[cur];if(!s)return;delete M()[s.t];saveM();paint();msg("印を消しました")});

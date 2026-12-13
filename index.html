@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.52</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.53</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -202,7 +202,7 @@ body.game .onair{border-radius:2px}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.52";
+const APP_V="1.53";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -586,10 +586,12 @@ const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
 const MEM={},MEMP={};
 function memPre(u){if(!MEMP[u])MEMP[u]=fetch(u).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{MEM[u]=URL.createObjectURL(b);return MEM[u]}).catch(()=>null);return MEMP[u]}
 const memSrc=u=>MEM[u]||u;
-function jPre(){for(const k in BEDS)memPre(bedU(k));for(const k of ["station_id","corner","mid_id","ending","letter_jingle","anokoro_jingle","game_jingle"])memPre("jingles/"+jDir()+"/"+k+".mp3")}
+function jPre(){for(const k in BEDS)if(!IOS||k==="talk"||k==="opening")memPre(bedU(k)); /* iPhoneは長い版なので、ほかは使う少し前に読む（bedAhead） */for(const k of ["station_id","corner","mid_id","ending","letter_jingle","anokoro_jingle","game_jingle"])memPre("jingles/"+jDir()+"/"+k+".mp3")}
 /* v1.50 iPhone・iPad（au で鳴らす）では、opening はくり返しをあらかじめつないだ約3分48秒の版を使う。
    audio 要素で最後から loopStart へ戻すと、iPhoneでは戻るたびに音が一瞬止まったため（v1.43の実機ログ） */
-const BEDS_IOS={opening:"jingles/opening_bed_long.mp3"};
+/* v1.53 ほかのBGMも同じ：audio 要素のふつうのループでも、iPhoneでは曲の最後から頭へ戻るところで一瞬止まる（エンディングで確認）。
+   どれもくり返しをつないだ約3分以上の版にする（作り方：元の曲を音のまま3〜6回つないで mp3 に） */
+const BEDS_IOS={opening:"jingles/opening_bed_long.mp3",talk:"jingles/talk_bed_long.mp3",letter:"jingles/letter_bed_long.mp3",anokoro:"jingles/anokoro_bed_long.mp3",theme:"jingles/theme_bed_long.mp3",game:"jingles/game_bed_long.mp3"};
 const bedU=k=>(IOS&&BEDS_IOS[k])||BEDS[k]||BEDF;
 function bedSrc(k="talk"){return bedBad?bed():memSrc(bedU(k))}
 /* v1.27 トークBGMのフェード：BGMだけ Web Audio で鳴らし、0.6秒で上げて1.2秒で下げる（iPhoneのSafariは audio 要素の音量をページから変えられないため）。
@@ -599,9 +601,9 @@ let AC=null,bedNode=null,bedGain=null,bedKind=null;const BUF={},BDEC={};
 function bedDecode(k){if(!AC||BUF[k]||BDEC[k])return;BDEC[k]=true;const u=BEDS[k];
  memPre(u).then(()=>fetch(memSrc(u))).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))).then(x=>{BUF[k]=x;BDEC[k]=false;lg("BGM（"+k+"）：フェードの準備OK")}).catch(e=>{BDEC[k]=false;lg("BGM（"+k+"）：フェードの準備失敗→フェードなし")})}
 function acInit(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C){lg("Web Audio 未対応→BGMはフェードなし");return}AC=new C();AC.onstatechange=()=>lg("Web Audio："+AC.state)}
- if(AC.state!=="running")AC.resume().catch(()=>{});bedDecode("talk")}catch(e){lg("Web Audio 準備失敗 "+e.message)}}
+ if(AC.state!=="running")AC.resume().catch(()=>{});if(!IOS)bedDecode("talk")}catch(e){lg("Web Audio 準備失敗 "+e.message)}}
 /* この先のトークで使うBGMを先に準備しておく */
-function bedAhead(i){if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)bedDecode(bedK(p))}}
+function bedAhead(i){if(IOS){for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)memPre(bedU(bedK(p)))}return}if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)bedDecode(bedK(p))}}
 /* v1.43 iPhone・iPad では、Web Audio が「鳴らした」ことになっても音が出ない（Spotifyと重ねる音の種類 ambient のときなど。v1.42の実機ログで確認）。
    ジングルと同じ audio 要素（au）でBGMを鳴らす（フェードなし）。PCのブラウザはこれまでどおり Web Audio でフェード */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);

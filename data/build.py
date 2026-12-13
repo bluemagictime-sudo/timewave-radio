@@ -14,6 +14,7 @@ from age import A as AGE
 from fm1995 import FM
 from request import R as REQ
 from games import G as GAMES
+from links import add_tlinks
 from cinema import C as CINEMA
 def _let(g,e):
     '''v1.36 お便り1通：[名前,本文,月,ムード(,受け止め,つなぎ)]。"段階:名前" はほかの段階の同じお便り'''
@@ -119,6 +120,7 @@ for y,d in sorted(A.items()):
     add_req(y,d)
     add_game(y,d)
     add_cinema(y,d)
+    add_tlinks(y,d)
     json.dump(dict(year=y,**d),open(os.path.join(YD,f'{y}.json'),'w'),ensure_ascii=False)
     se={k:sum(1 for s in d['songs'] if s[4] in r) for k,r in [('冬',(1,2)),('春',(3,4,5)),('夏',(6,7,8)),('秋',(9,10)),('末',(11,12))]}
     print(y,se,'news by season',sorted(NEWS_M[y]))
@@ -133,6 +135,7 @@ for y,d in sorted(C.items()):
       letters=[{"name":n,"t":t,"mo":mo,"w":w} for n,t,mo,w in d['letters']],
       ids=IDS.get(y,{}))
     add_age(y,o)
+    add_tlinks(y,o)
     assert all(len(s)==6 and s[2] in "hgx" and s[3] in "bc" and 1<=s[4]<=12 for s in o['songs']),y
     assert all(x['m'] in "bcs" for x in o['news']),y
     json.dump(o,open(os.path.join(YD,f'{y}.json'),'w'),ensure_ascii=False)

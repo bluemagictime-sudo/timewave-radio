@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.45</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.47</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -102,7 +102,7 @@ body.on .head,body.on .lcd,body.on .fnote,body.on .sum{display:none}
 <section class="opts sheet" id="setup" hidden aria-label="設定">
   <div class="shd"><h2>番組の設定</h2><button class="shx" data-close="setup">閉じる</button></div>
   <div class="grp"><h2>あなたのいまの年齢（入れると、その年のあなたに合わせた番組に）</h2><label class="spcid"><input id="age" type="number" inputmode="numeric" min="1" max="110" autocomplete="off" placeholder="例：41（空欄なら年齢に関係なく作ります）"></label><p class="note" id="agenote" style="margin-top:0"></p></div>
-  <div class="grp"><h2>番組の長さ（季節をめぐる順番は同じ）</h2><div class="seg" data-k="len"><button data-v="15">ショート（3曲）</button><button data-v="30">レギュラー（6曲）</button><button data-v="60">ロング（9曲）</button></div></div>
+  <div class="grp"><h2>番組の長さ（季節をめぐる順番は同じ）</h2><div class="seg" data-k="len"><button data-v="15">ショート（3曲）</button><button data-v="30">レギュラー（8曲）</button><button data-v="60">ロング（11曲）</button></div></div>
   <div class="grp"><h2>DJの雰囲気</h2><div class="seg" data-k="mood"><button data-v="auto">おまかせ（時間帯に合わせる）</button><button data-v="classic">王道FM・懐かしい雰囲気</button><button data-v="night">深夜の落ち着いたFM</button><button data-v="bright">明るくテンポの良いFM</button></div></div>
   <div class="grp"><h2>選曲方針</h2><div class="seg" data-k="pick"><button data-v="hits">年間ヒット曲を中心に</button><button data-v="hidden">隠れた名曲も混ぜる</button><button data-v="mix">ジャンルを幅広くミックス</button></div></div>
   <div class="grp"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="youtube" disabled>YouTube<small id="yts">読み込み中</small></button><button data-v="spotify">Spotify<small id="sps">未ログイン</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div>
@@ -202,7 +202,7 @@ body.game .onair{border-radius:2px}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.45";
+const APP_V="1.47";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -212,7 +212,7 @@ const st={len:"30",mood:"classic",pick:"hits",svc:"mock"};
 /* 動作ログ：iPhoneで止まる場所を調べるため。画面の「動作ログ」で表示（最新が上） */
 const LOGS=[];const lg=m=>{const d=new Date();LOGS.unshift(String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+"."+String(d.getMilliseconds()).padStart(3,"0").slice(0,1)+" "+m);if(LOGS.length>80)LOGS.pop();const e=document.getElementById("log");if(e&&e.style.display!=="none")e.textContent=LOGS.join("\n")};
 try{Object.assign(st,JSON.parse(localStorage.getItem("twr")||"{}"))}catch(e){}
-const L={len:{15:"ショート3曲",30:"レギュラー6曲",60:"ロング9曲"},mood:{auto:"おまかせ",classic:"王道FM・懐かしい雰囲気",night:"深夜の落ち着いたFM",bright:"明るくテンポの良いFM"},pick:{hits:"年間ヒット曲を中心に",hidden:"隠れた名曲も混ぜる",mix:"ジャンルを幅広くミックス"}};
+const L={len:{15:"ショート3曲",30:"レギュラー8曲",60:"ロング11曲"},mood:{auto:"おまかせ",classic:"王道FM・懐かしい雰囲気",night:"深夜の落ち着いたFM",bright:"明るくテンポの良いFM"},pick:{hits:"年間ヒット曲を中心に",hidden:"隠れた名曲も混ぜる",mix:"ジャンルを幅広くミックス"}};
 
 /* ---- 台本データは years/年.json（年ごとに読み込み）。本番はAIが生成 ---- */
 /* 時間帯：朝5-10時 / 昼10-17時 / 夜17-23時 / 深夜23-5時（聴いている端末の時刻） */
@@ -382,7 +382,7 @@ function build(opt={}){gOnly=!!opt.gameOnly;
    else if(tp&&Math.random()<tp.p&&c.some(x=>x[3]===tp.w))want=tp.w}
   let w=want?c.filter(x=>x[3]===want):c; if(!w.length)w=want==="c"?D.songs.filter(x=>!used.has(x[0])&&x[3]==="c"&&!x[5]):c;
   if(!w.length)w=c;
-  const la=out.filter(x=>x.type==="music").map(x=>x.song[1]).pop();const w2=w.filter(x=>x[1]!==la);if(w2.length)w=w2;
+  const la=out.filter(x=>x.type==="music").map(x=>x.song[1]).pop();const w2=w.filter(x=>x[1]!==la&&!(sea===LSEA&&LETA.has(x[1])));/* v1.47 お便りコーナーの季節は、リクエストの曲と同じアーティストを避ける */if(w2.length)w=w2;
   else if(la){/* 候補が同じアーティストだけのとき：前後1か月まで広げて別のアーティストを探す（落ち着いた曲が必要なときはそれを守る） */
    const oth=x=>x[1]!==la&&!used.has(x[0])&&(x[5]?S.th.includes(x[5]):true);
    const near=D.songs.filter(x=>oth(x)&&x[4]>=lo-1&&x[4]<=hi+1);
@@ -395,7 +395,9 @@ function build(opt={}){gOnly=!!opt.gameOnly;
  /* 曲名の言い方：「曲」「聴いて」などが重ならないように選ぶ */
  const cutQ=(q,x)=>CUT[pk((x[5]?[0,3]:[0,1,2,3]).filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q))))](x);
  /* v1.29 曲紹介：前の話題からのつなぎ(br) → 曲フリ(その曲のわけ・年データの fr) → 曲名。重い出来事のあとは曲フリを入れない */
- const lead=(x,ser,sea,ctx="",br="")=>{const F=(D0.fr||{})[x[0]];
+ /* v1.47 曲フリに別の季節の言葉があって、いまのコーナーの季節と合わないときは使わない（例：春のコーナーで「冬の街に流れている」）。「去年の秋」などは除いて見る */
+ const FSW={冬:/冬|年明け/,春:/春/,夏:/夏/,秋:/秋/,暮:/年の瀬|暮れ/},frOk=(f,sea)=>{const g=f.replace(/去年の[^、。]*/g,""),ws=Object.keys(FSW).filter(k=>FSW[k].test(g));return !ws.length||ws.includes(sea)||(sea==="暮"&&ws.includes("冬"))};
+ const lead=(x,ser,sea,ctx="",br="")=>{const F0=(D0.fr||{})[x[0]],F=F0&&frOk(F0,sea)?F0:"";
   if(ser)return (br||pk(LD.s))+CUT[pk([0,3])](x);
   if(br){const f=F&&!(/一曲|曲です/.test(br)&&/一曲|曲です/.test(F))&&Math.random()<.6?F:"";return br+f+cutQ(ctx.slice(-70)+br+f,x)}
   if(F&&Math.random()<.55)return F+cutQ(ctx.slice(-70)+F,x);
@@ -412,20 +414,29 @@ function build(opt={}){gOnly=!!opt.gameOnly;
  const usedT=new Set();let lastMo=0;
  const NEWS=KIDS?D.news.concat(AG.news):D.news;
  const rk=x=>x.a==="k"||x.m==="s"?0:x.a==="a"?2:1;
- const items=sea=>{const r=SEA[sea].r;const n=NEWS.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)).map(x=>({...x,k:"n"}));
-  const c=D.culture.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)).map(x=>({...x,k:"c",m:"b"}));const ns=shuf(n);if(KIDS)ns.sort((p,q)=>rk(p)-rk(q));return {n:ns,c:shuf(c)}};
+ /* v1.47 ゲームコーナーがある回は、ゲームの話題（ゲーム機・ソフトの発売など）をふつうのコーナーでは話さない（ゲームコーナーで話す） */
+ const GAMET=/ゲーム機|ゲームボーイ|ファミコン|プレイステーション|セガサターン/,noG=x=>!(GON&&GAMET.test(x.t));
+ const items=sea=>{const r=SEA[sea].r;const n=NEWS.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)).map(x=>({...x,k:"n"}));
+  const c=D.culture.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)).map(x=>({...x,k:"c",m:"b"}));const ns=shuf(n);if(KIDS)ns.sort((p,q)=>rk(p)-rk(q));return {n:ns,c:shuf(c)}};
  const TK=shuf(AG&&AG.talk[sg]||[]).concat(shuf(D.talk)),C0=shuf(D.culture.filter(x=>!x.mo));let tk=0;
  /* お便り：1番組に1通。その季節のコーナーで紹介し、内容に合う雰囲気の曲へ */
  const toSea=mo=>mo<=2?"冬":mo<=5?"春":mo<=8?"夏":mo<=11?"秋":"暮";
  const LS=(D.letters||[]).filter(x=>toSea(x.mo)!=="冬");const LSA=(AG&&AG.letters[sg]||[]).filter(x=>toSea(x.mo)!=="冬");/* v1.34 リクエストのお便り（年データの req）：選ばれにくい曲から逆算したお便り。半分の番組で、最近読んだものを避けて選ぶ。その曲はお便りまで取っておく */
  const RQ=(D0.req||[]).filter(x=>toSea(x.mo)!=="冬");
- const LET=RQ.length&&Math.random()<.5?RQ[pickNRok("req"+y,RQ,8,()=>true)]:LSA.length&&Math.random()<.7?pickOne(LSA):LS.length?pickOne(LS):null;let letDone=false;
- if(LET&&LET.s)used.add(LET.s);
+ /* v1.47 お便りコーナー（レギュラー・ロング）：1回で2通。お便りは季節の話が多いので、2通は同じ季節から選び、その季節のコーナーのあとに置く。
+    1通目は半分の番組でリクエストのお便り（最近読んだものは避ける）、ほかは年齢のお便り7割・季節のお便り。2通目は同じ季節の残りから（1通目がリクエストなら、なるべくふつうのお便り） */
+ const LETS=[];
+ if(!L3){const L1=RQ.length&&Math.random()<.5?RQ[pickNRok("req"+y,RQ,8,()=>true)]:LSA.length&&Math.random()<.7?pickOne(LSA):LS.length?pickOne(LS):null;
+  if(L1){LETS.push(L1);const rest=[...new Set([...RQ,...LSA,...LS])].filter(x=>x.name!==L1.name&&!(x.s&&L1.s&&(x.s===L1.s||(findS(x.s)||[])[1]===(findS(L1.s)||[])[1])));/* リクエスト2通なら別のアーティストの曲 */
+   let c=rest.filter(x=>toSea(x.mo)===toSea(L1.mo));if(L1.s&&Math.random()<.6&&c.some(x=>!x.s))c=c.filter(x=>!x.s);
+   if(!c.length){const dm=Math.min(...rest.map(x=>Math.abs(x.mo-L1.mo)));c=rest.filter(x=>Math.abs(x.mo-L1.mo)===dm)}
+   if(c.length)LETS.push(pickOne(c));LETS.sort((p,q)=>p.mo-q.mo)}}
+ const LSEA=LETS.length?toSea(LETS[LETS.length-1].mo):null;
+ LETS.forEach(x=>{if(x.s)used.add(x.s)});const LETA=new Set(LETS.map(x=>x.s&&findS(x.s)).filter(Boolean).map(s=>s[1]));
  const LETI=["ここで、お便りを一通ご紹介します。ラジオネーム、{n}さんから。","さて、ここで一通、お便りをご紹介しましょう。ラジオネーム、{n}さんから。","さあ、お便りいきましょう。ラジオネーム、{n}さんから。","ここで、お便りを一通。ラジオネーム、{n}さんから、いただきました。"];
- /* v1.33 音楽の話題（年データの mt）：1番組に1本（ロングは2本）。この番組にあるコーナーの季節で、なるべくお便りと別の季節。最近使った話題は避ける */
+ /* v1.33 音楽の話題（年データの mt）：1番組に1本（ロングは2本）。この番組にあるコーナーの季節で。最近使った話題は避ける */
  const seasOn=["夏"].concat(L3?[]:["春","秋","暮"]),MTS=new Map();
- {let C=(D0.mt||[]).filter(o=>seasOn.includes(toSea(o.mo)));const C2=C.filter(o=>!LET||toSea(o.mo)!==toSea(LET.mo));if(C2.length)C=C2;
-  for(let k=0;k<(L10?2:1)&&C.length;k++){const i=pickNRok("mt"+y,C,2,()=>true);if(i<0)break;const o=C[i];MTS.set(toSea(o.mo),{...o});C=C.filter(x=>toSea(x.mo)!==toSea(o.mo))}}
+ {let C=(D0.mt||[]).filter(o=>seasOn.includes(toSea(o.mo)));  for(let k=0;k<(L10?2:1)&&C.length;k++){const i=pickNRok("mt"+y,C,2,()=>true);if(i<0)break;const o=C[i];MTS.set(toSea(o.mo),{...o});C=C.filter(x=>toSea(x.mo)!==toSea(o.mo))}}
  const REACT={b:["思わず、笑っちゃいました。","わかります、わかります。その気持ち。","いやあ、目に浮かぶようです。"],c:["しみじみしますね。","なんだか、胸がじんわり温かくなります。","読みながら、ちょっと、ぐっときちゃいました。"]};
  /* v1.37 情景のひと言を入れる季節：オープニング（冬）と、この番組にあるコーナーから1つ */
  const SCO=L3?["夏"]:["春","夏","秋","暮"],SCS=new Map([["冬",0],[pickOne(SCO),0]]);
@@ -433,6 +444,15 @@ function build(opt={}){gOnly=!!opt.gameOnly;
  const scn=(sea,ser)=>{if(!SCS.has(sea)||SCS.get(sea))return "";if(ser){SCS.delete(sea);const nx=SCO.slice(SCO.indexOf(sea)+1).filter(x=>!SCS.has(x));if(nx.length)SCS.set(pickOne(nx),0);return ""}
   SCS.set(sea,1);return pickNR("sc"+sea+tod(),SCENE[sea][tod()],1)};
  const jingle=(kind)=>{if(jOn)out.push({c:"TIME WAVE RADIO",type:"jingle",kind,sea:curSea})};
+ /* v1.47 お便りコーナー：2通を1通ずつ読んで、それぞれに合う曲へ。リクエストのお便りは頼まれた曲をそのまま流す（重いニュースの季節でも、間に落ち着いた曲が1曲入るので） */
+ const letterCorner=()=>{if(!LETS.length)return;jingle("corner");curSea=LSEA;
+  /* 同じアーティストが続かないように：リクエストの曲が直前の曲と同じアーティストなら2通の順を入れかえ、ふつうのお便りの曲は次のリクエストの曲と別のアーティストに */
+  const art=L=>{const s=L.s&&findS(L.s);return s?s[1]:null},la=()=>out.filter(x=>x.type==="music").map(x=>x.song[1]).pop();
+  if(LETS.length===2&&art(LETS[0])&&art(LETS[0])===la()&&art(LETS[1])!==la())LETS.reverse();
+  LETS.forEach((L,k)=>{if(L.s)used.delete(L.s);const rs=L.s?findS(L.s):null,na=LETS[k+1]&&art(LETS[k+1]);
+   let x=rs&&!used.has(rs[0])?rs:null;for(let n=0;!x&&n<8;n++){const v=choose(toSea(L.mo),L.w,true);if(v[1]!==na||n===7)x=v}
+   const t=pk(LETI).split("{n}").join(L.name)+BRK+L.t+BRK+L.name+"さん、ありがとうございます。"+(L.re||pk(REACT[L.w]))+(L.to||"そんな"+L.name+"さんに、この曲を贈ります。");
+   talk("お便り",t+CUT[pk([0,3])](x),{bed:"letter"});song("MUSIC",x)})};
  const corner=(name,sea,opt={})=>{curSea=sea;const it=items(sea);let pick=[];
   if(opt.first){it.n.sort((p,q)=>p.mo-q.mo);it.c.sort((p,q)=>p.mo-q.mo)}
   if(opt.k==="c")pick=it.c.slice(0,1).concat(it.n.slice(0,opt.n?1:0));else pick=it.n.slice(0,1).concat(opt.both?it.c.slice(0,1):[]);
@@ -441,16 +461,9 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   const ser=pick.some(x=>x.m==="s");
   let t=(opt.pre||"")+(opt.greet===false?"":pickOne(SEA[sea].g)+scn(sea,ser)+BRK); /* v1.37 情景のひと言 */
   pick.forEach(x=>{t+=plain(x.t)});let br="";if(pick.length){const lastN=pick[pick.length-1];const sgA=sg==="jhs"?"kid":sg,A2=sgA&&AA[sgA]&&AA[sgA][lastN.m];const fmC=!!D0.fr&&lastN.k==="c"&&!lastN.af; /* 書き直した年のカルチャーは本文に締めがあるので足さない */t+=fmC?"":A2&&Math.random()<.6?pk(A2):lastN.af||pk(AF[lastN.m]||AF.c);br=lastN.to||""} /* v1.29：締めは話題ごとの af、曲紹介の頭に話題ごとのつなぎ to */
-  if(!pick.length){const c=C0.length?C0.shift():null;t+=c?plain(c.t):TK[tk++%TK.length]}
+  if(!pick.length){let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v))c=v}t+=c?plain(c.t):TK[tk++%TK.length]}
   if(opt.talk)t+=TK[tk++%TK.length];
   t+=BRK; /* 話題のあと、曲紹介の前でひと呼吸 */
-  if(LET&&!letDone&&!opt.noLetter&&toSea(LET.mo)===sea){letDone=true;
-   talk(name,t);name="お便り";
-   if(LET.s)used.delete(LET.s);const rs=LET.s&&!ser?findS(LET.s):null; /* 重い出来事のあとは、リクエストの曲ではなく落ち着いた曲 */
-   const x=rs&&okS(rs)?rs:choose(sea,ser?"c":LET.w,true);
-   /* v1.29：読み始めの言い方を4種類から。読んだあとは、お便りごとの受け止め(re)と曲へのつなぎ(to)。無い年は従来どおり */
-   t=pickOne(LETI).split("{n}").join(LET.name)+BRK+LET.t+BRK+LET.name+"さん、ありがとうございます。"+(LET.re||pk(REACT[LET.w]))+(LET.to||"そんな"+LET.name+"さんに、この曲を贈ります。");
-   talk(name,t+CUT[pk([0,3])](x),{bed:"letter"});song("MUSIC",x);return}
   /* v1.33 音楽の話題：その季節に話題があれば、曲紹介の代わりに話題と曲（その年以外の曲もある）。重い出来事のあとは入れない */
   const MO=MTS.get(sea);
   if(MO&&!MO.done&&!ser){const s=findS(MO.s[0])||MO.s;if(okS(s)){MO.done=true;talk(name,t+MO.t+CUT[pk([0,3])](s),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
@@ -459,10 +472,10 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,t+NL[1]+CUT[pk([0,3])](s),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
   const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t,br),opt.bed?{bed:opt.bed}:{});song("MUSIC",x)};
  /* v1.39 ゲームミュージック・セレクト（年データの game）：その年の人気ゲームの曲を、Spotifyの公式サントラから3本、1ループずつ。
-    ロングは毎回、レギュラーは2回に1回、ショートはなし。秋のコーナーのあと。ゲームは選ばれやすさ（w）つきで3本、曲は候補からランダム。最近流した曲は避ける。
+    レギュラー・ロングは毎回（v1.47）、ショートはなし。秋のコーナーのあと。ゲームは選ばれやすさ（w）つきで3本、曲は候補からランダム。最近流した曲は避ける。
     Spotifyのルールで、曲の上に声を重ねない。曲はループの切れ目（年データの止める位置）で止める */
- const GM=D0.game,GON=!!GM&&(opt.gameOnly||L10||(!L3&&Math.random()<.5));let GLET=null;
- if(GON&&GM.letters&&GM.letters.length&&(opt.gameOnly||Math.random()<.4)){GLET=pickOne(GM.letters);if(!opt.gameOnly&&LET){if(LET.s)used.delete(LET.s);letDone=true}} /* ゲームのお便りを読むときは、季節のお便りは読まない（1番組に1通） */
+ const GM=D0.game,GON=!!GM&&(opt.gameOnly||!L3) /* v1.47 レギュラー・ロングは毎回（ディレクター指示）。ショートはなし */;let GLET=null;
+ if(GON&&GM.letters&&GM.letters.length&&(opt.gameOnly||Math.random()<.4)){GLET=pickOne(GM.letters)} /* v1.47 ゲームのお便りはゲームコーナーの中で（季節のお便りはお便りコーナーで） */
  function gameSel(){curSea=L3?"夏":"秋";const nm=GM.name;let h={};try{h=JSON.parse(localStorage.getItem("twrgame")||"{}")}catch(e){}const rec=Array.isArray(h[y])?h[y]:[];
   let pool=GM.games.map((g,i)=>({...g,i}));const sel=[];
   while(sel.length<3&&pool.length){let tot=pool.reduce((a,g)=>a+(g.w||1),0),r=Math.random()*tot,k=0;for(;k<pool.length-1;k++){r-=pool[k].w||1;if(r<0)break}sel.push(pool[k]);pool.splice(k,1)}
@@ -497,9 +510,11 @@ function build(opt={}){gOnly=!!opt.gameOnly;
  corner("OPENING","冬",{pre:helloT(m)+tm+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNR("lin",LIVE.lin,1):"")+BRK, /* v1.33 生放送の年は「ここから生放送」の合図 */greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
  if(!L3){jingle("corner");corner("春のニュース","春",{first:L10})}
  if(L10)corner("春のカルチャー","春",{k:"c",greet:false,pre:"春の話題をもうひとつ。"});
+ if(LSEA==="春")letterCorner();
  /* 番組の真ん中：タイトルコール入りのジングル（mid_id） */
  jingle("mid_id");corner("夏のニュース","夏",{first:L10,noLetter:L3});
  if(L10)corner("夏のカルチャー","夏",{k:"c",greet:false,pre:"夏の話題をもうひとつ。"});
+ if(LSEA==="夏")letterCorner();
  /* コーナー「あの頃のあなた」（年齢を入れたとき・ショート以外）：秋のコーナーの前に、その年の年齢に合わせた話と、話につながる曲を1曲（v1.32） */
  function anokoro(){const A=AG.anokoro[sg].map(o=>({...o,c:o.s.filter(e=>okS(findS(e[0])))}));
   const i=pickNRok("ak"+y+sg,A,3,o=>o.c.length>0);let tp,s,intro="";
@@ -510,8 +525,10 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   song("MUSIC",s)}
  if(!L3){jingle("corner");if(AG&&AG.anokoro[sg])anokoro();corner("秋のニュース","秋",{first:L10})}
  if(L10)corner("秋のカルチャー","秋",{k:"c",greet:false,pre:"秋の話題をもうひとつ。"});
+ if(LSEA==="秋")letterCorner();
  if(GON)gameBlock()
  if(!L3){jingle("corner");corner("年の瀬","暮",{k:"c",n:true})}
+ if(LSEA==="暮")letterCorner();
  /* エンディング：一年を振り返って、落ち着いた曲で締める */
  /* v1.35 最後の曲：年の瀬の落ち着いた曲は少ないので、一年じゅうの落ち着いた曲から選ぶ（季節限定の曲は冬だけ可）。前の曲と同じアーティストと、最近4回の最後の曲は避ける。秋冬の曲は3割強で優先 */
  jingle("corner");curSea="暮";

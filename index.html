@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.42</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.43</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -202,7 +202,7 @@ body.game .onair{border-radius:2px}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.42";
+const APP_V="1.43";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -573,7 +573,10 @@ function acInit(){try{if(!AC){const C=window.AudioContext||window.webkitAudioCon
  if(AC.state!=="running")AC.resume().catch(()=>{});bedDecode("talk")}catch(e){lg("Web Audio 準備失敗 "+e.message)}}
 /* この先のトークで使うBGMを先に準備しておく */
 function bedAhead(i){if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)bedDecode(bedK(p))}}
-const bedWA=(k="talk")=>!!(AC&&BUF[k]&&AC.state==="running");
+/* v1.43 iPhone・iPad では、Web Audio が「鳴らした」ことになっても音が出ない（Spotifyと重ねる音の種類 ambient のときなど。v1.42の実機ログで確認）。
+   ジングルと同じ audio 要素（au）でBGMを鳴らす（フェードなし）。PCのブラウザはこれまでどおり Web Audio でフェード */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const bedWA=(k="talk")=>!IOS&&!!(AC&&BUF[k]&&AC.state==="running");
 /* 鳴らし始めたら true（声はフェードインが終わる0.6秒後から）。同じ種類がすでに鳴っていれば false */
 function bedIn(k="talk"){if(!bedOn||!bedWA(k))return false;if(bedNode&&bedKind===k)return false;if(bedNode)bedOut(1.0);
  try{const t=AC.currentTime,g=AC.createGain(),n=AC.createBufferSource();n.buffer=BUF[k];n.loop=true;if(BEDLOOP[k]){n.loopStart=BEDLOOP[k];n.loopEnd=BUF[k].duration}g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(1,t+(BEDFADE[k]||0.6));n.connect(g).connect(AC.destination);n.start(t);bedNode=n;bedGain=g;bedKind=k;lg("BGM（"+k+"）フェードイン");return true}catch(e){lg("BGMフェードイン失敗 "+e.message);return false}}
@@ -581,7 +584,11 @@ function bedOut(sec=1.2){if(!bedNode)return;const n=bedNode,g=bedGain,k=bedKind;
  try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0.0001,t+sec);n.stop(t+sec+0.05);lg("BGM（"+k+"）フェードアウト "+sec+"秒")}catch(e){try{n.stop()}catch(x){}}
  if(k!=="talk")setTimeout(()=>{if(bedKind!==k)delete BUF[k]},(sec+1)*1000)}
 /* トークの始めの裏の音：フェードできるときは au は無音、できないときは au でBGM */
-function talkBed(s){const k=bedK(s),wa=bedOn&&!s.noBed&&bedWA(k);au.src=bedOn&&!s.noBed&&!wa?bedSrc(k):SIL;if(bedOn&&!s.noBed&&!wa)bedErr();return wa}
+function talkBed(s){const k=bedK(s),wa=bedOn&&!s.noBed&&bedWA(k),useAu=bedOn&&!s.noBed&&!wa;
+ if(useAu){const u=bedSrc(k),same=!au.paused&&(au.src===u||au.src.endsWith("/"+u));if(!same){au.src=u;lg("BGM（"+k+"）を audio で再生")}
+  /* opening は最後まで行ったらブレイク後（BEDLOOP秒）から繰り返す */
+  if(BEDLOOP[k]){au.loop=false;au.onended=()=>{au.currentTime=BEDLOOP[k];au.play().catch(()=>{})}}else au.loop=true;bedErr()}
+ else au.src=SIL;return wa}
 function bedErr(){au.onerror=()=>{const bad=Object.values(BEDS).some(u=>au.src.indexOf(u)>=0||au.src===MEM[u]);if(!bedBad&&bad){bedBad=true;lg("トークBGM読めず→作った音");au.onerror=null;au.src=bed();if(playing)au.play().catch(()=>{})}}}
 let BED=null;function bed(){return BED||(BED=wav(16,t=>{const bar=Math.floor(t/4)%4,c=BCH[bar],st=t%0.5,n=Math.floor(t/0.5)%4,f=c[n];
  const pl=Math.exp(-st*5)*(Math.sin(2*Math.PI*f*t)+.25*Math.sin(4*Math.PI*f*t));

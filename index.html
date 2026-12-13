@@ -56,7 +56,7 @@ body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tme
     <div class="tr lst" id="tlst" hidden><span class="tl">前回の出発</span><span class="td" id="td2"></span><span class="tt" id="tt2"></span></div>
     <div class="tmeter"><i id="tmt"></i></div><p class="tarr" id="tarr" aria-live="polite"></p>
   </div>
-  <div class="parts" id="parts" aria-hidden="true"></div><div class="mot" id="mot" aria-hidden="true"></div><!-- v1.57 コーナーごとの動き（お便りの針メーター・ゲームの旅人・あの頃のカセット）。中身は下の script で作る -->
+  <div class="parts" id="parts" aria-hidden="true"></div><span class="stereo" aria-hidden="true">STEREO</span><div class="boot" id="boot" aria-hidden="true"></div><div class="mot" id="mot" aria-hidden="true"></div><!-- v1.57 コーナーごとの動き（お便りの針メーター・ゲームの旅人・あの頃のカセット）。中身は下の script で作る -->
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
   <input type="range" id="year" min="1950" max="2026" value="1995" aria-label="放送する年代">
 </section>
@@ -193,6 +193,36 @@ body.anokoro{--bg:#08131c;--panel:#10202b;--lcd:#0f2530;--glow:#a6e0dc;--ink:#e4
 body.anokoro .bar{background:#1b3340}body.anokoro .bar i{background:linear-gradient(90deg,#244150,#a6e0dc)}
 body.anokoro .ctl #pp{background:#2f8091;border-color:#2f8091;color:#effcfb}
 body.on.anokoro .tpan{display:none}
+/* v1.57 細かい演出（microFx）：体に go-○○ を一瞬つけて動かす。光は白くせず暗めの琥珀・黄色、点滅は1〜2回 */
+body.letter.go-cue .onair{animation:cuel .7s}
+@keyframes cuel{0%{filter:brightness(1)}15%{filter:brightness(1.9);box-shadow:0 0 24px 6px #e0262a}30%{filter:brightness(.6)}100%{filter:brightness(1)}}
+body.letter.mus .vn{animation:vset 1.6s cubic-bezier(.2,.8,.3,1) 1 forwards}
+@keyframes vset{0%{rotate:24deg}45%{rotate:-46deg}62%{rotate:-36deg}78%{rotate:-44deg}100%{rotate:-42deg}}
+.cnt{font-family:Oxanium,sans-serif;margin-left:4px;color:var(--glow)}
+body.go-ff .reel{animation-duration:.25s!important}
+.boot{display:none;position:absolute;inset:0;z-index:2;place-items:center;text-align:center;font:400 clamp(18px,4.6vw,24px)/1.2 "DotGothic16",monospace;color:#ffe680;background:#0a1430;border-radius:18px}
+body.on.go-boot .boot{display:grid;animation:gboot 2.6s forwards}
+@keyframes gboot{0%{background:#9ec5ff33;color:transparent}12%{background:#0a1430;color:#ffe680;transform:translateY(-30px)}30%{transform:none}38%{transform:translateY(-8px)}46%{transform:none}85%{opacity:1}100%{opacity:0}}
+body.go-jump .mpx .walk svg{animation:gjmp .5s ease-out 2}
+@keyframes gjmp{50%{transform:translateY(-12px)}}
+body.go-jump .mpx .coin{animation:gcoin .9s ease-out forwards}
+@keyframes gcoin{to{transform:translateY(-16px);opacity:0}}
+body.game.go-jump .now{animation:gfl .25s steps(1) 2}
+@keyframes gfl{50%{box-shadow:0 0 0 5px #ffe680}}
+.cuem,.scr{display:none;position:absolute;pointer-events:none;z-index:3}
+body.cinema.go-cuem .cuem{display:block;right:22px;top:20px;width:26px;height:22px;border-radius:50%;border:3px solid #f3e8d6;box-shadow:inset 0 0 0 4px #0008;animation:cuem 1.4s steps(1) forwards}
+@keyframes cuem{0%{opacity:.9}14%{opacity:0}36%{opacity:.9}50%,100%{opacity:0}}
+body.cinema.go-scr .scr{display:block;inset:0;background:linear-gradient(90deg,transparent 63%,#f3e8d655 63.2%,transparent 63.5%),linear-gradient(90deg,transparent 22%,#f3e8d633 22.1%,transparent 22.3%);animation:cscr 1.2s steps(6) forwards}
+@keyframes cscr{0%,30%,60%{opacity:.8}15%,45%,100%{opacity:0}}
+.sweep{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;background:linear-gradient(115deg,transparent 40%,#ffb45a1c 48%,#ffb45a2e 50%,#ffb45a1c 52%,transparent 60%) no-repeat;background-size:300% 100%}
+body.go-sweep .sweep{animation:lsw 2.8s ease-in-out}
+@keyframes lsw{0%{opacity:1;background-position:100% 0}100%{opacity:1;background-position:0 0}}
+.stereo{display:none;position:absolute;right:14px;bottom:4px;font:700 10px Oxanium,sans-serif;letter-spacing:.1em;color:var(--glow);opacity:.5;border:1px solid currentColor;border-radius:3px;padding:0 4px}
+body.on:not(.letter):not(.anokoro):not(.game):not(.cinema) .stereo{display:block}
+body.on:not(.letter):not(.anokoro):not(.game):not(.cinema) .tuner{padding-bottom:20px}
+body.go-stereo .stereo{animation:stb .9s steps(1)}
+@keyframes stb{0%,20%,40%{opacity:.1}10%,30%,50%,100%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.sweep,.cuem,.scr,.boot{display:none!important}body[class*=go-] *{animation:none!important}}
 /* v1.57 字幕の書体と出方（capFx） */
 body.letter .cap{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif}
 body.anokoro .cap{font-family:"Klee One","Zen Kaku Gothic New",sans-serif;font-weight:600;letter-spacing:.02em}
@@ -250,8 +280,9 @@ body.mus .lv i,body.mus .vn{animation-duration:2.6s}body.mus .reel{animation-dur
 body:not(.ply) .mfilm svg,body:not(.ply) .lv i,body:not(.ply) .vn,body:not(.ply) .reel,body:not(.ply) .mpx *{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.parts{display:none!important}.lv i,.vn,.reel,.mpx *,.mfilm svg,body.on.cinema .tuner::after{animation:none!important}}
 </style>
+<div class="sweep" aria-hidden="true"></div>
 <section id="player" aria-live="polite">
-  <div class="now"><svg class="pmk" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="27" fill="none" stroke="#f0c27e" stroke-width="2"/><circle cx="31" cy="31" r="20" fill="none" stroke="#f0c27e" stroke-width="1"/><text x="31" y="35" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="9" font-weight="700" fill="#f0c27e">TWR</text></svg>
+  <div class="now"><i class="cuem" aria-hidden="true"></i><i class="scr" aria-hidden="true"></i><svg class="pmk" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="27" fill="none" stroke="#f0c27e" stroke-width="2"/><circle cx="31" cy="31" r="20" fill="none" stroke="#f0c27e" stroke-width="1"/><text x="31" y="35" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="9" font-weight="700" fill="#f0c27e">TWR</text></svg>
     <div class="air"><span class="onair" id="onair">● ON AIR</span><span class="when" id="when"></span></div>
     <p class="corner" id="corner">OPENING</p>
     <p class="what" id="what"></p>
@@ -314,7 +345,7 @@ const p2=n=>String(n).padStart(2,"0"),tpD=(y,m,d)=>y+"年"+String(m).padStart(2,
  const CAS=`<svg viewBox="0 0 150 64"><rect x="1" y="1" width="148" height="62" rx="7" fill="#1d3b46" stroke="#3f6f7c"/><rect x="12" y="8" width="126" height="14" rx="2" fill="#cfe6e2" opacity=".55"/><text x="75" y="18.5" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="8" font-weight="700" fill="#1d3b46">MEMORY LANE · C-46</text><rect x="30" y="27" width="90" height="26" rx="13" fill="#0008" stroke="#3f6f7c"/><rect x="56" y="34" width="38" height="12" rx="2" fill="#3f6f7c"/><g class="reel"><circle cx="45" cy="40" r="10" fill="#0006" stroke="#9fd2d0" stroke-width="1.5"/><path d="M45 32v5M45 43v5M37 40h5M48 40h5" stroke="#9fd2d0" stroke-width="2"/></g><g class="reel"><circle cx="105" cy="40" r="8" fill="#0006" stroke="#9fd2d0" stroke-width="1.5"/><path d="M105 34v4M105 42v4M99 40h4M107 40h4" stroke="#9fd2d0" stroke-width="2"/></g></svg>`;
  let fr="";for(let x=0;x<720;x+=12)fr+=`<rect x="${x+3}" y="2" width="6" height="4" rx="1" fill="#2a1a10"/><rect x="${x+3}" y="22" width="6" height="4" rx="1" fill="#2a1a10"/>`;for(let x=0,i=0;x<720;x+=36,i++)fr+=`<rect x="${x+2}" y="8" width="32" height="12" rx="1" fill="#d9b25f" opacity="${[.18,.3,.22,.12,.26][i%5]}"/>`;
  const FILM=`<svg viewBox="0 0 720 28" preserveAspectRatio="none"><rect width="720" height="28" fill="#0b0506"/>${fr}</svg>`;
- document.getElementById("mot").innerHTML=`<div class="mvu">${VU("L","L",0)+VU("R","R",-.7)}</div><div class="mpx"><div class="walk"><svg viewBox="0 0 20 18">${g([...top,"...B..B...","..B....B.."],"fa")}${g([...top,"...BBBB...","....BB...."],"fb")}</svg></div><div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div><div class="gnd"></div></div><div class="mfilm">${FILM}</div><div class="mcas">${CAS}<div class="ct"><small>あの頃のあなた</small><span id="casT"></span></div></div>`}
+ document.getElementById("mot").innerHTML=`<div class="mvu">${VU("L","L",0)+VU("R","R",-.7)}</div><div class="mpx"><div class="walk"><svg viewBox="0 0 20 18">${g([...top,"...B..B...","..B....B.."],"fa")}${g([...top,"...BBBB...","....BB...."],"fb")}</svg></div><div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div><div class="gnd"></div></div><div class="mfilm">${FILM}</div><div class="mcas">${CAS}<div class="ct"><small>あの頃のあなた <span class="cnt" id="cnt">000</span></small><span id="casT"></span></div></div>`}
 const tpanUpd=y=>{const n=new Date(),e=id=>document.getElementById(id);if(!e("tpan")||e("tpan").classList.contains("run"))return;
  e("td0").textContent=tpD(y,1,n.getDate());e("tt0").textContent=tpT(n);e("td1").textContent=tpD(n.getFullYear(),n.getMonth()+1,n.getDate());e("tt1").textContent=tpT(n);
  let h=null;try{h=JSON.parse(localStorage.getItem("twrhist")||"null")}catch(x){}
@@ -943,9 +974,20 @@ function voice(){const v=sy?sy.getVoices().filter(v=>/^ja/i.test(v.lang)):[];ret
 const SEAN={冬:"冬",春:"春",夏:"夏",秋:"秋",暮:"年の瀬"};
 function airPaint(s){const a=$("onair");a.className="onair"+(playing&&s?(s.type==="music"?" music":" talk"):"");document.body.classList.toggle("ply",!!(playing&&s));document.body.classList.toggle("mus",!!(s&&s.type==="music")); /* v1.57 画面の動き：止めている間は止まり、曲の間はゆったり */
  $("when").textContent=DATA?DATA.year+"年"+(DATA.era?"・"+DATA.era:"")+(s&&s.sea?" ／ "+SEAN[s.sea]:""):""}
+/* v1.57 細かい演出：場面が変わったときに一度だけ */
+let lastS=null,gmSongs=0;const pulse=(c,ms)=>{const B=document.body.classList;B.remove(c);void document.body.offsetWidth;B.add(c);setTimeout(()=>B.remove(c),ms)};
+function microFx(s){const p=lastS;lastS=s;if(!s||!playing||s===p)return;const nm=!s.lt&&!s.ak&&!s.gm&&!s.cm;
+ if(s.lt&&s.type==="talk"&&(!p||p.type!=="talk"))pulse("go-cue",800); /* お便り：DJが話し始める前に ON AIR がチカッ */
+ if(s.ak&&s.type==="music"&&p&&p.ak){pulse("go-ff",1300);let v=0;const c=$("cnt");const iv=setInterval(()=>{v+=3;c.textContent=String(Math.min(v,42)).padStart(3,"0");if(v>=42)clearInterval(iv)},70)} /* あの頃：曲の前に早送り */
+ if(s.gm&&!(p&&p.gm)){gmSongs=0;$("boot").innerHTML=(DATA?DATA.year:"")+"<br>GAME SELECT";pulse("go-boot",2700)} /* ゲーム：起動ロゴ */
+ if(s.gm&&s.type==="music"){if(gmSongs++>0)pulse("go-jump",1100)} /* ゲーム：2曲目からは曲の替わり目に旅人がジャンプ */
+ if(s.cm&&s.type==="music"&&!(p&&p.type==="music"))pulse("go-cuem",1500); /* 映画：曲の前に右上のキューマーク2回 */
+ if(nm&&p&&p.c!==s.c)pulse("go-stereo",1000)} /* 通常：コーナーが替わるとSTEREOランプが瞬く */
+/* 通常は45〜75秒に1回、街灯の光が横切る。映画は6〜12秒に1回フィルムのキズ */
+(function tick(){const B=document.body.classList,on=B.contains("on")&&B.contains("ply");if(on&&!B.contains("letter")&&!B.contains("anokoro")&&!B.contains("game")&&!B.contains("cinema")&&Math.random()<.02)pulse("go-sweep",3000);if(on&&B.contains("cinema")&&Math.random()<.11)pulse("go-scr",1300);setTimeout(tick,1000)})();
 let partSea="";function partsSet(sea){const m={春:["#f6c1cf","pt"],夏:["#d8f59a","ff"],秋:["#e39a45","lf"],冬:["#ffffff","sn"],暮:["#ffffff","sn"]}[sea]||["#ffffff","sn"];if(partSea===m[1])return;partSea=m[1];
  let h="";for(let i=0;i<12;i++)h+=`<i class="${m[1]}" style="left:${(i*8.3+((i*37)%7))%100}%;background:${m[0]};animation-delay:${-(i*.83).toFixed(2)}s;animation-duration:${(5+(i%4)*1.1).toFixed(1)}s"></i>`;$("parts").innerHTML=h}
-function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);document.body.classList.toggle("game",!!(s&&s.gm));document.body.classList.toggle("letter",!!(s&&s.lt));document.body.classList.toggle("anokoro",!!(s&&s.ak));if(s&&s.ak&&DATA){const a=ageAt(DATA.year);$("casT").textContent=DATA.year+(a!=null&&a>=0?" ／ AGE "+a:"")}if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
+function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);document.body.classList.toggle("game",!!(s&&s.gm));document.body.classList.toggle("letter",!!(s&&s.lt));document.body.classList.toggle("anokoro",!!(s&&s.ak));microFx(s);if(s&&s.ak&&DATA){const a=ageAt(DATA.year);$("casT").textContent=DATA.year+(a!=null&&a>=0?" ／ AGE "+a:"")}if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
  $("what").textContent=s.type==="music"?"♪ "+s.song[0]+" ／ "+s.song[1]+"（"+svc().name+"）":s.type==="jingle"?"ジングル":"DJミナトのトーク";
  const nx=prog.slice(idx+1).find(p=>p.type==="music");$("next").innerHTML="<b>次の曲</b>"+(nx?esc(nx.song[0])+" ／ "+esc(nx.song[1]):"番組のおわり");
  const cs=[...new Set(prog.map(p=>p.c+"|"+0))];

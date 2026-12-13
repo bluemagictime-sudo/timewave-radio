@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.56</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.57</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -56,7 +56,7 @@ body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tme
     <div class="tr lst" id="tlst" hidden><span class="tl">前回の出発</span><span class="td" id="td2"></span><span class="tt" id="tt2"></span></div>
     <div class="tmeter"><i id="tmt"></i></div><p class="tarr" id="tarr" aria-live="polite"></p>
   </div>
-  <div class="mot" id="mot" aria-hidden="true"></div><!-- v1.56 コーナーごとの動き（お便りの針メーター・ゲームの旅人・あの頃のカセット）。中身は下の script で作る -->
+  <div class="mot" id="mot" aria-hidden="true"></div><!-- v1.57 コーナーごとの動き（お便りの針メーター・ゲームの旅人・あの頃のカセット）。中身は下の script で作る -->
   <div class="dial"><svg id="dial" aria-hidden="true"></svg></div>
   <input type="range" id="year" min="1950" max="2026" value="1995" aria-label="放送する年代">
 </section>
@@ -90,7 +90,7 @@ body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tme
 .shd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-10px;background:var(--panel);padding:8px 0;z-index:1}
 .shd h2{font-size:18px;margin:0}.shd button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--mute);background:none;color:var(--ink)}
 .sheet details{border-top:1px solid var(--line);padding-top:10px}.sheet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute);font-weight:700}
-/* v1.56 聴き方（音のバランス）：メニューにワンタッチ3つ、その下に細かく */
+/* v1.57 聴き方（音のバランス）：メニューにワンタッチ3つ、その下に細かく */
 .lis h3{font-size:15px;margin:4px 0 8px;color:var(--mute)}.pre3{display:grid;gap:8px}.pre3 button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:#0c1113;color:var(--ink);text-align:left;padding:6px 14px;line-height:1.3;font-size:16px}
 .pre3 button small{display:block;font-size:13px;color:var(--mute)}.pre3 button[aria-pressed=true]{border-color:var(--glow);box-shadow:inset 0 0 0 1px var(--glow)}
 #volx{margin:10px 0 14px;border-top:0;padding-top:0}.vr{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0;font-size:15px}
@@ -179,7 +179,7 @@ body.game .ctl #pp{background:#c8281e;border-color:#fff}
 body.game .list li.cur{background:#0a1430;color:#ffe680;border:2px solid #fff;border-radius:2px}
 body.game .onair{border-radius:2px}
 @media (prefers-reduced-motion:reduce){body.game .corner::before{animation:none}}
-/* v1.56 お便りコーナーの間だけ「ミッドナイト・スタジオランプ」（見本ページの案A）：緑の液晶が電球色に。右上からランプの光、消印、スタジオの針メーター */
+/* v1.57 お便りコーナーの間だけ「ミッドナイト・スタジオランプ」（見本ページの案A）：緑の液晶が電球色に。右上からランプの光、消印、スタジオの針メーター */
 body.letter{--bg:#120d09;--panel:#1d1510;--lcd:#1a110a;--glow:#f0c27e;--ink:#efe2cd;--mute:#a8957c;--line:#3c2d1f;--needle:#e39a45;background:#120d09 radial-gradient(120% 50% at 90% -8%,#4a2d12 0,#2a190c 32%,transparent 62%) no-repeat;transition:background .8s}
 body.letter .corner,body.anokoro .corner{font-family:"Zen Old Mincho","Zen Kaku Gothic New",serif;color:var(--glow)}
 body.letter .ctl button,body.anokoro .ctl button{background:var(--btn)}
@@ -188,12 +188,12 @@ body.letter .ctl #pp{background:#b8621f;border-color:#b8621f;color:#fff3e0}
 body.letter .tpan .dst .td,body.letter .tpan .dst .tt{text-shadow:0 0 14px #f0c27e66}
 .now{position:relative}.pmk{display:none}
 body.letter .pmk{display:block;position:absolute;right:16px;top:58px;width:58px;height:58px;opacity:.25;pointer-events:none}
-/* v1.56 あの頃のあなたの間だけ「ラムネ色のカセット」（見本ページの色1）：深い藍に水色。行き先の液晶がカセットの窓になり、テープが回る */
+/* v1.57 あの頃のあなたの間だけ「ラムネ色のカセット」（見本ページの色1）：深い藍に水色。行き先の液晶がカセットの窓になり、テープが回る */
 body.anokoro{--bg:#08131c;--panel:#10202b;--lcd:#0f2530;--glow:#a6e0dc;--ink:#e4f1ef;--mute:#8aa9ad;--line:#244150;--needle:#5fb7c4;--btn:#12242f;background:#08131c linear-gradient(170deg,#0a1a24,#0b1520 50%,#0e1a1c);transition:background .8s}
 body.anokoro .bar{background:#1b3340}body.anokoro .bar i{background:linear-gradient(90deg,#244150,#a6e0dc)}
 body.anokoro .ctl #pp{background:#2f8091;border-color:#2f8091;color:#effcfb}
 body.on.anokoro .tpan{display:none}
-/* v1.56 画面の動き：通常＝レベルメーター／お便り＝針メーター2つ／あの頃＝カセット／ゲーム＝ドット絵の旅人。iPhoneは本物の音を読めないので、トーク中は大きく・曲の間はゆったり・止めたら止まる作りの動き */
+/* v1.57 画面の動き：通常＝レベルメーター／お便り＝針メーター2つ／あの頃＝カセット／ゲーム＝ドット絵の旅人。iPhoneは本物の音を読めないので、トーク中は大きく・曲の間はゆったり・止めたら止まる作りの動き */
 .lv,.mot>div{display:none}
 body.on .tpan .dst{grid-template-columns:minmax(0,1fr) auto auto}
 body.on:not(.letter):not(.anokoro):not(.game):not(.cinema) .lv{display:inline-flex;gap:3px;align-items:flex-end;height:26px;align-self:center;margin-right:4px}
@@ -215,6 +215,13 @@ body.on.game .mot .mpx{display:block;position:relative;height:34px;overflow:hidd
 .mpx .coin{position:absolute;bottom:12px;width:8px;height:10px;background:#ffe680;border:2px solid #c9a92c;animation:coin 1s steps(1) infinite}
 .mpx .c1{left:30%}.mpx .c2{left:55%;animation-delay:-.3s}.mpx .c3{left:80%;animation-delay:-.6s}
 @keyframes coin{50%{transform:scaleX(.35)}}
+/* 映画（body.cinema は映画コーナーのPRでつく）：液晶の中をフィルムが流れ、映写機の光のようにかすかにまたたく */
+body.on.cinema .mot .mfilm{display:block;height:26px;overflow:hidden;position:relative;margin:4px 0 2px;border-radius:2px}
+.mfilm svg{position:absolute;left:0;top:0;width:200%;height:26px;animation:film 6s linear infinite}
+@keyframes film{to{translate:-50% 0}}
+body.on.cinema .tuner::after{content:"";position:absolute;inset:0;border-radius:18px;background:radial-gradient(60% 80% at 50% 0,#ffe2a022,transparent 70%);animation:flick 2.4s steps(6) infinite;pointer-events:none}
+body.on.cinema .tuner{position:relative}
+@keyframes flick{0%,100%{opacity:.6}20%{opacity:1}40%{opacity:.7}60%{opacity:.95}80%{opacity:.75}}
 body.on.anokoro .mot .mcas{display:flex;align-items:center;gap:12px;padding:6px 2px}
 .mcas svg{width:128px;height:auto;flex:none}
 .mcas .ct{white-space:nowrap;font:700 clamp(18px,4.4vw,24px)/1.15 Oxanium,sans-serif;color:#effcfb;text-shadow:0 0 12px #a6e0dc66}
@@ -222,8 +229,8 @@ body.on.anokoro .mot .mcas{display:flex;align-items:center;gap:12px;padding:6px 
 .reel{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}
 @keyframes spin{to{rotate:360deg}}
 body.mus .lv i,body.mus .vn{animation-duration:2.6s}body.mus .reel{animation-duration:6s}
-body:not(.ply) .lv i,body:not(.ply) .vn,body:not(.ply) .reel,body:not(.ply) .mpx *{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.lv i,.vn,.reel,.mpx *{animation:none!important}}
+body:not(.ply) .mfilm svg,body:not(.ply) .lv i,body:not(.ply) .vn,body:not(.ply) .reel,body:not(.ply) .mpx *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.lv i,.vn,.reel,.mpx *,.mfilm svg,body.on.cinema .tuner::after{animation:none!important}}
 </style>
 <section id="player" aria-live="polite">
   <div class="now"><svg class="pmk" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="27" fill="none" stroke="#f0c27e" stroke-width="2"/><circle cx="31" cy="31" r="20" fill="none" stroke="#f0c27e" stroke-width="1"/><text x="31" y="35" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="9" font-weight="700" fill="#f0c27e">TWR</text></svg>
@@ -258,7 +265,7 @@ body:not(.ply) .lv i,body:not(.ply) .vn,body:not(.ply) .reel,body:not(.ply) .mpx
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.56";
+const APP_V="1.57";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -283,11 +290,13 @@ const TPREF={am:{w:"b",p:.6},noon:null,eve:{w:"c",p:.55},late:{w:"c",p:.6}};
 const lastYear=()=>{try{const v=JSON.parse(localStorage.getItem("twrhist")||"null");return v&&v.year?+v.year:null}catch(e){return null}};
 /* v1.38 行き先表示パネル。行き先＝選んだ年の1月（番組は冬から始まる）・今日の日付・いまの時刻。前回の出発＝twrhist */
 const p2=n=>String(n).padStart(2,"0"),tpD=(y,m,d)=>y+"年"+String(m).padStart(2," ")+"月"+String(d).padStart(3," ")+"日",tpT=d=>p2(d.getHours())+":"+p2(d.getMinutes());
-/* v1.56 コーナーごとの動きの部品（お便りの針メーター2つ・ゲームの旅人・あの頃のカセット） */
+/* v1.57 コーナーごとの動きの部品（お便りの針メーター2つ・ゲームの旅人・あの頃のカセット） */
 {const VU=(id,l,d)=>`<svg viewBox="0 0 110 50"><defs><linearGradient id="vf${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4c22"/><stop offset="1" stop-color="#3a2810"/></linearGradient></defs><rect x="1" y="1" width="108" height="48" rx="5" fill="url(#vf${id})" stroke="#8a6630"/><path d="M14 40A44 44 0 0 1 80 12" fill="none" stroke="#1a1006" stroke-width="1.3"/><path d="M80 12A44 44 0 0 1 96 40" fill="none" stroke="#b03a26" stroke-width="2.6"/><path d="M20 30l3 2M33 20l2 3M47 15l1 3M62 14v3M76 17l-1 3M89 26l-2 2" stroke="#1a1006" stroke-width="1.3"/><text x="10" y="45" font-family="Oxanium,sans-serif" font-size="8" font-weight="700" fill="#1a1006">${l}</text><text x="92" y="45" font-family="Oxanium,sans-serif" font-size="7" font-weight="700" fill="#1a1006">VU</text><line class="vn" style="animation-delay:${d}s" x1="55" y1="54" x2="55" y2="12" stroke="#120a04" stroke-width="1.6" stroke-linecap="round"/></svg>`;
  const P={X:"#ffe680",S:"#f2c9a0",B:"#6fa8ff",K:"#0a1430",R:"#e05a4a"},top=["...XXXX...","..XXXXXX..","...SKSK...","...SSSS...","..BBBBBB..",".SBBRRBBS.","..BBBBBB.."],g=(f,c)=>`<g class="${c}">${f.map((r,y)=>[...r].map((ch,x)=>P[ch]?`<rect x="${x*2}" y="${y*2}" width="2" height="2" fill="${P[ch]}"/>`:"").join("")).join("")}</g>`;
  const CAS=`<svg viewBox="0 0 150 64"><rect x="1" y="1" width="148" height="62" rx="7" fill="#1d3b46" stroke="#3f6f7c"/><rect x="12" y="8" width="126" height="14" rx="2" fill="#cfe6e2" opacity=".55"/><text x="75" y="18.5" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="8" font-weight="700" fill="#1d3b46">MEMORY LANE · C-46</text><rect x="30" y="27" width="90" height="26" rx="13" fill="#0008" stroke="#3f6f7c"/><rect x="56" y="34" width="38" height="12" rx="2" fill="#3f6f7c"/><g class="reel"><circle cx="45" cy="40" r="10" fill="#0006" stroke="#9fd2d0" stroke-width="1.5"/><path d="M45 32v5M45 43v5M37 40h5M48 40h5" stroke="#9fd2d0" stroke-width="2"/></g><g class="reel"><circle cx="105" cy="40" r="8" fill="#0006" stroke="#9fd2d0" stroke-width="1.5"/><path d="M105 34v4M105 42v4M99 40h4M107 40h4" stroke="#9fd2d0" stroke-width="2"/></g></svg>`;
- document.getElementById("mot").innerHTML=`<div class="mvu">${VU("L","L",0)+VU("R","R",-.7)}</div><div class="mpx"><div class="walk"><svg viewBox="0 0 20 18">${g([...top,"...B..B...","..B....B.."],"fa")}${g([...top,"...BBBB...","....BB...."],"fb")}</svg></div><div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div><div class="gnd"></div></div><div class="mcas">${CAS}<div class="ct"><small>あの頃のあなた</small><span id="casT"></span></div></div>`}
+ let fr="";for(let x=0;x<720;x+=12)fr+=`<rect x="${x+3}" y="2" width="6" height="4" rx="1" fill="#2a1a10"/><rect x="${x+3}" y="22" width="6" height="4" rx="1" fill="#2a1a10"/>`;for(let x=0,i=0;x<720;x+=36,i++)fr+=`<rect x="${x+2}" y="8" width="32" height="12" rx="1" fill="#d9b25f" opacity="${[.18,.3,.22,.12,.26][i%5]}"/>`;
+ const FILM=`<svg viewBox="0 0 720 28" preserveAspectRatio="none"><rect width="720" height="28" fill="#0b0506"/>${fr}</svg>`;
+ document.getElementById("mot").innerHTML=`<div class="mvu">${VU("L","L",0)+VU("R","R",-.7)}</div><div class="mpx"><div class="walk"><svg viewBox="0 0 20 18">${g([...top,"...B..B...","..B....B.."],"fa")}${g([...top,"...BBBB...","....BB...."],"fb")}</svg></div><div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div><div class="gnd"></div></div><div class="mfilm">${FILM}</div><div class="mcas">${CAS}<div class="ct"><small>あの頃のあなた</small><span id="casT"></span></div></div>`}
 const tpanUpd=y=>{const n=new Date(),e=id=>document.getElementById(id);if(!e("tpan")||e("tpan").classList.contains("run"))return;
  e("td0").textContent=tpD(y,1,n.getDate());e("tt0").textContent=tpT(n);e("td1").textContent=tpD(n.getFullYear(),n.getMonth()+1,n.getDate());e("tt1").textContent=tpT(n);
  let h=null;try{h=JSON.parse(localStorage.getItem("twrhist")||"null")}catch(x){}
@@ -528,7 +537,7 @@ function build(opt={}){gOnly=!!opt.gameOnly;
    let x=rs&&!used.has(rs[0])?rs:null;for(let n=0;!x&&n<8;n++){const v=choose(toSea(L.mo),L.w,true);if(v[1]!==na||n===7)x=v}
    const t=(k===0?(LETS.length>1?"今日は、二通、届いています。まずは、こちらから。":"今日は、一通、届いています。"):"続いては、もう一通。")+"ラジオネーム、"+L.name+"さんから。"+BRK+L.t /* v1.52 ジングルのタイトルコール「お便りコーナー」と重ならないよう、コーナー名を言わずに通数から */+BRK+L.name+"さん、ありがとうございます。"+(L.re||pk(REACT[L.w]))+(L.to||"そんな"+L.name+"さんに、この曲を贈ります。");
    talk("お便り",t+CUTN(pk([0,3]),x,t),{bed:"letter"});song("MUSIC",x,1)});
-  for(let i=i0;i<out.length;i++)out[i].lt=1 /* v1.56 お便りコーナーの間は画面がスタジオランプの見た目（body.letter） */};
+  for(let i=i0;i<out.length;i++)out[i].lt=1 /* v1.57 お便りコーナーの間は画面がスタジオランプの見た目（body.letter） */};
  const corner=(name,sea,opt={})=>{curSea=sea;const it=items(sea);let pick=[];
   if(opt.first){it.n.sort((p,q)=>p.mo-q.mo);it.c.sort((p,q)=>p.mo-q.mo)}
   if(opt.k==="c")pick=it.c.slice(0,1).concat(it.n.slice(0,opt.n?1:0));else pick=it.n.slice(0,1).concat(opt.both?it.c.slice(0,1):[]);
@@ -603,7 +612,7 @@ function build(opt={}){gOnly=!!opt.gameOnly;
   talk("あの頃のあなた",tp.t /* v1.52 コーナー名はジングルのタイトルコールで言うので、すぐ中身から */.split("{age}").join(ag)+BRK+intro+CUTN(pk([0,3]),s,tp.t+intro),{bed:"anokoro"});
   song("MUSIC",s,1)}
  /* v1.44 あの頃のあなたの前は専用ジングル、そのあと秋の前にいつものコーナージングル（v1.49 からショートも秋のニュースあり） */
- if(!L3&&AG&&AG.anokoro[sg]){const i0=out.length;jingle("anokoro_jingle");anokoro();for(let i=i0;i<out.length;i++)out[i].ak=1 /* v1.56 あの頃のあなたの間は画面がカセットの見た目（body.anokoro） */}jingle("corner");corner("秋のニュース","秋",{first:L10});
+ if(!L3&&AG&&AG.anokoro[sg]){const i0=out.length;jingle("anokoro_jingle");anokoro();for(let i=i0;i<out.length;i++)out[i].ak=1 /* v1.57 あの頃のあなたの間は画面がカセットの見た目（body.anokoro） */}jingle("corner");corner("秋のニュース","秋",{first:L10});
  if(L10)corner("秋のカルチャー","秋",{k:"c",greet:false,pre:"話題を、もうひとつ。"});
  if(LSEA==="秋")letterCorner();
  if(GON)gameBlock()
@@ -671,7 +680,7 @@ const jU=k=>{const u="jingles/"+jDir()+"/"+k+".mp3";return jDir()==="theme"?vF(u
 /* v1.53 ほかのBGMも同じ：audio 要素のふつうのループでも、iPhoneでは曲の最後から頭へ戻るところで一瞬止まる（エンディングで確認）。
    どれもくり返しをつないだ約3分以上の版にする（作り方：元の曲を音のまま3〜6回つないで mp3 に） */
 const BEDS_IOS={opening:"jingles/opening_bed_long.mp3",talk:"jingles/talk_bed_long.mp3",letter:"jingles/letter_bed_long.mp3",anokoro:"jingles/anokoro_bed_long.mp3",theme:"jingles/theme_bed_long.mp3",game:"jingles/game_bed_long.mp3"};
-/* v1.56 音のバランス：BV=トークBGM、JV=ジングル（s小・m中・l大）。audio 要素で鳴らす音（iPhoneのBGM・ジングル）は、
+/* v1.57 音のバランス：BV=トークBGM、JV=ジングル（s小・m中・l大）。audio 要素で鳴らす音（iPhoneのBGM・ジングル）は、
    iPhoneのSafariが音量の指定を受けつけないので、大きさ違いのファイル（_s.mp3＝-6dB・_l.mp3＝+4dB）を流す。PCのBGM（Web Audio）は音量で */
 let BV="m",JV="m";try{BV=localStorage.getItem("twrbv")||"m";JV=localStorage.getItem("twrjv")||"m"}catch(e){}
 const vF=(u,v)=>v==="s"||v==="l"?u.replace(/\.mp3$/,"_"+v+".mp3"):u,GV=()=>({s:.5,l:1.585}[BV]||1);
@@ -914,7 +923,7 @@ const au=$("au"),sy=window.speechSynthesis;let prog=[],idx=0,playing=false,chunk
 function voice(){const v=sy?sy.getVoices().filter(v=>/^ja/i.test(v.lang)):[];return v.find(v=>/Kyoko|O-ren|Nanami|Google/.test(v.name))||v[0]}
 /* v1.27：ON AIR ランプ（トーク・ジングル中は赤く点灯、曲の間はゆっくり明滅、止めているときは消灯）と、年・和暦・季節 */
 const SEAN={冬:"冬",春:"春",夏:"夏",秋:"秋",暮:"年の瀬"};
-function airPaint(s){const a=$("onair");a.className="onair"+(playing&&s?(s.type==="music"?" music":" talk"):"");document.body.classList.toggle("ply",!!(playing&&s));document.body.classList.toggle("mus",!!(s&&s.type==="music")); /* v1.56 画面の動き：止めている間は止まり、曲の間はゆったり */
+function airPaint(s){const a=$("onair");a.className="onair"+(playing&&s?(s.type==="music"?" music":" talk"):"");document.body.classList.toggle("ply",!!(playing&&s));document.body.classList.toggle("mus",!!(s&&s.type==="music")); /* v1.57 画面の動き：止めている間は止まり、曲の間はゆったり */
  $("when").textContent=DATA?DATA.year+"年"+(DATA.era?"・"+DATA.era:"")+(s&&s.sea?" ／ "+SEAN[s.sea]:""):""}
 function render(){const s=prog[idx];airPaint(s);document.body.classList.toggle("game",!!(s&&s.gm));document.body.classList.toggle("letter",!!(s&&s.lt));document.body.classList.toggle("anokoro",!!(s&&s.ak));if(s&&s.ak&&DATA){const a=ageAt(DATA.year);$("casT").textContent=DATA.year+(a!=null&&a>=0?" ／ AGE "+a:"")}if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
  $("what").textContent=s.type==="music"?"♪ "+s.song[0]+" ／ "+s.song[1]+"（"+svc().name+"）":s.type==="jingle"?"ジングル":"DJミナトのトーク";
@@ -1071,7 +1080,7 @@ $("scb").addEventListener("click",toggleSc);$("shuf").addEventListener("click",(
 let capOn=true;try{capOn=localStorage.getItem("twrcap")!=="0"}catch(e){}
 function capPaint(){$("cap").classList.toggle("off",!capOn);$("capt").textContent="字幕："+(capOn?"オン":"オフ")}
 let bedOn=true;try{bedOn=localStorage.getItem("twrbed")!=="0"}catch(e){}
-/* v1.56 聴き方：ワンタッチ3つ（s 声を聞きやすく＝BGM小・ジングル小／m ふつう／l 雰囲気たっぷり＝BGM大・ジングル大）と、細かく（BGM・ジングル 切・小・中・大） */
+/* v1.57 聴き方：ワンタッチ3つ（s 声を聞きやすく＝BGM小・ジングル小／m ふつう／l 雰囲気たっぷり＝BGM大・ジングル大）と、細かく（BGM・ジングル 切・小・中・大） */
 function volPaint(){const b=bedOn?BV:"0",jv=jOn?JV:"0";document.querySelectorAll('.sg4[data-v="b"] button').forEach(x=>x.setAttribute("aria-pressed",x.dataset.x===b));document.querySelectorAll('.sg4[data-v="j"] button').forEach(x=>x.setAttribute("aria-pressed",x.dataset.x===jv));
  const pm=bedOn&&jOn&&BV===JV?BV:"";document.querySelectorAll("#pre3 button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===pm))}
 function volSet(b,j){const was=bedOn,wasV=BV;if(b!=null){bedOn=b!=="0";if(bedOn)BV=b}if(j!=null){jOn=j!=="0";if(jOn)JV=j}

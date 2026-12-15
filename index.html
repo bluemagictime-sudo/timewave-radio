@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.67</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.68</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -341,7 +341,7 @@ body.cinema .list li.cur{background:#3d1218;color:#ffe2a0}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.67";
+const APP_V="1.68";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -888,7 +888,7 @@ const SP_SCOPE="user-read-playback-state user-modify-playback-state user-read-cu
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const spCid=()=>SP_CID_FIXED||(lsG("twrspcid")||"").trim();
 let spTok=null;try{spTok=JSON.parse(lsG("twrsptok")||"null")}catch(e){}
-if(lsG("twrspidsv")!=="67"){lsS("twrspids",null);lsS("twrspidsv","67")} /* v1.67 前に選んだ曲を一度だけ忘れて覚え直す（短い版を覚えていることがあるため） */
+if(lsG("twrspidsv")!=="68"){lsS("twrspids",null);lsS("twrspidsv","68")} /* v1.67 前に選んだ曲を一度だけ忘れて覚え直す（短い版を覚えていることがあるため） */
 let spIds={};try{spIds=JSON.parse(lsG("twrspids")||"{}")}catch(e){}
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const spMsg=t=>{$("spmsg").textContent=t};
@@ -919,8 +919,9 @@ async function spApi(method,path,body,retry){const a=await spAt();
 let spQ=Promise.resolve();const spSeq=f=>(spQ=spQ.then(f,f));
 /* 曲さがし：曲名とアーティスト名で検索し、カバー・カラオケ・ライブ等を避けて一番近いものを選ぶ */
 const spN=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s'’"“”.,!?！？・、。〜~\-–—_()（）\[\]【】「」『』&＆*＊\/:;♪☆]/g,"");
-const SP_BAD=/karaoke|カラオケ|instrumental|インストゥルメンタル|オルゴール|music ?box|cover|カバー|off ?vocal|live|ライブ|remix|リミックス|acoustic|tribute/i;
-async function spFind(song){const k=song[0]+"|"+song[1];if(k in spIds)return spIds[k];
+const SP_BAD=/karaoke|カラオケ|instrumental|インストゥルメンタル|オルゴール|music ?box|cover|カバー|off ?vocal|live|ライブ|remix|リミックス|acoustic|tribute|原曲歌手|オリジナル歌手|originally performed|in the style of|made famous/i,SP_BADA=/orgel|オルゴール|music ?box|karaoke|カラオケ|tribute|cover|カバー/i; /* v1.68 カバーやオルゴール版を選ばないよう、曲名の言葉を足し、歌手名も見る */
+const SP_FIX={"リンダリンダ|THE BLUE HEARTS":"0ycDeVGPNVVzxOZHLvmXlc"}; /* v1.68 確かめた番号（THE BLUE HEARTS 本人）。曲さがしがカラオケ版を選んだため */
+async function spFind(song){const k=song[0]+"|"+song[1];if(SP_FIX[k])return SP_FIX[k];if(k in spIds)return spIds[k];
  const t=spN(song[0]),a=spN(song[1]);let best=null,bs=0;
  const qs=[song[0]+" "+song[1],'track:"'+song[0]+'"'];
  for(let qi=0;qi<qs.length;qi++){
@@ -930,7 +931,7 @@ async function spFind(song){const k=song[0]+"|"+song[1];if(k in spIds)return spI
    if(n===t||base===t)s+=4;else if(t.length>1&&(n.includes(t)||(base.length>1&&t.includes(base))))s+=2;
    if(it.duration_ms&&it.duration_ms<90000)s-=4; /* v1.67 短い版（CMの版・試聴用など）を避ける */const ar=(it.artists||[]).map(x=>spN(x.name));
    if(ar.some(x=>x===a))s+=4;else if(ar.some(x=>x.length>1&&(x.includes(a)||a.includes(x))))s+=2;
-   if(SP_BAD.test(it.name)&&!SP_BAD.test(song[0]))s-=3;
+   if((SP_BAD.test(it.name)&&!SP_BAD.test(song[0]))||(it.artists||[]).some(x=>SP_BADA.test(x.name)))s-=3;
    if(s>bs){bs=s;best=it}}
   if(bs>=6)break}
  const id=bs>=5&&best?best.id:"";spIds[k]=id;lsS("twrspids",JSON.stringify(spIds));
@@ -983,7 +984,9 @@ function spKeep(why){if(!spTok)return;const was=spKeepOn;spKeepOn=true;clearTime
   await spRep("track");lsS("twrsplive","1");lg("Spotify：無音の曲（"+(why||"トーク中")+"）")}
  catch(e){spKeepOn=was&&false;lg("無音の曲を流せない "+(e.status||"")+" "+e.message)}})}
 /* 一時停止：無音はそのまま流し、SP_IDLE（45秒）たったら止める。番組の終わり・「番組を終了」は spKeepOff(true) ですぐ止める（v1.66） */
-function spIdle(why){if(!spTok||spEnd)return;spIdleAt=Date.now();if(!spKeepOn)spKeep(why);clearTimeout(spIdleT);spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff()}},SP_IDLE)}
+function spIdle(why){if(!spTok||spEnd)return;spIdleAt=Date.now();clearTimeout(spIdleT);
+ if(!SP.extPaused){lg("一時停止→Spotifyもすぐ止める");spKeepOff(true);return} /* v1.68 番組の一時停止ではすぐ止める（再開は再生ボタンで。長く止めたあとは spGo が起こす） */
+ if(!spKeepOn)spKeep(why);spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff()}},SP_IDLE)}
 function spKeepOff(force){clearTimeout(spIdleT);if(spKeepOn||(force&&spTok)){spKeepOn=false;spOffAt=Date.now();lsS("twrsplive",null);spSeq(async()=>{await spRep("off");await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>spApi("PUT","/me/player/pause").catch(e=>lg("Spotifyを止められない "+(e.status||"")+" "+e.message)))})}}
 /* v1.67 2回目の放送で Spotify が鳴らない件：番組の終わり・「番組を終了」で Spotify を止めると、iPhone は少しして Spotify を眠らせる。
    眠った Spotify は、機器の一覧に残っていても、再生を頼んでも鳴らない（v1.66 で止めるようにしてから起きた）。

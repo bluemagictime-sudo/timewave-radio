@@ -1,11 +1,11 @@
 # TIME WAVE RADIO v1.71：1995年の台本（決まった曲44曲・映画・ゲーム）を、決まった文字列の置きかえで当てるスクリプト。
 # 使い方は orders/v1.71_script1995.md。リポジトリのいちばん上のフォルダで  python -X utf8 このファイル  と実行する。
-# 置きかえは全部で 145 か所（v1.68 の台本のうちデータの 109 か所＋2026-12-16 にマサヤさんが決めた選曲の 36 か所）。
-# DJの名前・index.html・voicemaker.html・声のファイルは変えない。
+# 置きかえは全部で 148 か所（v1.68 の台本のうちデータの 109 か所＋2026-12-17 にマサヤさんが決めた選曲の 39 か所）。
+# DJの名前・voicemaker.html・声のファイルは変えない。index.html は版と読みかえ（YOMI）だけ。
 # 1か所でも「変える前」の文字列の数が合わなければ、どのファイルも書きかえずに止まる。
 # 書きかえたあと data/build.py で years/*.json を作り直し、years/1995.json だけが変わって、中身が決まったもの（SHA-256）と同じかを確かめる。
 import json,os,sys,re,hashlib,subprocess,glob,shutil
-EXPECT_1995="ffe2e1556048dcc514b38d8a2430a80ef985d19a7b0a2b612d1ce42b8332a62e"
+EXPECT_1995="c5a8091be23d2f7706d6e62c722ab0dd688849373d422731aa632a7d74c38981"
 NEWV="1.71"
 P=json.loads(r'''[
 [
@@ -689,7 +689,7 @@ P=json.loads(r'''[
 [
 "data/extra.py",
 "[\"DA.YO.NE\",\"EAST END×YURI\",\"x\",\"b\",1,\"\"],[\"カローラIIにのって\",\"小沢健二\",\"g\",\"b\",1,\"\"],[\"TRY ME 〜私を信じて〜\",\"安室奈美恵 with SUPER MONKEY'S\",\"x\",\"b\",1,\"\"],",
-"[\"シングルベッド\",\"シャ乱Q\",\"g\",\"c\",1,\"\"],[\"あなたを感じていたい\",\"ZARD\",\"g\",\"c\",1,\"\"],[\"POISON\",\"布袋寅泰\",\"g\",\"b\",2,\"\"],[\"ゆずれない夏\",\"TUBE\",\"g\",\"b\",6,\"夏\"],[\"I BELIEVE\",\"華原朋美\",\"g\",\"c\",10,\"\"],[\"MUSIC FOR THE PEOPLE\",\"V6\",\"g\",\"b\",11,\"\"],[\"SWEET PAIN\",\"globe\",\"g\",\"c\",11,\"\"],[\"幸せをつかみたい\",\"広瀬香美\",\"g\",\"c\",1,\"冬\"],",
+"[\"シングルベッド\",\"シャ乱Q\",\"g\",\"c\",1,\"\"],[\"あなたを感じていたい\",\"ZARD\",\"g\",\"c\",1,\"\"],[\"POISON\",\"布袋寅泰\",\"g\",\"b\",2,\"\"],[\"ゆずれない夏\",\"TUBE\",\"g\",\"b\",6,\"夏\"],[\"I BELIEVE\",\"華原朋美\",\"g\",\"c\",10,\"\"],[\"MUSIC FOR THE PEOPLE\",\"V6\",\"g\",\"b\",11,\"\"],[\"SWEET PAIN\",\"globe\",\"g\",\"c\",11,\"\"],[\"Man & Woman\",\"MY LITTLE LOVER\",\"g\",\"c\",5,\"\"],[\"白いカイト\",\"MY LITTLE LOVER\",\"g\",\"c\",7,\"\"],[\"あの夏を探して\",\"TUBE\",\"g\",\"c\",7,\"夏\"],[\"祭りのあと\",\"桑田佳祐\",\"g\",\"c\",1,\"\"],[\"マンピーのG★SPOT\",\"サザンオールスターズ\",\"g\",\"b\",5,\"\"],[\"恋しさと せつなさと 心強さと\",\"篠原涼子\",\"g\",\"b\",1,\"\"],",
 1
 ],
 [
@@ -731,7 +731,7 @@ P=json.loads(r'''[
 [
 "data/fm1995.py",
 " \"MOTEL\": \"去年の暮れに発売された、B'zの、大人のバラードです。\",\n",
-" \"MOTEL\": \"去年の暮れに発売された、B'zの、大人のバラードです。\",\n \"シングルベッド\": \"去年の秋に出てから、年をまたいでずっと売れ続けている、シャ乱Qのせつないバラードです。\",\n \"あなたを感じていたい\": \"ポケベルのコマーシャルでおなじみ、ZARDの坂井泉水さんの、まっすぐな歌声です。\",\n \"POISON\": \"ギタリストの布袋寅泰さんが、低い声でぐっと迫ってくる、一度聴いたら忘れられない一曲です。\",\n \"ゆずれない夏\": \"春が終わると、やっぱりこの人たち。TUBEが届ける、今年の夏の始まりの歌です。\",\n \"I BELIEVE\": \"小室哲哉さんのプロデュースで、この秋、一気に駆け上がってきた、華原朋美さんの歌声です。\",\n \"MUSIC FOR THE PEOPLE\": \"バレーボールのワールドカップとともにデビューした、6人組、V6の一曲です。\",\n \"SWEET PAIN\": \"globeが、この秋に届けた、少し大人っぽいラブソング。TDKのコマーシャルでも流れています。\",\n \"幸せをつかみたい\": \"スポーツ用品店、アルペンのコマーシャルでおなじみ、広瀬香美さんの冬の歌です。\",\n",
+" \"MOTEL\": \"去年の暮れに発売された、B'zの、大人のバラードです。\",\n \"シングルベッド\": \"去年の秋に出てから、年をまたいでずっと売れ続けている、シャ乱Qのせつないバラードです。\",\n \"あなたを感じていたい\": \"ポケベルのコマーシャルでおなじみ、ZARDの坂井泉水さんの、まっすぐな歌声です。\",\n \"POISON\": \"ギタリストの布袋寅泰さんが、低い声でぐっと迫ってくる、一度聴いたら忘れられない一曲です。\",\n \"ゆずれない夏\": \"春が終わると、やっぱりこの人たち。TUBEが届ける、今年の夏の始まりの歌です。\",\n \"I BELIEVE\": \"小室哲哉さんのプロデュースで、この秋、一気に駆け上がってきた、華原朋美さんの歌声です。\",\n \"MUSIC FOR THE PEOPLE\": \"バレーボールのワールドカップとともにデビューした、6人組、V6の一曲です。\",\n \"SWEET PAIN\": \"globeが、この秋に届けた、少し大人っぽいラブソング。TDKのコマーシャルでも流れています。\",\n \"Man & Woman\": \"MY LITTLE LOVERの、軽やかで、どこかなつかしい響きのポップソングです。\",\n \"白いカイト\": \"夏の空に浮かぶ凧のように、ふわりと届く、MY LITTLE LOVERの歌声です。\",\n \"あの夏を探して\": \"ゆずれない夏に続いて、TUBEが届ける、少しせつない夏の歌です。\",\n \"祭りのあと\": \"去年の秋のドラマ、静かなるドンの主題歌。桑田佳祐さんの、ほろ苦い一曲です。\",\n \"マンピーのG★SPOT\": \"サザンオールスターズが、思いきりふざけて、思いきり盛り上げる一曲です。\",\n \"恋しさと せつなさと 心強さと\": \"去年の夏の映画、ストリートファイターIIの主題歌。篠原涼子さんの、伸びやかな高い声が印象的です。\",\n",
 1
 ],
 [
@@ -843,9 +843,27 @@ P=json.loads(r'''[
 1
 ],
 [
+"data/games.py",
+"   tr=[[\"風の憧憬\", \"5FRJEAMIv1bKEC6QFocGG0\", 0, 98],\n       [\"時の回廊\", \"3XZtk9qIPLeATir3MdnsQp\", 0, 88],\n       [\"ガルディア王国千年祭\", \"17PEBXEtkIY5jN1fDKxVaz\", 0, 99]]),",
+"   tr=[[\"風の憧憬\", \"5FRJEAMIv1bKEC6QFocGG0\", 0, 98],\n       [\"クロノ・トリガー\", \"4G2rcPlPLaKI5ZSTA05bG2\", 0, 72],\n       [\"時の回廊\", \"3XZtk9qIPLeATir3MdnsQp\", 0, 88],\n       [\"カエルのテーマ\", \"0AOKPMa0lo868ARPmB6VIx\", 0, 38],\n       [\"魔王決戦\", \"2FzbPeyYPGSU0VsIgvOo5N\", 0, 82],\n       [\"ガルディア王国千年祭\", \"17PEBXEtkIY5jN1fDKxVaz\", 0, 99],\n       [\"ロボのテーマ\", \"2ERVZFhOLaQcU0maLvUDI9\", 0, 43],\n       [\"やすらぎの日々\", \"1i7WCV3qVAg4QA0RdkYGLM\", 0, 84]]),",
+1
+],
+[
+"data/games.py",
+"[\"オープニングタイトル\", \"10YXqFh8Ul2zpA2QYImBW9\", 0, 62]]),",
+"[\"オープニングタイトル\", \"10YXqFh8Ul2zpA2QYImBW9\", 0, 62],\n       [\"ラストバトル\", \"0DOHUzJnzJW27CC2NlbtNc\", 0, 141]]),",
+1
+],
+[
+"index.html",
+"const YOMI=[",
+"const YOMI=[[\"魔王決戦\", \"まおうけっせん\"], [\"やすらぎの日々\", \"やすらぎのひび\"], [\"マンピーのG★SPOT\", \"マンピーのジースポット\"], ",
+1
+],
+[
 "data/music_ids.py",
 "    IDS[int(d['year'])]={t:{k:v[k] for k in (\"youtube\",\"spotify\") if v.get(k)} for t,v in d['ids'].items() if v.get(\"youtube\") or v.get(\"spotify\")} # v1.68 Spotify の番号も",
-"    IDS[int(d['year'])]={t:{k:v[k] for k in (\"youtube\",\"spotify\") if v.get(k)} for t,v in d['ids'].items() if v.get(\"youtube\") or v.get(\"spotify\")} # v1.68 Spotify の番号も\n# v1.71 1995年の曲の Spotify の番号（マサヤさんが選んだ録音を先に使う）\nSP={1995:{\"LOVE LOVE LOVE\": \"0kI1eqATzXs5ztZ0nJtQMa\", \"WOW WAR TONIGHT 〜時には起こせよムーヴメント〜\": \"19oxKZQilcf3pGhduW6TPg\", \"HELLO\": \"5O1VtFNxDZe7fgJozYlhyw\", \"Tomorrow never knows\": \"42JrgapwGBuPHG9YKjR6dj\", \"シーソーゲーム 〜勇敢な恋の歌〜\": \"20VGCJzkwHCgchhy5JwKq1\", \"Hello, Again 〜昔からある場所〜\": \"4QXpGTmnWwftsbcSVhBeAm\", \"奇跡の地球\": \"34FrFPPusGVFsZf3DvDBXz\", \"TOMORROW\": \"0PKIGkCfVl6D8gi7oapby4\", \"ロビンソン\": \"0sVnyL71jTOuMt9TZ59bws\", \"LOVE PHANTOM\": \"6rcPP3eWwKcUrIEWb1bR5S\", \"CRAZY GONNA CRAZY\": \"7b2wrCDdKqAetVaC6ryLWi\", \"【es】〜Theme of es〜\": \"4PBYxs4Eh65wJ69rBnhqt2\", \"ねがい\": \"1DCPNjIaSxNkOORVUOQ2to\", \"LOVE ME, I LOVE YOU\": \"0vtqJbVtX5wvfXtTxzbrng\", \"KNOCKIN' ON YOUR DOOR\": \"0pX3vxxUZcM9kPLZCZ5R3i\", \"ら・ら・ら\": \"1SE71BfSiTa8vv5c8LKIYH\", \"ズルい女\": \"1bOd6GsU7fidp4DUB0z5Oq\", \"GOING GOING HOME\": \"13e6vFWRVS2cwn7oRnPBY6\", \"あなただけを 〜Summer Heartbreak〜\": \"4lm6b3hJLWhtzs1N0dDUYA\", \"サンキュ.\": \"3sEOygE6ktlkZAKIAMNmfr\", \"碧いうさぎ\": \"6jzYJy7XuvaoHpWlC9tJJv\", \"強い気持ち・強い愛\": \"1xT3OuFvcgKtbnJdYciGUM\", \"涙がキラリ☆\": \"02kBYC3M7ss43dr7i8ADyT\", \"masquerade\": \"5uBwa8mH81GdK3Q96oClmO\", \"Overnight Sensation 〜時代はあなたに委ねてる〜\": \"32WULHEdWkwd5VYL6DELTd\", \"Over Drive\": \"34GSVqN6ZisP7dBIB20xPm\", \"Feel Like dance\": \"4hBSyUmiZvlbuPSy3lUeVJ\", \"ガッツだぜ!!\": \"6cmMao3yvpoaYVqutyqS5V\", \"旅人のうた\": \"5tbrCyV9bRW6ZP1WWjIPw7\", \"春よ、来い\": \"7BgNhufmVuEQjRo86YrsJR\", \"晴天を誉めるなら夕暮れを待て\": \"7vnFVkXuErN2nzfoDkLjWy\", \"ゆずれない願い\": \"7H0AY4DIsZi9uhzaxXPTNg\", \"魂を抱いてくれ\": \"5JqQVqkNF54F0XCRn5CFjj\", \"Joy to the love\": \"506pllT92rxKsQ1kK0PEU6\", \"恋人たちのクリスマス\": \"0bYg9bo50gSsH3LtXe2SQn\", \"MOTEL\": \"4LTM1Ib8WdAHbUy05Blh5q\", \"シングルベッド\": \"7M3oRWV8h3ssMjNP24jJCF\", \"あなたを感じていたい\": \"4ySfHhrWdFjnHWFGOhQEOq\", \"POISON\": \"4Gur8MH3dWEOq5PiOq2Pqf\", \"ゆずれない夏\": \"1g0lehDP4Gur6dLBCjoYgY\", \"I BELIEVE\": \"5Rcjx7eYxAOSAOHM8Tqd3A\", \"MUSIC FOR THE PEOPLE\": \"7DQhncQLl95yMOZpzKUqTv\", \"SWEET PAIN\": \"3ic06w33AlQkNoLcqeTtwb\", \"幸せをつかみたい\": \"0vCZhLwX157QnqwsvAoZWN\", \"WE GOTTA POWER\": \"5lD87jxL8lB1pKp0G89J97\", \"リンダリンダ\": \"61wJ6fNH0xRxNBihkDzDkT\"}}\nfor _y,_m in SP.items():\n    for _t,_id in _m.items(): IDS.setdefault(_y,{}).setdefault(_t,{})[\"spotify\"]=_id",
+"    IDS[int(d['year'])]={t:{k:v[k] for k in (\"youtube\",\"spotify\") if v.get(k)} for t,v in d['ids'].items() if v.get(\"youtube\") or v.get(\"spotify\")} # v1.68 Spotify の番号も\n# v1.71 1995年の曲の Spotify の番号（マサヤさんが選んだ録音を先に使う）\nSP={1995:{\"LOVE LOVE LOVE\": \"0kI1eqATzXs5ztZ0nJtQMa\", \"WOW WAR TONIGHT 〜時には起こせよムーヴメント〜\": \"19oxKZQilcf3pGhduW6TPg\", \"HELLO\": \"5O1VtFNxDZe7fgJozYlhyw\", \"Tomorrow never knows\": \"42JrgapwGBuPHG9YKjR6dj\", \"シーソーゲーム 〜勇敢な恋の歌〜\": \"20VGCJzkwHCgchhy5JwKq1\", \"Hello, Again 〜昔からある場所〜\": \"4QXpGTmnWwftsbcSVhBeAm\", \"奇跡の地球\": \"34FrFPPusGVFsZf3DvDBXz\", \"TOMORROW\": \"0PKIGkCfVl6D8gi7oapby4\", \"ロビンソン\": \"0sVnyL71jTOuMt9TZ59bws\", \"LOVE PHANTOM\": \"6rcPP3eWwKcUrIEWb1bR5S\", \"CRAZY GONNA CRAZY\": \"7b2wrCDdKqAetVaC6ryLWi\", \"【es】〜Theme of es〜\": \"4PBYxs4Eh65wJ69rBnhqt2\", \"ねがい\": \"1DCPNjIaSxNkOORVUOQ2to\", \"LOVE ME, I LOVE YOU\": \"0vtqJbVtX5wvfXtTxzbrng\", \"KNOCKIN' ON YOUR DOOR\": \"0pX3vxxUZcM9kPLZCZ5R3i\", \"ら・ら・ら\": \"1SE71BfSiTa8vv5c8LKIYH\", \"ズルい女\": \"1bOd6GsU7fidp4DUB0z5Oq\", \"GOING GOING HOME\": \"13e6vFWRVS2cwn7oRnPBY6\", \"あなただけを 〜Summer Heartbreak〜\": \"4lm6b3hJLWhtzs1N0dDUYA\", \"サンキュ.\": \"3sEOygE6ktlkZAKIAMNmfr\", \"碧いうさぎ\": \"6jzYJy7XuvaoHpWlC9tJJv\", \"強い気持ち・強い愛\": \"1xT3OuFvcgKtbnJdYciGUM\", \"涙がキラリ☆\": \"02kBYC3M7ss43dr7i8ADyT\", \"masquerade\": \"5uBwa8mH81GdK3Q96oClmO\", \"Overnight Sensation 〜時代はあなたに委ねてる〜\": \"32WULHEdWkwd5VYL6DELTd\", \"Over Drive\": \"34GSVqN6ZisP7dBIB20xPm\", \"Feel Like dance\": \"4hBSyUmiZvlbuPSy3lUeVJ\", \"ガッツだぜ!!\": \"6cmMao3yvpoaYVqutyqS5V\", \"旅人のうた\": \"5tbrCyV9bRW6ZP1WWjIPw7\", \"春よ、来い\": \"7BgNhufmVuEQjRo86YrsJR\", \"晴天を誉めるなら夕暮れを待て\": \"7vnFVkXuErN2nzfoDkLjWy\", \"ゆずれない願い\": \"7H0AY4DIsZi9uhzaxXPTNg\", \"魂を抱いてくれ\": \"5JqQVqkNF54F0XCRn5CFjj\", \"Joy to the love\": \"506pllT92rxKsQ1kK0PEU6\", \"恋人たちのクリスマス\": \"0bYg9bo50gSsH3LtXe2SQn\", \"MOTEL\": \"4LTM1Ib8WdAHbUy05Blh5q\", \"シングルベッド\": \"7M3oRWV8h3ssMjNP24jJCF\", \"あなたを感じていたい\": \"4ySfHhrWdFjnHWFGOhQEOq\", \"POISON\": \"4Gur8MH3dWEOq5PiOq2Pqf\", \"ゆずれない夏\": \"1g0lehDP4Gur6dLBCjoYgY\", \"I BELIEVE\": \"5Rcjx7eYxAOSAOHM8Tqd3A\", \"MUSIC FOR THE PEOPLE\": \"7DQhncQLl95yMOZpzKUqTv\", \"SWEET PAIN\": \"3ic06w33AlQkNoLcqeTtwb\", \"Man & Woman\": \"6Fq6iFSbDHflhwj2GwAX74\", \"白いカイト\": \"44b6xAryr35RSB9nqTkGlr\", \"あの夏を探して\": \"5B9utO3QkkhPOjQHWCXDti\", \"祭りのあと\": \"18cdzu4vwgLKNH89aDaejK\", \"マンピーのG★SPOT\": \"71eARne1HTlvqgcBvge03z\", \"恋しさと せつなさと 心強さと\": \"2gnw7ushUAnh0sfil88sL3\", \"WE GOTTA POWER\": \"5lD87jxL8lB1pKp0G89J97\", \"リンダリンダ\": \"61wJ6fNH0xRxNBihkDzDkT\"}}\nfor _y,_m in SP.items():\n    for _t,_id in _m.items(): IDS.setdefault(_y,{}).setdefault(_t,{})[\"spotify\"]=_id",
 1
 ],
 [
@@ -894,7 +912,7 @@ def main():
     vs=[('<span id="appv">%s</span>'%old,'<span id="appv">%s</span>'%NEWV),('APP_V="%s"'%old,'APP_V="%s"'%NEWV)]
     for a,b in vs:
         if h.count(a)!=1: stop('index.html の版の表記 %s が1か所ではありません。'%a)
-    files={}
+    files={'index.html':h}
     for f,_,_,_ in P:
         for x in f.split('|'):
             if x not in files:
@@ -913,11 +931,10 @@ def main():
     if bad:
         print('\n'.join(bad))
         stop('上の置きかえが合いません。どのファイルも変えていません。')
-    for a,b in vs: h=h.replace(a,b)
+    for a,b in vs: files['index.html']=files['index.html'].replace(a,b)
     before={p:sha(p) for p in glob.glob(os.path.join('years','*.json'))}
     for x,t in files.items():
         open(x,'w',encoding='utf8',newline='').write(t)
-    open('index.html','w',encoding='utf8',newline='').write(h)
     open('version.json','w',encoding='utf8',newline='').write('{"v":"%s"}'%NEWV)
     print('置きかえ %d か所（%d ファイル）と版（%s→%s）を当てました'%(len(P),len(files),old,NEWV))
     r=subprocess.run([sys.executable,'-X','utf8',os.path.join('data','build.py')],capture_output=True,text=True,encoding='utf8')

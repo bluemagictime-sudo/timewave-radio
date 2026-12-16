@@ -84,6 +84,14 @@ def add_cinema(y,o):
     for f in c['films']:
         assert 1<=f['mo']<=12 and len(f['tr'])==3 and re.fullmatch(r'[A-Za-z0-9]{22}',f['tr'][2]),f['f']
     o['cinema']=c
+def add_meta(y,o):
+    '''v1.73 曲の情報（data/songmeta/年.json）を years/年.json の "meta" に入れる。曲名がその年の songs に1つでもなければ止める'''
+    p=os.path.join(H,'songmeta',f'{y}.json')
+    if not os.path.isfile(p): return
+    ms=json.load(open(p,encoding='utf-8'))['songs']
+    have={s[0] for s in o['songs']}
+    miss=[t for t in ms if t not in have];assert not miss,(y,'meta',miss)
+    o['meta']={t:{"r":v["rank"],"tie":v["tie"],"pat":v["pat"]} for t,v in ms.items()}
 def add_fm(y,o):
     '''FMらしい台本（data/fm1995.py など）：話題の締め・つなぎ、曲フリ、お便りの受け止めを years/年.json に入れる'''
     if y not in FM: return
@@ -124,6 +132,7 @@ for y,d in sorted(A.items()):
     add_game(y,d)
     add_cinema(y,d)
     add_tlinks(y,d)
+    add_meta(y,d)
     json.dump(dict(year=y,**d),open(os.path.join(YD,f'{y}.json'),'w'),ensure_ascii=False)
     se={k:sum(1 for s in d['songs'] if s[4] in r) for k,r in [('冬',(1,2)),('春',(3,4,5)),('夏',(6,7,8)),('秋',(9,10)),('末',(11,12))]}
     print(y,se,'news by season',sorted(NEWS_M[y]))
@@ -139,6 +148,7 @@ for y,d in sorted(C.items()):
       ids=IDS.get(y,{}))
     add_age(y,o)
     add_tlinks(y,o)
+    add_meta(y,o)
     assert all(len(s)==6 and s[2] in "hgx" and s[3] in "bc" and 1<=s[4]<=12 for s in o['songs']),y
     assert all(x['m'] in "bcs" for x in o['news']),y
     json.dump(o,open(os.path.join(YD,f'{y}.json'),'w'),ensure_ascii=False)

@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.72</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.73</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -341,7 +341,7 @@ body.cinema .list li.cur{background:#3d1218;color:#ffe2a0}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.72";
+const APP_V="1.73";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -1358,6 +1358,66 @@ document.querySelectorAll(".shx").forEach(b=>b.addEventListener("click",()=>shC(
 ["scb2","again","logb"].forEach(i=>$(i).addEventListener("click",()=>shC("menu")));
 let stopT=0;$("stopask").addEventListener("click",()=>{if(Date.now()-stopT<4000){stopT=0;$("stopask").textContent="番組を終了";shC("menu");$("stop").click();return}stopT=Date.now();$("stopask").textContent="もう一度押すと終了します";setTimeout(()=>{if(Date.now()-stopT>=3900)$("stopask").textContent="番組を終了"},4000)});
 $("go").addEventListener("click",()=>shC("setup"));
+/* v1.73 3パターン選曲のしくみ（まだ build() にはつながない。window.TWR_SONGPLAN で外から呼べる） */
+const SP_SEA={冬:[1,2],春:[3,4,5],夏:[6,7,8],秋:[9,10,11],暮:[11,12]};
+const SP_ORDER=["culture","ranking","season"];
+/* 仮の枠（3パターンとも同じ8枠：冬・春・夏・夏・秋・秋・暮・暮。最後の暮だけ end:true）。番組の形が決まったらここを差しかえる */
+const SP_SLOTS_8=[{sea:"冬",end:false},{sea:"春",end:false},{sea:"夏",end:false},{sea:"夏",end:false},{sea:"秋",end:false},{sea:"秋",end:false},{sea:"暮",end:false},{sea:"暮",end:true}];
+const SP_SLOTS={culture:SP_SLOTS_8,ranking:SP_SLOTS_8,season:SP_SLOTS_8};
+const spNear=(mo,sea,w)=>{if(!mo)return true;const r=SP_SEA[sea];return !!r&&r.some(m=>{const d=Math.abs(mo-m);return Math.min(d,12-d)<=w})};
+const spWork=m=>{const t=(m&&m.tie)||"";if(!/ドラマ|アニメ|映画/.test(t))return "";const x=t.match(/『([^』]+)』/);return x?x[1].trim():""};
+function planSet(songs,slots,mem){
+ const prev=new Set((mem&&mem.prev)||[]),plays=(mem&&mem.plays)||{},rnd=(mem&&mem.rnd)||Math.random;
+ const metaOf=s=>s.meta||(mem&&mem.meta&&mem.meta[s[0]])||(DATA&&DATA.meta&&DATA.meta[s[0]]);
+ const hasCalm=songs.some(s=>s[3]==="c");
+ const usedN={},out={},stage={};
+ for(const p of SP_ORDER){
+  const prog=[],progS=new Set(),A=new Set(),W=new Set(),stg=[0,0,0,0,0,0];
+  for(const sl of (slots[p]||[])){
+   const free=s=>{const w=spWork(metaOf(s));return !A.has(s[1])&&!(w&&W.has(w))};
+   const strict=s=>{const m=metaOf(s);if(!m||!Array.isArray(m.pat)||!m.pat.includes(p))return false;return p==="season"?spNear(s[4],sl.sea,0):true};
+   const loose=s=>{const m=metaOf(s);if(!m)return false;if(p==="culture")return !!m.tie&&!/ノンタイアップ|確認できず/.test(m.tie);if(p==="ranking")return m.r>=1&&m.r<=60;return spNear(s[4],sl.sea,1)};
+   const s1near=s=>p==="season"||spNear(s[4],sl.sea,2);
+   let base=songs.filter(s=>!progS.has(s[0]));if(!base.length)base=songs;
+   if(sl.end&&hasCalm){const cb=base.filter(s=>s[3]==="c");if(cb.length)base=cb}
+   const stages=[
+    s=>strict(s)&&!usedN[s[0]]&&!prev.has(s[0])&&free(s)&&s1near(s),
+    s=>strict(s)&&!usedN[s[0]]&&free(s),
+    s=>loose(s)&&!usedN[s[0]]&&free(s),
+    s=>!usedN[s[0]]&&free(s),
+    s=>free(s),
+    ()=>true];
+   let got=null;
+   for(let k=0;k<stages.length&&!got;k++){
+    let c=base.filter(stages[k]);if(!c.length)continue;
+    if(k>=4){const mu=Math.min(...c.map(s=>usedN[s[0]]||0));c=c.filter(s=>(usedN[s[0]]||0)===mu)}
+    const mp=Math.min(...c.map(s=>plays[s[0]]||0));
+    let c2=c.filter(s=>(plays[s[0]]||0)<=mp+1);
+    if(p==="ranking"&&k<3){c2=c2.slice().sort((x,y)=>((metaOf(x)&&metaOf(x).r)||9999)-((metaOf(y)&&metaOf(y).r)||9999)).slice(0,4)}
+    got=c2[Math.floor(rnd()*c2.length)];stg[k]++}
+   prog.push(got[0]);progS.add(got[0]);A.add(got[1]);const wk=spWork(metaOf(got));if(wk)W.add(wk);usedN[got[0]]=(usedN[got[0]]||0)+1}
+  out[p]=prog;stage[p]=stg}
+ return {culture:out.culture,ranking:out.ranking,season:out.season,stage}}
+function spStoreR(){let h={};try{h=JSON.parse(localStorage.getItem("twrplan")||"{}")}catch(e){}return h&&typeof h==="object"&&!Array.isArray(h)?h:{}}
+function spStoreW(h){try{localStorage.setItem("twrplan",JSON.stringify(h))}catch(e){}}
+function spSongsFor(year){const y=+year;if(!DATA||DATA.year!==y||!DATA.meta)return null;const s=DATA.songs.filter(x=>DATA.meta[x[0]]);return s.length?s:null}
+function planGet(year){const songs=spSongsFor(year);if(!songs)return null;const y=String(+year),h=spStoreR();
+ if(h[y]&&h[y].set)return h[y].set;
+ const prev=(h[y]&&Array.isArray(h[y].prev))?h[y].prev:[],plays=(h[y]&&h[y].plays&&typeof h[y].plays==="object")?h[y].plays:{};
+ const set=planSet(songs,SP_SLOTS,{prev,plays});h[y]={set,used:[],prev,plays};spStoreW(h);return set}
+function planUse(year,pattern){const songs=spSongsFor(year);if(!songs||!SP_ORDER.includes(pattern))return null;
+ const y=String(+year),h=spStoreR();
+ if(!h[y]||!h[y].set){const set=planSet(songs,SP_SLOTS,{prev:[],plays:{}});h[y]={set,used:[],prev:[],plays:{}}}
+ const e=h[y],list=e.set[pattern]||[];
+ e.plays=e.plays||{};for(const t of list)e.plays[t]=(e.plays[t]||0)+1;
+ const used=Array.isArray(e.used)?e.used.slice():[],dup=used.includes(pattern);
+ if(!dup)used.push(pattern);
+ if(dup||SP_ORDER.every(p=>used.includes(p))){
+  const all=[...new Set(SP_ORDER.flatMap(p=>e.set[p]||[]))];
+  e.prev=all;e.set=planSet(songs,SP_SLOTS,{prev:e.prev,plays:e.plays});e.used=[]}
+ else e.used=used;
+ h[y]=e;spStoreW(h);return e.set}
+window.TWR_SONGPLAN={planSet,planGet,planUse};
 paint();spCallback();
 }
 </script>

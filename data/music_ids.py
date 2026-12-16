@@ -7,3 +7,8 @@ IDS={}
 for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ids','ids_*.json'))):
     d=json.load(open(f,encoding='utf8'))
     IDS[int(d['year'])]={t:{"youtube":v["youtube"]} for t,v in d['ids'].items() if v.get("youtube")}
+# Spotify の番号：ディレクターが Spotify で聴いて選んだ録音（台本と曲の対応表から、2026-12-16）。
+# アプリはこの番号を、曲さがし（index.html の spFind・SP_FIX）より先に使う。
+SP={1995:{"WE GOTTA POWER":"5lD87jxL8lB1pKp0G89J97","リンダリンダ":"61wJ6fNH0xRxNBihkDzDkT"}}
+for _y,_m in SP.items():
+    for _t,_id in _m.items(): IDS.setdefault(_y,{}).setdefault(_t,{})["spotify"]=_id

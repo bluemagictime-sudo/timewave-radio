@@ -37,10 +37,10 @@ songs=[
  ["シーソーゲーム 〜勇敢な恋の歌〜","Mr.Children","h"],["Hello, Again 〜昔からある場所〜","My Little Lover","h"],["奇跡の地球","桑田佳祐&Mr.Children","h"],["TOMORROW","岡本真夜","h"],
  ["ロビンソン","スピッツ","h"],["LOVE PHANTOM","B'z","h"],["CRAZY GONNA CRAZY","trf","h"],["【es】〜Theme of es〜","Mr.Children","h"],
  ["ねがい","B'z","g"],["LOVE ME, I LOVE YOU","B'z","g"],["KNOCKIN' ON YOUR DOOR","L⇔R","g"],["ら・ら・ら","大黒摩季","g"],
- ["ズルい女","シャ乱Q","g"],["GOING GOING HOME","H Jungle with t","g"],["突然","FIELD OF VIEW","g"],["まいっか","EAST END×YURI","g"],
+ ["ズルい女","シャ乱Q","g"],["GOING GOING HOME","H Jungle with t","g"],
  ["あなただけを 〜Summer Heartbreak〜","サザンオールスターズ","g"],["サンキュ.","DREAMS COME TRUE","g"],["碧いうさぎ","酒井法子","g"],["強い気持ち・強い愛","小沢健二","g"],
  ["涙がキラリ☆","スピッツ","g"],
- ["masquerade","trf","x"],["Overnight Sensation 〜時代はあなたに委ねてる〜","trf","x"],["Body Feels EXIT","安室奈美恵","x"],["Over Drive","JUDY AND MARY","x"],
+ ["masquerade","trf","x"],["Overnight Sensation 〜時代はあなたに委ねてる〜","trf","x"],["Over Drive","JUDY AND MARY","x"],
  ["Feel Like dance","globe","x"],["ガッツだぜ!!","ウルフルズ","x"]])
 
 D[1996] = dict(era="平成8年",

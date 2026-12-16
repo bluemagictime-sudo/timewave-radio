@@ -4,7 +4,7 @@ NEWS_M={1990:[1,4,6,1,11,12,10],1991:[1,6,4,4,5,11,12],1992:[3,5,7,9,6,3,4],1993
  1994:[2,9,7,10,9,10,6],1995:[1,3,4,7,4,9,11],1996:[2,1,7,2,7,4,12],1997:[4,11,11,10,12,1,8],
  1998:[2,6,4,8,10,7,10],1999:[2,9,3,9,9,12,6],2000:[7,7,9,9,8,4,12]}
 CULT_M={1990:[1,11,0,12,0],1991:[1,7,5,12,0],1992:[12,3,7,0,0],1993:[12,0,10,4,0],1994:[12,12,0,0,0],
- 1995:[12,7,10,0,7],1996:[2,11,12,4,10],1997:[7,12,4,0,10],1998:[12,2,7,0,7],1999:[3,12,0,3,7],2000:[3,12,0,1,9]}
+ 1995:[12,8,10,0,7],1996:[2,11,12,4,10],1997:[7,12,4,0,10],1998:[12,2,7,0,7],1999:[3,12,0,3,7],2000:[3,12,0,1,9]}
 # 曲がよく聴かれていた月（発売日、またはオリコン週間1位の時期から。前年発売で年明けまで続いたヒットは1）
 SONG_M={
 1990:{"おどるポンポコリン":4,"浪漫飛行":4,"今すぐKiss Me":2,"さよなら人類":5,"OH YEAH!":4,"Dear Friend":7,"情熱の薔薇":7,"真夏の果実":7,"唇から媚薬":1,"太陽のKomachi Angel":6,
@@ -22,8 +22,8 @@ SONG_M={
  "TRUE LOVE":1,"It's only love":3,"愛が生まれた日":2,"CROSS ROAD":1,"OH MY LITTLE GIRL":1,"瞳そらさないで":6,"この愛に泳ぎ疲れても":2,"がんばりましょう":9,"GAMBAらなくちゃね":3,"Wherever you are":4,
  "夏を抱きしめて":5,"Miss You":7,"こんなにそばに居るのに":8,"Tomorrow never knows":11,"春よ、来い":10,"永遠の夢に向かって":10,"Rusty Nail":7,"TRUE BLUE":9,"VIRGIN BEAT":9,"Hey Hey おおきに毎度あり":3},
 1995:{"LOVE LOVE LOVE":7,"WOW WAR TONIGHT 〜時には起こせよムーヴメント〜":3,"HELLO":2,"Tomorrow never knows":1,"シーソーゲーム 〜勇敢な恋の歌〜":8,"Hello, Again 〜昔からある場所〜":8,"奇跡の地球":1,"TOMORROW":5,"ロビンソン":4,"LOVE PHANTOM":10,
- "CRAZY GONNA CRAZY":1,"【es】〜Theme of es〜":5,"ねがい":5,"LOVE ME, I LOVE YOU":7,"KNOCKIN' ON YOUR DOOR":5,"ら・ら・ら":2,"ズルい女":5,"GOING GOING HOME":7,"突然":7,"まいっか":2,
- "あなただけを 〜Summer Heartbreak〜":7,"サンキュ.":2,"碧いうさぎ":5,"強い気持ち・強い愛":2,"涙がキラリ☆":7,"masquerade":2,"Overnight Sensation 〜時代はあなたに委ねてる〜":3,"Body Feels EXIT":10,"Over Drive":4,"Feel Like dance":8,"ガッツだぜ!!":12},
+ "CRAZY GONNA CRAZY":1,"【es】〜Theme of es〜":5,"ねがい":5,"LOVE ME, I LOVE YOU":7,"KNOCKIN' ON YOUR DOOR":5,"ら・ら・ら":2,"ズルい女":5,"GOING GOING HOME":7,
+ "あなただけを 〜Summer Heartbreak〜":7,"サンキュ.":2,"碧いうさぎ":5,"強い気持ち・強い愛":2,"涙がキラリ☆":7,"masquerade":2,"Overnight Sensation 〜時代はあなたに委ねてる〜":3,"Over Drive":4,"Feel Like dance":8,"ガッツだぜ!!":12},
 1996:{"名もなき詩":2,"DEPARTURES":1,"LA・LA・LA LOVE SONG":5,"チェリー":4,"花 -Mémento-Mori-":4,"空も飛べるはず":2,"愛の言霊 〜Spiritual Message〜":5,"I'm proud":3,"Don't wanna cry":3,"Chase the Chance":1,
  "You're my sunshine":6,"あなたに逢いたくて 〜Missing You〜":4,"アジアの純真":5,"これが私の生きる道":10,"ALICE":4,"そばかす":2,"マイ フレンド":1,"心を開いて":5,"青いイナズマ":7,"SHAKE":11,
  "涙の影":7,"あつくなれ":7,"Another Orion":9,"Is this love":9,"渚":9,"Swallowtail Butterfly 〜あいのうた〜":9,"Can't Stop Fallin' in Love":11,"Dahlia":3,"END OF SORROW":3,"マシンガンをぶっ放せ":8,"MADE IN JAPAN":2,"To Love You More":1},

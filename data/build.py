@@ -95,6 +95,9 @@ def add_fm(y,o):
         if x['t'] in f['af']:x['af']=f['af'][x['t']]
         if x['t'] in f['to']:x['to']=f['to'][x['t']]
     o['fr']=f['fr']
+    if f.get('aft'):
+        miss=[t for t in f['aft'] if t not in have];assert not miss,(y,'aft',miss)
+        o['aft']=f['aft'] # v1.68 主題歌のあとの余韻（データだけ。番組で使うのは声をそろえてから）
     if f.get('live'):o['live']=True
     o['mt']=f.get('mt',[])
     ls=o['letters']+[l for v in o.get('age',{}).get('letters',{}).values() for l in v]
@@ -144,6 +147,7 @@ for y,d in sorted(C.items()):
 
 # 番号の表記ゆれチェック：IDS の曲名が、その年の曲一覧にない場合は知らせる
 for y,m in IDS.items():
-    have={s[0] for s in json.load(open(os.path.join(YD,f'{y}.json')))['songs']}
+    o=json.load(open(os.path.join(YD,f'{y}.json'),encoding='utf8'))
+    have={s[0] for s in o['songs']+o.get('age',{}).get('songs',[])+o.get('lsongs',[])+[x['s'] for x in o.get('mt',[])]} # v1.68 子ども枠・つながり専用・音楽の話題の曲も
     for t in m:
         if t not in have: print('注意: IDS の曲名が見つかりません',y,t)

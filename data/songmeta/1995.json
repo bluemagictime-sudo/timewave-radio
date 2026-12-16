@@ -1,0 +1,419 @@
+{
+ "year": 1995,
+ "note": "1995年のふつうの曲49曲の、年間順位（rank、0は不明）・タイアップ（tie）・入れてよいパターン（pat：season 季節、ranking ランキング、culture カルチャー）。ディレクターが 2026-12-17 に決めた曲の案から作った。",
+ "songs": {
+  "LOVE LOVE LOVE": {
+   "rank": 1,
+   "tie": "ドラマ『愛していると言ってくれ』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "WOW WAR TONIGHT 〜時には起こせよムーヴメント〜": {
+   "rank": 2,
+   "tie": "『HEY!HEY!HEY! MUSIC CHAMP』テーマ（TWO MILLION MIX表記）",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "HELLO": {
+   "rank": 3,
+   "tie": "ドラマ『最高の片想い』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Tomorrow never knows": {
+   "rank": 4,
+   "tie": "ドラマ『若者のすべて』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "シーソーゲーム 〜勇敢な恋の歌〜": {
+   "rank": 5,
+   "tie": "ノンタイアップ",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "Hello, Again 〜昔からある場所〜": {
+   "rank": 6,
+   "tie": "ドラマ『終らない夏』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "奇跡の地球": {
+   "rank": 7,
+   "tie": "Act Against AIDS 1995 キャンペーンソング",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "TOMORROW": {
+   "rank": 8,
+   "tie": "ドラマ『セカンド・チャンス』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ロビンソン": {
+   "rank": 9,
+   "tie": "『今田耕司のシブヤ系うらりんご』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "LOVE PHANTOM": {
+   "rank": 10,
+   "tie": "『X-ファイル』第1シーズン主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "CRAZY GONNA CRAZY": {
+   "rank": 11,
+   "tie": "ドラマ『我慢できない!』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "【es】〜Theme of es〜": {
+   "rank": 12,
+   "tie": "映画『 Mr.Children in FILM』主題歌",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "ねがい": {
+   "rank": 13,
+   "tie": "『J-ROCK ARTIST COUNT DOWN 50』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "LOVE ME, I LOVE YOU": {
+   "rank": 14,
+   "tie": "ドラマ『外科医柊又三郎』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "KNOCKIN' ON YOUR DOOR": {
+   "rank": 16,
+   "tie": "ドラマ『僕らに愛を!』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ら・ら・ら": {
+   "rank": 17,
+   "tie": "ドラマ『味いちもんめ』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ズルい女": {
+   "rank": 19,
+   "tie": "『今田耕司のシブヤ系うらりんご』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "GOING GOING HOME": {
+   "rank": 20,
+   "tie": "『HEY!HEY!HEY! MUSIC CHAMP』テーマ",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "あなただけを 〜Summer Heartbreak〜": {
+   "rank": 25,
+   "tie": "ドラマ『いつかまた逢える』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "サンキュ.": {
+   "rank": 26,
+   "tie": "日本テレビ『それって日テレ?』キャンペーン",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "碧いうさぎ": {
+   "rank": 29,
+   "tie": "ドラマ『星の金貨』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "強い気持ち・強い愛": {
+   "rank": 92,
+   "tie": "ドラマ『部屋においでよ』主題歌",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "涙がキラリ☆": {
+   "rank": 30,
+   "tie": "『COUNT DOWN TV』オープニング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "masquerade": {
+   "rank": 15,
+   "tie": "三貴『カメリアダイヤモンド』CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Overnight Sensation 〜時代はあなたに委ねてる〜": {
+   "rank": 27,
+   "tie": "ホンダ『Live-Dio』CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Over Drive": {
+   "rank": 50,
+   "tie": "トヨタ『カローラツーリングワゴン』CM",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "Feel Like dance": {
+   "rank": 36,
+   "tie": "ドラマ『ひとりにしないで』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ガッツだぜ!!": {
+   "rank": 0,
+   "tie": "",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "旅人のうた": {
+   "rank": 28,
+   "tie": "ドラマ『家なき子2』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "春よ、来い": {
+   "rank": 49,
+   "tie": "NHK連続テレビ小説『春よ、来い』主題歌",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "晴天を誉めるなら夕暮れを待て": {
+   "rank": 40,
+   "tie": "当時のタイアップ確認できず",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "ゆずれない願い": {
+   "rank": 31,
+   "tie": "アニメ『魔法騎士レイアース』オープニング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "シングルベッド": {
+   "rank": 24,
+   "tie": "アニメ『D・N・A²』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "あなたを感じていたい": {
+   "rank": 44,
+   "tie": "NTTドコモ・ポケベル『パルフィーV』CM",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "POISON": {
+   "rank": 34,
+   "tie": "三貴『ブティックJOY』CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ゆずれない夏": {
+   "rank": 80,
+   "tie": "『CDTV』エンディング",
+   "pat": [
+    "season"
+   ]
+  },
+  "I BELIEVE": {
+   "rank": 86,
+   "tie": "ミナミCM（1996年年間38位にもランクイン）",
+   "pat": [
+    "season"
+   ]
+  },
+  "MUSIC FOR THE PEOPLE": {
+   "rank": 99,
+   "tie": "ドラマ『Vの炎』オープニング／春の高校バレー",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "SWEET PAIN": {
+   "rank": 78,
+   "tie": "TDK CM（1996年年間65位にもランクイン）",
+   "pat": [
+    "season"
+   ]
+  },
+  "Man & Woman": {
+   "rank": 32,
+   "tie": "当時のタイアップ確認できず",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "白いカイト": {
+   "rank": 67,
+   "tie": "タイレノールCM",
+   "pat": [
+    "season"
+   ]
+  },
+  "あの夏を探して": {
+   "rank": 98,
+   "tie": "ドラマ『100億の男』主題歌",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "祭りのあと": {
+   "rank": 69,
+   "tie": "ドラマ『静かなるドン』主題歌／キリンCM",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "マンピーのG★SPOT": {
+   "rank": 71,
+   "tie": "ノンタイアップ",
+   "pat": [
+    "season"
+   ]
+  },
+  "恋しさと せつなさと 心強さと": {
+   "rank": 87,
+   "tie": "映画『ストリートファイターII MOVIE』主題歌",
+   "pat": [
+    "season"
+   ]
+  },
+  "魂を抱いてくれ": {
+   "rank": 74,
+   "tie": "ドラマ『風の刑事・東京発!』主題歌",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "Joy to the love": {
+   "rank": 47,
+   "tie": "トヨタ『サイノス』CM",
+   "pat": [
+    "season",
+    "culture"
+   ]
+  },
+  "恋人たちのクリスマス": {
+   "rank": 39,
+   "tie": "ドラマ『29歳のクリスマス』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "MOTEL": {
+   "rank": 18,
+   "tie": "三貴『ブティックJOY』CM",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  }
+ }
+}

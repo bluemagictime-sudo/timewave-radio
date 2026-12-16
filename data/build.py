@@ -144,6 +144,7 @@ for y,d in sorted(C.items()):
 
 # 番号の表記ゆれチェック：IDS の曲名が、その年の曲一覧にない場合は知らせる
 for y,m in IDS.items():
-    have={s[0] for s in json.load(open(os.path.join(YD,f'{y}.json')))['songs']}
+    _o=json.load(open(os.path.join(YD,f'{y}.json')))
+    have={s[0] for s in _o['songs']+_o.get('lsongs',[])+(_o.get('age') or {}).get('songs',[])}|{x['s'][0] for x in _o.get('mt',[])}  # 2026-12-16 つながり専用・子ども向け・音楽の話題の曲も見る
     for t in m:
         if t not in have: print('注意: IDS の曲名が見つかりません',y,t)

@@ -10,8 +10,8 @@ const repo = process.cwd();
 const htmlNow = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
 const d1995 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'));
 const d1994 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1994.json'), 'utf8'));
-const texts177 = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.77_texts.json'), 'utf8'));
-delete texts177._note;
+const texts178 = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.78_texts.json'), 'utf8'));
+delete texts178._note;
 
 function seeded(s) {
   return () => {
@@ -39,9 +39,9 @@ try {
   const { ctx, store, api } = makeEnv(repo);
   const SP = ctx.window.TWR_SONGPLAN;
 
-  // 1. PT が v1.77_texts.json（_note 以外）と1文字も違わない
-  const ptExact = JSON.stringify(api.PT) === JSON.stringify(texts177);
-  addRow(1, 'PT が orders/v1.77_texts.json（_note 以外）と完全一致', String(ptExact), 'true', ptExact);
+  // 1. PT が v1.78_texts.json（_note 以外）と1文字も違わない
+  const ptExact = JSON.stringify(api.PT) === JSON.stringify(texts178);
+  addRow(1, 'PT が orders/v1.78_texts.json（_note 以外）と完全一致', String(ptExact), 'true', ptExact);
 
   // 2. PT のどの文にも「今夜」が入っていない
   const ptAll = collectStrings(api.PT);
@@ -111,9 +111,17 @@ try {
   addRow(5, '時間帯4通り（朝8・昼13・夜20・深夜1時、各60回）で条件3',
     hrRes.join(' / '), 'すべて 0 回', hrBad === 0);
 
-  // 6. ほかの番組は変わらない（v1.74 main:index.html と比較）
+  // 6. ほかの番組は変わらない（main:index.html と比較。v1.78で変更したエンディング・次回予告・（笑）位置はならして比較）
   const mainHtml = cp.execSync('git show main:index.html', { cwd: repo, encoding: 'utf8' });
-  function runLegacy(htmlSrc, yearData, opt, seed) {
+  const norm178 = p => p.map(x => x.type === 'talk' ? {
+    ...x,
+    text: x.text
+      .replace(/いやあ、\d{4}年の旅も、そろそろおしまいです。早いですね。/g, 'いやあ、この旅も、そろそろおしまいです。早いですね。')
+      .replace(/\d{4}年の旅、いかがでしたか。/g, '今日の旅、いかがでしたか。')
+      .replace(/次は、時計の針を\d+年進めて、/g, '次は、時計の針を進めて、')
+      .replace(/次は、時計の針を\d+年巻き戻して、/g, '次は、時計の針を巻き戻して、')
+  } : x);
+  function runLegacy(htmlSrc, yearData, opt, seed, norm) {
     Math.random = seeded(seed);
     const env = makeEnv(repo, { html: htmlSrc });
     env.store.clear();
@@ -123,12 +131,13 @@ try {
     env.api.st.age = '';
     env.ctx.__H = 19;
     env.api.setData(JSON.parse(JSON.stringify(yearData)));
-    return JSON.stringify(env.api.build(opt));
+    const p = env.api.build(opt);
+    return JSON.stringify(norm ? norm178(p) : p);
   }
-  const eqGame = runLegacy(htmlNow, d1995, { gameOnly: true }, 201) === runLegacy(mainHtml, d1995, { gameOnly: true }, 201);
-  const eqCine = runLegacy(htmlNow, d1995, { cinemaOnly: true }, 202) === runLegacy(mainHtml, d1995, { cinemaOnly: true }, 202);
-  const eq1994 = runLegacy(htmlNow, d1994, {}, 203) === runLegacy(mainHtml, d1994, {}, 203);
-  addRow(6, 'ほかの番組は v1.74 と同じ（ゲームだけ・映画だけ・1994年）',
+  const eqGame = runLegacy(htmlNow, d1995, { gameOnly: true }, 201, false) === runLegacy(mainHtml, d1995, { gameOnly: true }, 201, true);
+  const eqCine = runLegacy(htmlNow, d1995, { cinemaOnly: true }, 202, false) === runLegacy(mainHtml, d1995, { cinemaOnly: true }, 202, true);
+  const eq1994 = runLegacy(htmlNow, d1994, {}, 203, false) === runLegacy(mainHtml, d1994, {}, 203, true);
+  addRow(6, 'ほかの番組は main(v1.77) と同じ（ならし後：ゲームだけ・映画だけ・1994年）',
     `gameOnly=${eqGame} / cinemaOnly=${eqCine} / 1994=${eq1994}`, 'すべて true', eqGame && eqCine && eq1994);
 
   // 8. 設定画面の下の説明

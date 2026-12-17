@@ -10,7 +10,7 @@ const repo = process.cwd();
 const htmlNow = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
 const d1995 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'));
 const d1994 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1994.json'), 'utf8'));
-const textsJson = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.77_texts.json'), 'utf8'));
+const textsJson = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.78_texts.json'), 'utf8'));
 delete textsJson._note;
 
 function seeded(s) {
@@ -303,12 +303,20 @@ try {
 
   // 条件 9
   const ptExact = JSON.stringify(api.PT) === JSON.stringify(textsJson);
-  addRow(9, 'せりふ（{ } 残り0・PT と v1.77_texts.json 完全一致）',
+  addRow(9, 'せりふ（{ } 残り0・PT と v1.78_texts.json 完全一致）',
     `{}残り=${braceRemain}件 / PT一致=${ptExact}`, '残り0 かつ 完全一致', braceRemain === 0 && ptExact);
 
-  // ---- 条件 10：ほかの番組は変わらない（v1.73 main:index.html との比較）＋長さ1本化 ----
+  // ---- 条件 10：ほかの番組は変わらない（main:index.html とのならし比較）＋長さ1本化 ----
   const mainHtml = cp.execSync('git show main:index.html', { cwd: repo, encoding: 'utf8' });
-  function runLegacy(htmlSrc, yearData, opt, seed) {
+  const norm178 = p => p.map(x => x.type === 'talk' ? {
+    ...x,
+    text: x.text
+      .replace(/いやあ、\d{4}年の旅も、そろそろおしまいです。早いですね。/g, 'いやあ、この旅も、そろそろおしまいです。早いですね。')
+      .replace(/\d{4}年の旅、いかがでしたか。/g, '今日の旅、いかがでしたか。')
+      .replace(/次は、時計の針を\d+年進めて、/g, '次は、時計の針を進めて、')
+      .replace(/次は、時計の針を\d+年巻き戻して、/g, '次は、時計の針を巻き戻して、')
+  } : x);
+  function runLegacy(htmlSrc, yearData, opt, seed, norm) {
     Math.random = seeded(seed);
     const env = makeEnv(repo, { html: htmlSrc });
     env.store.clear();
@@ -318,11 +326,12 @@ try {
     env.api.st.age = '';
     env.ctx.__H = 19;
     env.api.setData(JSON.parse(JSON.stringify(yearData)));
-    return JSON.stringify(env.api.build(opt));
+    const p = env.api.build(opt);
+    return JSON.stringify(norm ? norm178(p) : p);
   }
-  const eqGame = runLegacy(htmlNow, d1995, { gameOnly: true }, 101) === runLegacy(mainHtml, d1995, { gameOnly: true }, 101);
-  const eqCine = runLegacy(htmlNow, d1995, { cinemaOnly: true }, 102) === runLegacy(mainHtml, d1995, { cinemaOnly: true }, 102);
-  const eq1994 = runLegacy(htmlNow, d1994, {}, 103) === runLegacy(mainHtml, d1994, {}, 103);
+  const eqGame = runLegacy(htmlNow, d1995, { gameOnly: true }, 101, false) === runLegacy(mainHtml, d1995, { gameOnly: true }, 101, true);
+  const eqCine = runLegacy(htmlNow, d1995, { cinemaOnly: true }, 102, false) === runLegacy(mainHtml, d1995, { cinemaOnly: true }, 102, true);
+  const eq1994 = runLegacy(htmlNow, d1994, {}, 103, false) === runLegacy(mainHtml, d1994, {}, 103, true);
 
   // 長さチェック
   const setupSec = (htmlNow.match(/<section[^>]*id="setup"[\s\S]*?<\/section>/) || [''])[0];

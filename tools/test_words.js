@@ -10,8 +10,8 @@ const repo = process.cwd();
 const htmlNow = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
 const d1995 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'));
 const d1994 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1994.json'), 'utf8'));
-const texts175 = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.75_texts.json'), 'utf8'));
-delete texts175._note;
+const texts177 = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.77_texts.json'), 'utf8'));
+delete texts177._note;
 
 function seeded(s) {
   return () => {
@@ -39,9 +39,9 @@ try {
   const { ctx, store, api } = makeEnv(repo);
   const SP = ctx.window.TWR_SONGPLAN;
 
-  // 1. PT が v1.75_texts.json（_note 以外）と1文字も違わない
-  const ptExact = JSON.stringify(api.PT) === JSON.stringify(texts175);
-  addRow(1, 'PT が orders/v1.75_texts.json（_note 以外）と完全一致', String(ptExact), 'true', ptExact);
+  // 1. PT が v1.77_texts.json（_note 以外）と1文字も違わない
+  const ptExact = JSON.stringify(api.PT) === JSON.stringify(texts177);
+  addRow(1, 'PT が orders/v1.77_texts.json（_note 以外）と完全一致', String(ptExact), 'true', ptExact);
 
   // 2. PT のどの文にも「今夜」が入っていない
   const ptAll = collectStrings(api.PT);

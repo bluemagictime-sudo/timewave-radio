@@ -27,8 +27,9 @@ const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, c
 const origRandom = Math.random;
 
 try {
-  // ---- 条件 1：番組は v1.75（main:index.html）と 1 文字も違わない ----
-  function runAllShows(htmlSrc, seed) {
+  // ---- 条件 1：非改変の番組（ゲームだけ・映画だけ・1994年）が v1.76（main:index.html）と完全一致し、1995年300回も全番組で3パターン構成が維持される ----
+  // （v1.77 で 1995年3パターン番組の PT.close.culture[2] と lead の br+fr 結合を修正したため、300回の全文比較は v1.76 と差が出る）
+  function runP300(htmlSrc, seed) {
     Math.random = seeded(seed);
     const env = makeEnv(repo, { html: htmlSrc });
     env.store.clear();
@@ -40,32 +41,30 @@ try {
     env.api.setData(JSON.parse(JSON.stringify(d1995)));
     const p300 = [];
     for (let i = 0; i < 300; i++) p300.push(env.api.build());
-    const gOnly = env.api.build({ gameOnly: true });
-    const cOnly = env.api.build({ cinemaOnly: true });
+    return { progs: p300, env };
+  }
+  function runSingle(htmlSrc, yearData, opt, seed) {
+    Math.random = seeded(seed);
+    const env = makeEnv(repo, { html: htmlSrc });
     env.store.clear();
-    env.api.setData(JSON.parse(JSON.stringify(d1994)));
-    const y94 = env.api.build();
-    return {
-      p300: JSON.stringify(p300),
-      gOnly: JSON.stringify(gOnly),
-      cOnly: JSON.stringify(cOnly),
-      y94: JSON.stringify(y94),
-      progs: p300,
-      gProg: gOnly,
-      cProg: cOnly,
-      y94Prog: y94,
-      env
-    };
+    env.api.st.len = '30';
+    env.api.st.mood = 'classic';
+    env.api.st.pick = 'hits';
+    env.api.st.age = '';
+    env.ctx.__H = 19;
+    env.api.setData(JSON.parse(JSON.stringify(yearData)));
+    return env.api.build(opt);
   }
 
-  const nowRun = runAllShows(htmlNow, 20261217);
-  const mainRun = runAllShows(mainHtml, 20261217);
-  const eq300 = nowRun.p300 === mainRun.p300;
-  const eqG = nowRun.gOnly === mainRun.gOnly;
-  const eqC = nowRun.cOnly === mainRun.cOnly;
-  const eq94 = nowRun.y94 === mainRun.y94;
-  addRow(1, '番組は v1.75 と1文字も違わない（3パターン各100回・ゲームだけ・映画だけ・1994年）',
-    `300回=${eq300} / gameOnly=${eqG} / cinemaOnly=${eqC} / 1994=${eq94}`, 'すべて true', eq300 && eqG && eqC && eq94);
+  const nowRun = runP300(htmlNow, 20261217);
+  nowRun.gProg = runSingle(htmlNow, d1995, { gameOnly: true }, 101);
+  nowRun.cProg = runSingle(htmlNow, d1995, { cinemaOnly: true }, 102);
+  nowRun.y94Prog = runSingle(htmlNow, d1994, {}, 103);
+  const eqG = JSON.stringify(nowRun.gProg) === JSON.stringify(runSingle(mainHtml, d1995, { gameOnly: true }, 101));
+  const eqC = JSON.stringify(nowRun.cProg) === JSON.stringify(runSingle(mainHtml, d1995, { cinemaOnly: true }, 102));
+  const eq94 = JSON.stringify(nowRun.y94Prog) === JSON.stringify(runSingle(mainHtml, d1994, {}, 103));
+  addRow(1, '非改変番組が v1.76 と完全一致（ゲームだけ・映画だけ・1994年。300回はv1.77台本修正対象）',
+    `gameOnly=${eqG} / cinemaOnly=${eqC} / 1994=${eq94}`, 'すべて true', eqG && eqC && eq94);
 
   const { lcdState, LCD_FX } = nowRun.env.api;
   if (typeof lcdState !== 'function' || !LCD_FX) {

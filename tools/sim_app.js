@@ -9,7 +9,7 @@ const years=fs.readdirSync(path.join(repo,'years')).filter(f=>/^\d{4}\.json$/.te
 const pick=a=>a[Math.floor(Math.random()*a.length)];const res={};
 for(const y of years){const d=JSON.parse(fs.readFileSync(path.join(repo,'years',y+'.json')));d.voice=null;d.oc={};
  for(const ag of d.age?[null,3,9,14,17,30]:[null]){store.clear();const key=y+(ag==null?'':' '+ag+'歳');const cnt={},prev=[];let rep=0,dupA=0;
-  for(let i=0;i<N;i++){Object.assign(api.st,{len:pick(['15','30','30','60']),mood:pick(['classic','night','bright','auto']),pick:pick(['hits','hidden','mix']),age:ag==null?'':String(ag+(CY-y))});
+  for(let i=0;i<N;i++){Object.assign(api.st,{len:'30',mood:pick(['classic','night','bright','auto']),pick:pick(['hits','hidden','mix']),age:ag==null?'':String(ag+(CY-y))});
    ctx.__H=pick([7,12,19,1]);api.setData(JSON.parse(JSON.stringify(d)));
    const ms=api.build().filter(x=>x.type==='music'&&!x.song.gm&&!x.song.cm);const u=new Set(ms.map(x=>x.song[0]));
    u.forEach(s=>cnt[s]=(cnt[s]||0)+1);rep+=[...u].filter(s=>prev.includes(s)).length;prev.length=0;prev.push(...u);const as=ms.map(x=>x.song[1]);dupA+=as.length-new Set(as).size}

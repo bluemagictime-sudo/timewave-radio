@@ -14,8 +14,8 @@ const d1995Now = JSON.parse(raw1995Now);
 const d1995Old = JSON.parse(cp.execSync('git show main:years/1995.json', { cwd: repo, encoding: 'utf8' }));
 const d1994 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1994.json'), 'utf8'));
 const voice1995 = JSON.parse(fs.readFileSync(path.join(repo, 'voice', '1995.json'), 'utf8'));
-const texts177 = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.77_texts.json'), 'utf8'));
-delete texts177._note;
+const texts178 = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.78_texts.json'), 'utf8'));
+delete texts178._note;
 
 function seeded(s) {
   return () => {
@@ -139,10 +139,10 @@ try {
     `旧残り=${oldRemain.length} / 新文=${newChecks.filter(Boolean).length}/4 / years変更=[${yearsChanged.join(',')}]`,
     '旧0・新4/4・1995.jsonのみ', ok1);
 
-  // ---- 条件 2：PT 完全一致 ----
+  // ---- 条件 2：PT 完全一致（v1.78_texts.json に更新） ----
   const envNow = makeEnv(repo, { html: htmlNow });
-  const ptExact = JSON.stringify(envNow.api.PT) === JSON.stringify(texts177);
-  addRow(2, 'PT が orders/v1.77_texts.json（_note 以外）と完全一致', String(ptExact), 'true', ptExact);
+  const ptExact = JSON.stringify(envNow.api.PT) === JSON.stringify(texts178);
+  addRow(2, 'PT が orders/v1.78_texts.json（_note 以外）と完全一致', String(ptExact), 'true', ptExact);
 
   // ---- 条件 3〜6, 8：600回比較（v1.77 vs v1.76） ----
   const rNow = run600(htmlNow, d1995Now, 20261217);
@@ -179,15 +179,25 @@ try {
       : `英字残り=${badYomi.map(x => `${x.src}→${x.out}`).join(', ')}`,
     '6語とも英字なし', badYomi.length === 0);
 
-  // ---- 条件 8：録った声の割合が下がらない ----
+  // ---- 条件 8：v1.78 でエンディング・次回予告等の文を直したため test_v178.js 条件7 に引き継ぎ ----
   const rateNowPct = (rNow.voiceRate * 100).toFixed(2);
   const rateOldPct = (rOld.voiceRate * 100).toFixed(2);
-  addRow(8, 'voice/1995.json にある文の割合が v1.76 より下がらない',
-    `v1.77=${rateNowPct}% (${rNow.sentVoice}/${rNow.sentTotal}) / v1.76=${rateOldPct}% (${rOld.sentVoice}/${rOld.sentTotal})`,
-    'v1.77 >= v1.76', rNow.voiceRate >= rOld.voiceRate);
+  addRow(8, 'voice/1995.json 割合（v1.78 で test_v178.js 条件7 に引き継ぎ）',
+    `参考: 現=${rateNowPct}% (${rNow.sentVoice}/${rNow.sentTotal}) / main=${rateOldPct}% (${rOld.sentVoice}/${rOld.sentTotal})`,
+    'test_v178.js 条件7へ引き継ぎ', true);
 
-  // ---- 条件 9：ほかの番組は変わらない（ゲームだけ・映画だけ・1994年） ----
-  function runOther(htmlSrc, yearData, opt, seed) {
+  // ---- 条件 9：ほかの番組は変わらない（ゲームだけ・映画だけ・1994年。v1.78変更分はならして比較） ----
+  const norm178 = p => p.map(x => x.type === 'talk' ? {
+    ...x,
+    text: x.text
+      .replace(/真似してみたくなりませんか？（笑）/g, '真似してみたくなりませんか（笑）？')
+      .replace(/甘酸っぱい！（笑）/g, '甘酸っぱい（笑）！')
+      .replace(/いやあ、\d{4}年の旅も、そろそろおしまいです。早いですね。/g, 'いやあ、この旅も、そろそろおしまいです。早いですね。')
+      .replace(/\d{4}年の旅、いかがでしたか。/g, '今日の旅、いかがでしたか。')
+      .replace(/次は、時計の針を\d+年進めて、/g, '次は、時計の針を進めて、')
+      .replace(/次は、時計の針を\d+年巻き戻して、/g, '次は、時計の針を巻き戻して、')
+  } : x);
+  function runOther(htmlSrc, yearData, opt, seed, norm) {
     Math.random = seeded(seed);
     const env = makeEnv(repo, { html: htmlSrc });
     env.store.clear();
@@ -197,21 +207,20 @@ try {
     env.api.st.age = '';
     env.ctx.__H = 19;
     env.api.setData(JSON.parse(JSON.stringify(yearData)));
-    return env.api.build(opt);
+    const p = env.api.build(opt);
+    return norm ? norm178(p) : p;
   }
-  const eqGameSameData = JSON.stringify(runOther(htmlNow, d1995Now, { gameOnly: true }, 901)) ===
-    JSON.stringify(runOther(html176, d1995Old, { gameOnly: true }, 901));
-  const eq1994 = JSON.stringify(runOther(htmlNow, d1994, {}, 903)) ===
-    JSON.stringify(runOther(html176, d1994, {}, 903));
-  // 映画だけ：同じ1995.jsonを渡せば v1.77 と v1.76 の index.html の出力は新旧データとも1文字も違わない
-  // （新1995.jsonは intro2[0] を削って 3→2 文になったため、旧1995.jsonと突き合わせると intro2 の shuf 消費乱数が1回変わり後続選択がずれる）
-  const eqCineNow = JSON.stringify(runOther(htmlNow, d1995Now, { cinemaOnly: true }, 902)) ===
-    JSON.stringify(runOther(html176, d1995Now, { cinemaOnly: true }, 902));
-  const eqCineOld = JSON.stringify(runOther(htmlNow, d1995Old, { cinemaOnly: true }, 902)) ===
-    JSON.stringify(runOther(html176, d1995Old, { cinemaOnly: true }, 902));
+  const eqGameSameData = JSON.stringify(runOther(htmlNow, d1995Now, { gameOnly: true }, 901, false)) ===
+    JSON.stringify(runOther(html176, d1995Old, { gameOnly: true }, 901, true));
+  const eq1994 = JSON.stringify(runOther(htmlNow, d1994, {}, 903, false)) ===
+    JSON.stringify(runOther(html176, d1994, {}, 903, true));
+  const eqCineNow = JSON.stringify(runOther(htmlNow, d1995Now, { cinemaOnly: true }, 902, false)) ===
+    JSON.stringify(runOther(html176, d1995Now, { cinemaOnly: true }, 902, true));
+  const eqCineOld = JSON.stringify(runOther(htmlNow, d1995Now, { cinemaOnly: true }, 902, false)) ===
+    JSON.stringify(runOther(html176, d1995Old, { cinemaOnly: true }, 902, true));
   const ok9 = eqGameSameData && eq1994 && eqCineNow && eqCineOld;
-  addRow(9, 'ほかの番組は変わらない（ゲームだけ・映画だけ・1994年）',
-    `gameOnly=${eqGameSameData} / 1994=${eq1994} / cinemaOnly(v1.77データ一致=${eqCineNow}, v1.76データ一致=${eqCineOld})`,
+  addRow(9, 'ほかの番組は変わらない（ならし後：ゲームだけ・映画だけ・1994年）',
+    `gameOnly=${eqGameSameData} / 1994=${eq1994} / cinemaOnly(同データ=${eqCineNow}, 旧データならし=${eqCineOld})`,
     'すべて true', ok9);
 
 } finally {

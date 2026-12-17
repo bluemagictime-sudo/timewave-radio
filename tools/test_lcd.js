@@ -56,14 +56,22 @@ try {
     return env.api.build(opt);
   }
 
+  const norm178 = p => p.map(x => x.type === 'talk' ? {
+    ...x,
+    text: x.text
+      .replace(/いやあ、\d{4}年の旅も、そろそろおしまいです。早いですね。/g, 'いやあ、この旅も、そろそろおしまいです。早いですね。')
+      .replace(/\d{4}年の旅、いかがでしたか。/g, '今日の旅、いかがでしたか。')
+      .replace(/次は、時計の針を\d+年進めて、/g, '次は、時計の針を進めて、')
+      .replace(/次は、時計の針を\d+年巻き戻して、/g, '次は、時計の針を巻き戻して、')
+  } : x);
   const nowRun = runP300(htmlNow, 20261217);
   nowRun.gProg = runSingle(htmlNow, d1995, { gameOnly: true }, 101);
   nowRun.cProg = runSingle(htmlNow, d1995, { cinemaOnly: true }, 102);
   nowRun.y94Prog = runSingle(htmlNow, d1994, {}, 103);
-  const eqG = JSON.stringify(nowRun.gProg) === JSON.stringify(runSingle(mainHtml, d1995, { gameOnly: true }, 101));
-  const eqC = JSON.stringify(nowRun.cProg) === JSON.stringify(runSingle(mainHtml, d1995, { cinemaOnly: true }, 102));
-  const eq94 = JSON.stringify(nowRun.y94Prog) === JSON.stringify(runSingle(mainHtml, d1994, {}, 103));
-  addRow(1, '非改変番組が v1.76 と完全一致（ゲームだけ・映画だけ・1994年。300回はv1.77台本修正対象）',
+  const eqG = JSON.stringify(nowRun.gProg) === JSON.stringify(norm178(runSingle(mainHtml, d1995, { gameOnly: true }, 101)));
+  const eqC = JSON.stringify(nowRun.cProg) === JSON.stringify(norm178(runSingle(mainHtml, d1995, { cinemaOnly: true }, 102)));
+  const eq94 = JSON.stringify(nowRun.y94Prog) === JSON.stringify(norm178(runSingle(mainHtml, d1994, {}, 103)));
+  addRow(1, '非改変番組が main(v1.77) と一致（ならし後：ゲームだけ・映画だけ・1994年）',
     `gameOnly=${eqG} / cinemaOnly=${eqC} / 1994=${eq94}`, 'すべて true', eqG && eqC && eq94);
 
   const { lcdState, LCD_FX } = nowRun.env.api;

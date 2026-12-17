@@ -6,7 +6,7 @@ function makeEnv(repo,opt={}){
   let src=html.slice(s+1,e).join('\n');
   src=src.replace('const tod=()=>{const h=new Date().getHours()','const tod=()=>{const h=(globalThis.__H??new Date().getHours())');
   const i=src.lastIndexOf('paint();spCallback();');
-  src=src.slice(0,i)+'globalThis.__api={build,st,paint,script,PITCH,RECAP,PT:typeof PT!=="undefined"?PT:null,SP_SLOTS:typeof SP_SLOTS!=="undefined"?SP_SLOTS:null,lcdState:typeof lcdState!=="undefined"?lcdState:null,LCD_FX:typeof LCD_FX!=="undefined"?LCD_FX:null,setJingleOn:v=>{jOn=!!v},setData:d=>{DATA=d},get DATA(){return DATA}};'+src.slice(i);
+  src=src.slice(0,i)+'globalThis.__api={build,st,paint,script,PITCH,RECAP,PT:typeof PT!=="undefined"?PT:null,SP_SLOTS:typeof SP_SLOTS!=="undefined"?SP_SLOTS:null,lcdState:typeof lcdState!=="undefined"?lcdState:null,LCD_FX:typeof LCD_FX!=="undefined"?LCD_FX:null,yomi:typeof yomi!=="undefined"?yomi:null,parts:typeof parts!=="undefined"?parts:null,setJingleOn:v=>{jOn=!!v},setData:d=>{DATA=d},get DATA(){return DATA}};'+src.slice(i);
   const any=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'' :k==='length'?0:k==='then'?undefined:any,apply:()=>any,construct:()=>any,set:()=>true});
   const win=new Proxy({},{get:(t,k)=>k in t?t[k]:any,set:(t,k,v)=>{t[k]=v;return true}});
   const store=new Map(Object.entries(opt.initStore||{}));

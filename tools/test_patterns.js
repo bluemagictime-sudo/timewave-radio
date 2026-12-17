@@ -10,7 +10,7 @@ const repo = process.cwd();
 const htmlNow = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
 const d1995 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'));
 const d1994 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1994.json'), 'utf8'));
-const textsJson = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.74_texts.json'), 'utf8'));
+const textsJson = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.75_texts.json'), 'utf8'));
 delete textsJson._note;
 
 function seeded(s) {
@@ -303,7 +303,7 @@ try {
 
   // 条件 9
   const ptExact = JSON.stringify(api.PT) === JSON.stringify(textsJson);
-  addRow(9, 'せりふ（{ } 残り0・PT と v1.74_texts.json 完全一致）',
+  addRow(9, 'せりふ（{ } 残り0・PT と v1.75_texts.json 完全一致）',
     `{}残り=${braceRemain}件 / PT一致=${ptExact}`, '残り0 かつ 完全一致', braceRemain === 0 && ptExact);
 
   // ---- 条件 10：ほかの番組は変わらない（v1.73 main:index.html との比較）＋長さ1本化 ----

@@ -24,11 +24,7 @@ function seeded(s) {
 
 const SEA_MO = { 冬: [1, 2], 春: [3, 4, 5], 夏: [6, 7, 8], 秋: [9, 10, 11], 暮: [11, 12] };
 const ORDER = ['culture', 'ranking', 'season'];
-const SLOTS_8 = [
-  { sea: '冬', end: false }, { sea: '春', end: false }, { sea: '夏', end: false }, { sea: '夏', end: false },
-  { sea: '秋', end: false }, { sea: '秋', end: false }, { sea: '暮', end: false }, { sea: '暮', end: true }
-];
-const SLOTS = { culture: SLOTS_8, ranking: SLOTS_8, season: SLOTS_8 };
+const SLOTS = api.SP_SLOTS;
 
 const workOf = m => {
   const t = (m && m.tie) || '';
@@ -128,7 +124,7 @@ try {
     const r24 = SP.planSet(songs24, SLOTS, { prev: prev24, plays: plays24 });
     const all24 = new Set();
     for (const p of ORDER) {
-      if (!Array.isArray(r24[p]) || r24[p].length !== 8) sets24Ok = false;
+      if (!Array.isArray(r24[p]) || r24[p].length !== SLOTS[p].length) sets24Ok = false;
       stage5Total += (r24.stage[p][4] || 0);
       r24[p].forEach(t => { all24.add(t); plays24[t] = (plays24[t] || 0) + 1; });
     }

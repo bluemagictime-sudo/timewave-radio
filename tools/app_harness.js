@@ -1,15 +1,15 @@
 /* index.html の build()（番組の組み立て）を、ブラウザなしで node で動かすための偽の画面。tools/sim_app.js が使う */
 const fs=require('fs'),vm=require('vm'),path=require('path');
-function makeEnv(repo){
-  const html=fs.readFileSync(path.join(repo,'index.html'),'utf8').split('\n');
+function makeEnv(repo,opt={}){
+  const html=(opt.html!=null?opt.html:fs.readFileSync(path.join(repo,'index.html'),'utf8')).split('\n');
   const s=html.findIndex(l=>l.trim()==='<script>'),e=html.map(l=>l.trim()).lastIndexOf('</script>');
   let src=html.slice(s+1,e).join('\n');
   src=src.replace('const tod=()=>{const h=new Date().getHours()','const tod=()=>{const h=(globalThis.__H??new Date().getHours())');
   const i=src.lastIndexOf('paint();spCallback();');
-  src=src.slice(0,i)+'globalThis.__api={build,st,setData:d=>{DATA=d},get DATA(){return DATA}};'+src.slice(i);
+  src=src.slice(0,i)+'globalThis.__api={build,st,paint,script,PT:typeof PT!=="undefined"?PT:null,SP_SLOTS:typeof SP_SLOTS!=="undefined"?SP_SLOTS:null,setData:d=>{DATA=d},get DATA(){return DATA}};'+src.slice(i);
   const any=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'' :k==='length'?0:k==='then'?undefined:any,apply:()=>any,construct:()=>any,set:()=>true});
   const win=new Proxy({},{get:(t,k)=>k in t?t[k]:any,set:(t,k,v)=>{t[k]=v;return true}});
-  const store=new Map();
+  const store=new Map(Object.entries(opt.initStore||{}));
   const ls={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k),clear:()=>store.clear()};
   const ctx={console,Math,JSON,Date,Promise,Object,Array,Set,Map,String,Number,Boolean,RegExp,Error,parseInt,parseFloat,isNaN,Symbol,Proxy,Reflect,Intl,
     document:any,window:win,navigator:{},location:any,localStorage:ls,sessionStorage:ls,fetch:()=>new Promise(()=>{}),

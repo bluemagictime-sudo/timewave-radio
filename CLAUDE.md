@@ -1,9 +1,9 @@
 # TIME WAVE RADIO 引き継ぎノート（短い版）
 
-新しい Claude はこれを最初に読む。**毎回守る決まりと、いまの形だけ**を書く。経緯は `HISTORY.md`、直近の引き継ぎは `handoff/`、昔の長いノートは `docs/old/`。食い違うときは main のファイルと `HISTORY.md` が正。
+新しい Claude はこれを最初に読む。**毎回守る決まりと、いまの形だけ**を書く。経緯は `HISTORY.md`、直近の引き継ぎは `handoff/`、昔のノート・経緯・試作は `docs/old/`。食い違うときは main のファイルと `HISTORY.md` が正。
 このファイルは短く保つ（目安10KB）。版ごとの話はここに書かず HISTORY.md に足す。
 
-最終更新：2026-12-18（main＝アプリ v1.79、声を API で作る分担を追記）
+最終更新：2026-12-19（main＝アプリ v1.83、ファイルを整理）
 
 ## 概要
 - 選んだ年（いまは1990〜2005年）の「その年の日本のFM番組」を自動で組み立てて流すウェブアプリ。DJ が当時の話題を話し、その年のヒット曲を Spotify で流す。作り込みは1995年がいちばん進んでいる。
@@ -20,11 +20,11 @@
 - やりとりは日本語。報告は「①完了したこと ②開くURL ③次の指示候補」。はい／いいえ・番号で答えられる確認は、選べるボタン（カード）で聞く。
 - 時間のかかる作業は、始めと途中で所要時間の目安を一言。
 - 指示書の流れは `orders/README.md`。Antigravity に貼る一言は、**指示書が main に入ったあとに**コードブロックで出す。
-- PR：claude.ai の TIME WAVE RADIO プロジェクトでは「確認なしでマージまで進め、終わったら報告」（ディレクター決定）。Claude Duet でも 2026-12-17 にマサヤさんが確認なしでマージまで進める形を選んだ。ほかのアプリで続けるときは、同じでよいか最初に聞く。
+- PR は確認なしで main へのマージまで進め、終わったら報告する（ディレクター決定。claude.ai のプロジェクトでも Claude Duet でも同じ）。ほかのアプリで続けるときは、同じでよいか最初に聞く。
 - 版を上げたら3か所（index.html の `id=appv`・`APP_V`、`version.json`）をそろえる。文書や音だけの変更は版を上げない。始めるときに main の `version.json` を見て番号を決める。
 - 新しい音は、加工済みのサンプルを試聴してもらってから組み込む。
-- **声（ElevenLabs）は API で作る**（コネクター〈MCP〉より約2割安い。マサヤさんの決定 2026-12-18）。Claude Duet にはキーを置けないので、Claude が文の一覧（読みを当てた `send` つき）と指示書を作り、PC の Antigravity が `node tools/make_voice_api.js 一覧.json 出力フォルダ` を動かす（キーは PC の環境変数 `ELEVENLABS_API_KEY`）。claude.ai でキーがあるときは Claude が同じスクリプトを動かしてよい。どちらでも、読みの準備・文字起こしの点検・大きさの調整・目録づくりは Claude。クレジットを使う前に文の数と量を伝えて OK をもらう。
-- **秘密は置かない**（リポジトリは公開）。ElevenLabs の API キーは環境変数 `ELEVENLABS_API_KEY` などで持つ。Spotify の Client Secret は使わない。
+- **声（ElevenLabs）は API で作る**（コネクター〈MCP〉より約2割安い。2026-12-18 決定）。Claude が文の一覧（読みを当てた `send` つき）と指示書を作り、PC の Antigravity が `node tools/make_voice_api.js 一覧.json 出力フォルダ` を動かす（キーは PC の環境変数 `ELEVENLABS_API_KEY`。キーのある環境なら Claude が動かしてよい）。読みの準備・文字起こしの点検・大きさの調整・目録づくりは Claude。クレジットを使う前に文の数と量を伝えて OK をもらう。
+- **秘密は置かない**（リポジトリは公開。API キーは環境変数で持つ。Spotify の Client Secret は使わない）。
 - 歌詞は台本に入れない。史実は確かめてから使う。実際の悲しい出来事には架空のお便りで触れない。各サービスの規約を破らない（Spotify の曲の上に声・ジングルを重ねない）。
 
 ## 声の読み・アクセントの直し方（声の作業すべて）
@@ -36,7 +36,7 @@
 
 ## 番組の形（いま）
 - **DJ：藍沢 真琴**（画面は漢字、台本の名乗りは「あいざわ まこと」）。
-- **声**：ElevenLabs の **Miki**（`DpPUi15aFdxHd3pJG2EF`、eleven_v4、ja、API で1文ずつ）。共通の目録 `voice/common.json`＋`voice/common/番号.m4a`（汎用せりふ625文＋v1.80 で足した74文）と、1995年の目録 `voice/1995.json`（v1.80 から Miki、832文）。アプリは年の目録→共通の目録の順に引き、**番組の中の話す人は1人にそろえる**（目録の `voice` が同じものだけ使う）。1995年は話す文がほぼ全部 Miki、ほかの年は約3割（残りはブラウザの声）。声は PC の Antigravity が `tools/make_voice_api.js` で作り、Claude が点検して目録にする（1995年は `tools/make_1995_voice.js`、共通は `tools/make_common_voice.js`）。英語の曲名は「発音のよいDJ」として残す（2026-12-18 マサヤさん）。作り方は `materials/README.md`。
+- **声**：ElevenLabs の **Miki**（`DpPUi15aFdxHd3pJG2EF`、eleven_v4、ja、API で1文ずつ）。共通の目録 `voice/common.json`＋`voice/common/番号.m4a`（汎用せりふ625文＋v1.80 で足した74文）と、1995年の目録 `voice/1995.json`（v1.80 から Miki、832文）。アプリは年の目録→共通の目録の順に引き、**番組の中の話す人は1人にそろえる**（目録の `voice` が同じものだけ使う）。1995年は話す文がほぼ全部 Miki、ほかの年は約3割（残りはブラウザの声）。目録を作るのは `tools/make_1995_voice.js`・`tools/make_common_voice.js`。英語の曲名は「発音のよいDJ」として残す（2026-12-18 マサヤさん）。作り方は `materials/README.md`。
 - **局の声（タイトルコール）**：Parker（英語、`Dnd9VXpAjEGXiRGBf1O6`）、FMラジオ風＋コーナーごとの響き。`jingles/theme/`、作り方 `tools/make_jingles_parker.py`。
 - **番組の長さはレギュラー1本**（ショート・ロングはなし）。
 - **3パターン**（曲の情報 `data/songmeta/年.json` がある年だけ。いまは1995年）：1 春夏秋冬 → 2 ランキング → 3 カルチャー を順に回す。どれも9コーナーで、液晶の数字が 09→00（00 は「周波数がずれる」演出）。1組の曲は 8・9・7 の24曲で重ならない。ベスト3は4テーマ。ほかの年は前からの季節の構成。
@@ -48,8 +48,8 @@
 - `index.html`：アプリ全部（`build()`、選曲 `TWR_SONGPLAN`、せりふ `PT`、読み方 `YOMI`）。`version.json`：版。
 - `data/*.py` → `python3 data/build.py` → `years/年.json`（データを直したら必ず作り直す。使い方 `data/README.md`）。曲の番号 `data/music_ids.py`、話題と曲のつながり `data/links.py`。
 - `voice/年.json`＋`voice/年/番号.m4a`：年の声。`voice/common.json`＋`voice/common/`：どの年でも使う声（Miki）。`jingles/`：ジングル・BGM（iPhone 用は `*_bed_long.mp3`、大きさ違い `_s`・`_l`）。
-- `orders/`：指示書。`tools/`：node のテストと番組を何百本も組み立てる試験（`sim_app.js`・`app_harness.js`・`test_*.js`）。
-- `materials/`：アプリにまだつないでいない声の材料と、1995年の全文の一覧。
+- `orders/`：指示書（終わったものは `orders/old/`）。`tools/`：node のテストと番組を何百本も組み立てる試験（`sim_app.js`・`app_harness.js`・`test_*.js`）。
+- `materials/`：声・CM などの材料（元の音、文の一覧、作り方の README）。アプリは読まない。`docs/old/`：古いノート・経緯・試作。
 - Spotify：ディレクターの Premium、開発モード。Client ID `c07b7356aaa34a749f69ffb1e9abb812`（公開してよい番号）。トーク中などは無音の曲で Spotify を眠らせない。
 
 ## ほかの年に広げるとき（要点。細部は `docs/old/CLAUDE_2026-12-13.md` の同じ節）

@@ -17,8 +17,6 @@
 | cinema.py | シネマ・セレクト（映画ごとの余韻の3文 a を含む） |
 | music_ids.py, ids/ | 曲のサービス別番号 |
 | build.py | 上の全部から years/年.json を作る |
-| make_voice_list.js | 声を作る文の一覧（`global.JSTYLE="theme"` を先に入れて動かす） |
-| split_voice.py | 声の wav を1文ずつの m4a に切り分ける |
 
 ## まとめたときの元
 - 資料置き場 dup-check-v153/data（v1.55 時点の一式）

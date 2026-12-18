@@ -21,7 +21,7 @@
 - `POST https://api.elevenlabs.io/v1/text-to-speech/DpPUi15aFdxHd3pJG2EF?output_format=mp3_44100_128`
 - 本文 `{"text": 渡す文, "model_id": "eleven_v4", "language_code": "ja"}`、ヘッダー `xi-api-key`（キーは環境変数 `ELEVENLABS_API_KEY` などで持つ。リポジトリに書かない）
 - 1文ずつ作る。使ったクレジットは応答ヘッダー `character-cost` に出る（1文 平均およそ19）
-- **動かすのは `tools/make_voice_api.js`**（2026-12-18 から）。`node tools/make_voice_api.js 一覧.json 出力フォルダ [--only 番号,…] [--max-credits 数]`。一覧は `[{id, text, send}]`、出力は `番号.mp3` と `map.json`（`{text, send, cost}`）。止まっても続きから作れる。Claude Duet ではキーを置けないので、PC の Antigravity が動かす（指示書の見本 `orders/v1.79_voice1995_make.md`）。コネクター（MCP）は約2割高いので使わない
+- **動かすのは `tools/make_voice_api.js`**（2026-12-18 から）。`node tools/make_voice_api.js 一覧.json 出力フォルダ [--only 番号,…] [--max-credits 数]`。一覧は `[{id, text, send}]`、出力は `番号.mp3` と `map.json`（`{text, send, cost}`）。止まっても続きから作れる。Claude Duet ではキーを置けないので、PC の Antigravity が動かす（指示書の見本 `orders/old/v1.79_voice1995_make.md`）。コネクター（MCP）は約2割高いので使わない
 - 渡す文 = 台本の文 → `yomi()` → 基本辞書（`el_dict.json`）。数字は文の中で読み方をつけてひらがなにする（`voice-generic/README.md` の③）
 
 ## アプリへのつなぎ方（v1.79 で入った）

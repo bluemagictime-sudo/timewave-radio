@@ -1,13 +1,16 @@
 /* 1995年の声の目録 voice/1995.json と voice/1995/番号.m4a を Miki の声で作り直す（v1.80、Claude、2026-12-18）
    使い方：リポジトリのいちばん上で  node tools/make_1995_voice.js   （ffmpeg が要る）
    元の声：materials/voice-1995/v1（903文）と v2（作り直した17文）の mp3。一覧は materials/voice-1995/lines.json（to=1995 は年の目録、to=common は共通の目録へ足す）。
-   - v2 を使う文は、ディレクターが聴き比べで選んだものだけ（下の NEW）。ほかは v1。
+   - v2 を使う文は、ディレクターが聴き比べで選んだものだけ（下の NEW）。つないだ声（splice/）と書き方を変えた声（v3/）は PICK。ほかは v1。
+   - 何度動かしてもよい（共通の目録に同じ番号で入っている文は作り直すだけ）。
    - 冒頭の呼びかけ（COLD）は年の目録だけを見るので、共通の目録の同じ文の音を年の目録にも写す。
    - 見出し・音の形・大きさは tools/make_common_voice.js と同じ（yomi() の見出し、m4a、-16 LUFS・-1.5 dBTP）。 */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 const repo=process.cwd();const {makeEnv}=require(path.join(repo,'tools','app_harness.js'));
 const {api}=makeEnv(repo);
 const NEW=new Set(['y5_073','y5_332','y5_605','y5_654','y5_179','y5_559','y5_744','y5_675']);
+// 2026-12-18：ディレクターが選んだ、ほかの文の声の一部をつないだ声（splice/）と、書き方を変えて作り直した声（v3/）。NEW より優先
+const PICK={y5_073:'splice/y5_073.mp3',y5_761:'splice/y5_761.mp3',y5_652:'v3/y5_652_kanji.mp3'};
 const COLD=["あの頃の空気を、もう一度。","あの頃の街へ、ダイヤルを合わせます。","もう一度、あの季節へ。"];
 const src=path.join(repo,'materials','voice-1995');
 const L=JSON.parse(fs.readFileSync(path.join(src,'lines.json'),'utf8'));
@@ -26,12 +29,13 @@ const com=JSON.parse(fs.readFileSync(path.join(repo,'voice','common.json'),'utf8
 let ny=0,nc=0;
 for(const x of L){
   const key=api.yomi(x.text).trim();
-  const mp3=path.join(src,NEW.has(x.id)?'v2':'v1',x.id+'.mp3');
+  const mp3=PICK[x.id]?path.join(src,PICK[x.id]):path.join(src,NEW.has(x.id)?'v2':'v1',x.id+'.mp3');
   if(x.to==='1995'){
     if(ymap[key]!=null)throw new Error('年の目録で見出しが重なった: '+key);
     ymap[key]=x.id;enc(mp3,path.join(ydir,x.id+'.m4a'));ny++;
   }else if(x.to==='common'){
-    if(com.map[key]!=null)throw new Error('共通の目録にもうある: '+key);
+    // 2回目からは、同じ番号で入っていれば作り直す（別の番号で入っていたら止める）
+    if(com.map[key]!=null&&com.map[key]!==x.id)throw new Error('共通の目録にもうある: '+key);
     com.map[key]=x.id;enc(mp3,path.join(repo,'voice','common',x.id+'.m4a'));nc++;
   }
 }

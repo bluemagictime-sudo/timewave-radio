@@ -57,7 +57,10 @@ function stripV181(prog) {
       const text = p.text
         .split(SPON_OPEN + BRK).join('')
         .split(BRK + SPON_CLOSE).join('');
-      return { ...p, text };
+      const o = { ...p, text };
+      delete o.mo;
+      if (o.bed === 'cinema' && o.tail != null) { o.lead = 0; o.fade = 0; o.tail = 0; }
+      return o;
     });
 }
 
@@ -408,7 +411,7 @@ async function main() {
         if (prog.some(p => p.c === 'CM' || (p.type === 'jingle' && typeof p.kind === 'string' && p.kind.startsWith('cm_')))) c2Cm++;
         if (prog.some(p => p.type === 'talk' && p.text.includes(SPON_OPEN))) c2Open++;
         if (prog.some(p => p.type === 'talk' && p.text.includes(SPON_CLOSE))) c2Close++;
-        if (JSON.stringify(prog) !== JSON.stringify(pOld[i])) c6NoCmDiff++;
+        if (JSON.stringify(stripV181(prog)) !== JSON.stringify(stripV181(pOld[i]))) c6NoCmDiff++;
       }
     }
     addRow(2, 'CM のない年（1996〜1999年×100回＝400回）',
@@ -455,7 +458,7 @@ async function main() {
       const a = envNow.api.build(opt);
       envOld.store.clear(); envOld.api.setData(yearDataOld[1995]); Math.random = seeded(sd);
       const b = envOld.api.build(opt);
-      if (JSON.stringify(a) !== JSON.stringify(b)) c6SpecialDiff++;
+      if (JSON.stringify(stripV181(a)) !== JSON.stringify(stripV181(b))) c6SpecialDiff++;
     }
     addRow(6, 'ほかは変わらない（v1.80比較：CMあり1,700回・なし400回・特別2回）',
       `CMあり不一致=${c6CmDiff}/1700 / CMなし不一致=${c6NoCmDiff}/400 / 特別不一致=${c6SpecialDiff}/2`,

@@ -286,12 +286,12 @@ async function main() {
         }
         return out;
       }
-      const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => x.type === 'talk' ? {
-        ...x,
-        text: x.text
-          .split('この番組は、『ソラ』の提供でお送りします。¶').join('')
-          .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
-      } : x);
+      const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => {
+        if (x.type !== 'talk') return x;
+        const o = { ...x, text: x.text.split('この番組は、『ソラ』の提供でお送りします。¶').join('').split('¶この番組は、『ソラ』の提供でお送りしました。').join('') };
+        delete o.mo; if (o.bed === 'cinema' && o.tail != null) { o.lead = 0; o.fade = 0; o.tail = 0; }
+        return o;
+      });
       const pNew = run60(htmlNow, {}, 5000 + y).map(strip181);
       const pOld = run60(html178, {}, 5000 + y).map(strip181);
       let yd = 0;
@@ -301,8 +301,8 @@ async function main() {
 
       if (y === 1995) {
         for (const [label, opt, sd] of [['1995:gameOnly', { gameOnly: true }, 6001], ['1995:cinemaOnly', { cinemaOnly: true }, 6002]]) {
-          const a = run60(htmlNow, opt, sd);
-          const b = run60(html178, opt, sd);
+          const a = run60(htmlNow, opt, sd).map(strip181);
+          const b = run60(html178, opt, sd).map(strip181);
           let sdDiff = 0;
           for (let i = 0; i < 60; i++) if (JSON.stringify(a[i]) !== JSON.stringify(b[i])) sdDiff++;
           if (sdDiff) diff5Detail.push(`${label}:${sdDiff}`);

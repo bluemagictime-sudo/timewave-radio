@@ -219,11 +219,17 @@ async function main() {
         envOld.ctx.__H = HOURS[i % HOURS.length];
         pO.push(envOld.api.build());
       }
+      const norm183 = pr => pr.map(p => {
+        if (p.type !== 'talk') return p;
+        const o = { ...p }; delete o.mo;
+        if (o.bed === 'cinema' && o.tail != null) { o.lead = 0; o.fade = 0; o.tail = 0; }
+        return o;
+      });
       for (let i = 0; i < cnt; i++) {
         c4Total++;
         const allT = pN[i].filter(p => p.type === 'talk').map(p => p.text).join('\n');
         if (['前回の旅は', '時計の針を進めます', '時計の針を巻き戻します', '前回に続いて、', '前回旅した'].some(w => allT.includes(w))) c4Trip++;
-        if (JSON.stringify(pN[i]) !== JSON.stringify(pO[i])) c4Diff++;
+        if (JSON.stringify(norm183(pN[i])) !== JSON.stringify(norm183(pO[i]))) c4Diff++;
       }
     }
     addRow(4, '記録がない（twrhist空・4年計300回でv1.81と完全一致）',

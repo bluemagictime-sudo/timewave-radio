@@ -328,12 +328,12 @@ try {
       }
       return out;
     }
-    const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => x.type === 'talk' ? {
-      ...x,
-      text: x.text
-        .split('この番組は、『ソラ』の提供でお送りします。¶').join('')
-        .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
-    } : x);
+    const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => {
+      if (x.type !== 'talk') return x;
+      const o = { ...x, text: x.text.split('この番組は、『ソラ』の提供でお送りします。¶').join('').split('¶この番組は、『ソラ』の提供でお送りしました。').join('') };
+      delete o.mo; if (o.bed === 'cinema' && o.tail != null) { o.lead = 0; o.fade = 0; o.tail = 0; }
+      return o;
+    });
     const pNow = run60(htmlNow, c.dNow).map(strip181);
     const pOld = run60(html177, c.dOld).map(normalizeProgV177).map(strip181);
     let cDiff = 0;

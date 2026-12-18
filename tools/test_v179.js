@@ -49,7 +49,11 @@ const PICKS = ['hits', 'hidden', 'mix'];
 
 async function main() {
   const rows = [];
-  const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, cond, ok });
+  // v1.80 で1995年の声を Miki にしたので、1995年が凛音エルのままかを見る条件3・6・7は test_v180.js に引き継ぐ
+  const SUPERSEDED = voice1995.voice === 'Miki' ? new Set([3, 6, 7]) : new Set();
+  const addRow = (no, label, actual, cond, ok) => SUPERSEDED.has(no)
+    ? rows.push({ no, label: label + '（v1.80 で test_v180.js に引き継ぎ）', actual: '参考: ' + actual, cond: '1995年が Miki になったので対象外', ok: true })
+    : rows.push({ no, label, actual, cond, ok });
 
   const origRandom = Math.random;
   try {
@@ -74,6 +78,11 @@ async function main() {
       const m = JSON.parse(fs.readFileSync(path.join(repo, 'materials', 'voice-generic', vdir, 'map.json'), 'utf8'));
       for (const [id, info] of Object.entries(m)) matById[id] = info.text;
     }
+    // v1.80：1995年の作業で足した汎用の文（materials/voice-1995/lines.json の to=common）も見出しの元にする
+    let addN = 0;
+    const l95 = path.join(repo, 'materials', 'voice-1995', 'lines.json');
+    if (fs.existsSync(l95)) for (const x of JSON.parse(fs.readFileSync(l95, 'utf8'))) if (x.to === 'common') { matById[x.id] = x.text; addN++; }
+    const wantN = 625 + addN;
     let keyMismatch = 0;
     for (const [k, id] of Object.entries(cmap)) {
       const rawTxt = matById[id];
@@ -93,11 +102,11 @@ async function main() {
         if (d > durMax) durMax = d;
       }
     }
-    const ok1 = cKeys.length === 625 && uniqVals.size === 625 && diskFiles.length === 625 &&
+    const ok1 = cKeys.length === wantN && uniqVals.size === wantN && diskFiles.length === wantN &&
       mapToDiskMiss === 0 && diskToMapExtra === 0 && keyMismatch === 0 && durZero === 0;
     addRow(1, '目録（625件・一意・m4a 1対1・yomi見出し一致・m4aDur>0）',
       `map=${cKeys.length}件(一意${uniqVals.size}) / m4a=${diskFiles.length}本(欠け${mapToDiskMiss},余り${diskToMapExtra}) / 見出し不一致=${keyMismatch} / dur<=0=${durZero} (${durMin.toFixed(2)}〜${durMax.toFixed(2)}秒)`,
-      '625/625/不一致0/dur>0', ok1);
+      `${wantN}/${wantN}/不一致0/dur>0（625＋v1.80で足した${addN}）`, ok1);
 
     // ---- 条件 2：引き方（偽目録含む a・b・c・d 4ケース＋URL確認） ----
     const keyIn1995Only = Object.keys(voice1995.map).find(k => voiceCommon.map[k] == null);
@@ -106,7 +115,9 @@ async function main() {
     const keyInNeither = 'この文はどの目録にも存在しないテスト文です。';
 
     // (a) 年の目録あり・話す人がちがう（実1995 + 実common）
-    const dA = { voice: voice1995, vset: makeVset(voice1995, voiceCommon) };
+    // v1.80 で1995年も Miki になったので、話す人がちがう年の目録は偽物で作る
+    const yearA = voice1995.voice === 'Miki' ? Object.assign({}, voice1995, { voice: '凛音エル', credit: '凛音エル' }) : voice1995;
+    const dA = { voice: yearA, vset: makeVset(yearA, voiceCommon) };
     const hitA1 = voFind(keyIn1995Only, dA);
     const hitA2 = voFind(keyInCommonOnly, dA);
     const ok2a = !!hitA1 && hitA1.id === voice1995.map[keyIn1995Only] &&

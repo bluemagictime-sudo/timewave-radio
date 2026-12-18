@@ -283,7 +283,13 @@ async function main() {
         }
         return out;
       }
-      const pNew = run60(htmlNow, {}, 5000 + y);
+      const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => x.type === 'talk' ? {
+        ...x,
+        text: x.text
+          .split('この番組は、『ソラ』の提供でお送りします。¶').join('')
+          .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
+      } : x);
+      const pNew = run60(htmlNow, {}, 5000 + y).map(strip181);
       const pOld = run60(html178, {}, 5000 + y);
       let yd = 0;
       for (let i = 0; i < 60; i++) if (JSON.stringify(pNew[i]) !== JSON.stringify(pOld[i])) yd++;

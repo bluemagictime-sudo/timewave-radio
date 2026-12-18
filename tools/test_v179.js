@@ -82,6 +82,9 @@ async function main() {
     let addN = 0;
     const l95 = path.join(repo, 'materials', 'voice-1995', 'lines.json');
     if (fs.existsSync(l95)) for (const x of JSON.parse(fs.readFileSync(l95, 'utf8'))) if (x.to === 'common') { matById[x.id] = x.text; addN++; }
+    // v1.81：提供クレジットの2文（materials/cm/voice/map.json）も見出しの元にする
+    const lcm = path.join(repo, 'materials', 'cm', 'voice', 'map.json');
+    if (fs.existsSync(lcm)) for (const [id, x] of Object.entries(JSON.parse(fs.readFileSync(lcm, 'utf8')))) { matById[id] = x.text; addN++; }
     const wantN = 625 + addN;
     let keyMismatch = 0;
     for (const [k, id] of Object.entries(cmap)) {

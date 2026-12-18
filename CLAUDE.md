@@ -49,7 +49,7 @@
 - `data/*.py` → `python3 data/build.py` → `years/年.json`（データを直したら必ず作り直す。使い方 `data/README.md`）。曲の番号 `data/music_ids.py`、話題と曲のつながり `data/links.py`。
 - `voice/年.json`＋`voice/年/番号.m4a`：年の声。`voice/common.json`＋`voice/common/`：どの年でも使う声（Miki）。`jingles/`：ジングル・BGM（iPhone 用は `*_bed_long.mp3`、大きさ違い `_s`・`_l`）。
 - `orders/`：指示書（終わったものは `orders/old/`）。`tools/`：node のテストと番組を何百本も組み立てる試験（`sim_app.js`・`app_harness.js`・`test_*.js`）。
-- `materials/`：声・CM などの材料（元の音、文の一覧、作り方の README）。アプリは読まない。`docs/old/`：古いノート・経緯・試作。
+- `materials/`：声・CM などの材料（元の音、文の一覧、作り方の README）。アプリは読まない。`docs/old/`：古いノート・経緯・試作。`docs/for_ai/other_ai_brief.md`：ほかの AI（チャット）に渡す資料（台本の書き方・データの形）。
 - Spotify：ディレクターの Premium、開発モード。Client ID `c07b7356aaa34a749f69ffb1e9abb812`（公開してよい番号）。トーク中などは無音の曲で Spotify を眠らせない。
 
 ## ほかの年に広げるとき（要点。細部は `docs/old/CLAUDE_2026-12-13.md` の同じ節）
@@ -61,4 +61,4 @@
 6. マージ前：数千回の組み立てで点検（同じ曲・同じアーティストの重なり0、話題の曲が流れる、季節の曲、言葉のダブり）。iPhone の動きは車での確認をお願いする。
 
 ## いま残っていること
-`handoff/` のいちばん新しいメモの「残りの作業」を見る（2026-12-18 時点：1995年を Miki にした v1.80 の車での確認、03 からの話し方B と 00 の音など）。
+`handoff/` のいちばん新しいメモの「まだ決めていないこと・残りの作業」を見る（2026-12-19 時点：v1.80〜v1.83 の車での確認、03 からの話し方B と 00 の音、1996年以降を1995年と同じところまで作る など）。

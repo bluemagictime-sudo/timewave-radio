@@ -64,12 +64,12 @@ try {
       .replace(/次は、時計の針を\d+年進めて、/g, '次は、時計の針を進めて、')
       .replace(/次は、時計の針を\d+年巻き戻して、/g, '次は、時計の針を巻き戻して、')
   } : x);
-  const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => x.type === 'talk' ? {
-    ...x,
-    text: x.text
-      .split('この番組は、『ソラ』の提供でお送りします。¶').join('')
-      .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
-  } : x);
+  const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => {
+    if (x.type !== 'talk') return x;
+    const o = { ...x, text: x.text.split('この番組は、『ソラ』の提供でお送りします。¶').join('').split('¶この番組は、『ソラ』の提供でお送りしました。').join('') };
+    delete o.mo; if (o.bed === 'cinema' && o.tail != null) { o.lead = 0; o.fade = 0; o.tail = 0; }
+    return o;
+  });
   const nowRun = runP300(htmlNow, 20261217);
   nowRun.gProg = runSingle(htmlNow, d1995, { gameOnly: true }, 101);
   nowRun.cProg = runSingle(htmlNow, d1995, { cinemaOnly: true }, 102);

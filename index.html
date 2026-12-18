@@ -29,6 +29,13 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .sub{color:var(--mute);font-size:14px}
 .tuner{background:var(--lcd);border-radius:18px;padding:18px 18px 14px;color:var(--glow);box-shadow:inset 0 2px 0 #ffffff14,0 14px 30px #0005}
 .lcd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.lcdl{min-width:0;flex:1 1 auto}
+.lcdr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.lcdt{display:none;font:700 13px/1.1 Oxanium,sans-serif;letter-spacing:.06em;color:var(--glow);opacity:.8}
+body.on .lcd{align-items:center;flex-wrap:nowrap}
+body.on .lcdt{display:block}
+body.on .freq{font-size:clamp(38px,10.5vw,64px);line-height:1}
+body.on .prev{display:block;font-size:13px;opacity:.85;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .freq{font:700 clamp(56px,14vw,104px)/1 Oxanium,sans-serif;text-shadow:0 0 18px #bfe8cf55}
 .freq small{font-size:.28em;margin-left:6px;opacity:.75}
 .prev{font-size:14px;opacity:.85;max-width:30em}
@@ -45,11 +52,11 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tpan.run .cur .td{color:#fff;text-shadow:0 0 16px var(--needle)}
 .tmeter{height:6px;border-radius:3px;background:#0006;margin-top:10px;overflow:hidden}.tmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--glow),var(--needle))}
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
-body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
+body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tpan.arrived .dst .tt,body.on .tuner.arr .dial{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.82</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.83</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
-  <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
+  <div class="lcd"><div class="lcdl"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div><div class="lcdr"><div class="lcdcn" id="lcdcn" hidden role="img" aria-label=""><svg class="lcdsvg" id="lcdsvg" viewBox="0 0 62 44" aria-hidden="true"></svg></div><span class="lcdt" id="lcdt"></span></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
     <div class="tr dst"><span class="tl">行き先</span><span class="td" id="td0"></span><span class="lv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="tt" id="tt0"></span></div>
     <div class="tr cur"><span class="tl">現在地</span><span class="td" id="td1"></span><span class="tt" id="tt1"></span></div>
@@ -97,8 +104,8 @@ body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tme
 .sg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sg4 button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#0c1113;color:var(--ink);font-size:16px}.sg4 button[aria-pressed=true]{background:var(--glow);color:#0b1310;border-color:var(--glow)}
 .mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mg button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:#0c1113;color:var(--ink);font-size:16px}.mg .w{grid-column:1/-1}.mg .end{border-color:#b23a2a;color:#ffb4a6}
 .ptools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ptools button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:none;color:var(--glow);font-size:17px}
-body.on .head,body.on .lcd,body.on .fnote,body.on .sum{display:none}
-.freq{font-size:clamp(46px,11vw,84px)}.tuner{padding:14px 16px 10px}.tpan .tr{padding:5px 2px}.tuner input[type=range]{margin-top:0}body.on .tuner{padding:8px 14px 10px}body.on .tpan{margin-top:0;border-top:0}body.on .tpan.arrived .tr{border-bottom:0}
+body.on .head,body.on .fnote,body.on .sum{display:none}
+.freq{font-size:clamp(46px,11vw,84px)}.tuner{padding:14px 16px 10px}.tpan .tr{padding:5px 2px}.tuner input[type=range]{margin-top:0}body.on .tuner{padding:12px 14px 10px}body.on .tpan{margin-top:6px;border-top:1px solid color-mix(in srgb,var(--glow) 18%,transparent)}body.on .tpan.arrived .tr{border-bottom:0}
 .tarr:empty{display:none}
 .onnote{display:none}body.on .onnote{display:block;margin:0 0 6px;color:var(--glow)}
 body.on .nx>h2::after{content:"　次の番組から";color:var(--mute);font-weight:400;font-size:.85em}
@@ -115,8 +122,6 @@ body.on .spoff{display:block}.spoff{display:none}
   <p class="note onnote">放送中です。「すぐ」の印の設定はすぐ（曲の流し方は次の曲から、サービスはいまの曲から）、「次の番組から」の印の設定はいまの番組を変えずに、次の番組（「別の年をもう一度」など）から使います。</p>
   <div class="grp nx"><h2>あなたのいまの年齢（入れると、その年のあなたに合わせた番組に）</h2><label class="spcid"><input id="age" type="number" inputmode="numeric" min="1" max="110" autocomplete="off" placeholder="例：41（空欄なら年齢に関係なく作ります）"></label><p class="note" id="agenote" style="margin-top:0"></p></div>
   <div class="grp nw"><h2>曲の流し方</h2><div class="seg" data-k="short"><button data-v="0">フルで流す</button><button data-v="1">お試し（曲を30秒で次へ）</button></div></div>
-  <div class="grp nx"><h2>DJの雰囲気</h2><div class="seg" data-k="mood"><button data-v="auto">おまかせ（時間帯に合わせる）</button><button data-v="classic">王道FM・懐かしい雰囲気</button><button data-v="night">深夜の落ち着いたFM</button><button data-v="bright">明るくテンポの良いFM</button></div></div>
-  <div class="grp nx"><h2>選曲方針</h2><div class="seg" data-k="pick"><button data-v="hits">年間ヒット曲を中心に</button><button data-v="hidden">隠れた名曲も混ぜる</button><button data-v="mix">ジャンルを幅広くミックス</button></div></div>
   <div class="grp nw"><h2>曲を流すサービス</h2><div class="seg" data-k="svc"><button data-v="youtube" disabled>YouTube<small id="yts">読み込み中</small></button><button data-v="spotify">Spotify<small id="sps">未ログイン</small></button><button data-v="apple" disabled>Apple Music<small>準備中</small></button></div>
    <div id="sppanel" class="sppanel" hidden>
     <div class="seg"><button id="splogin">Spotifyにログイン</button><button id="spopen">Spotifyアプリを開く</button></div>
@@ -142,7 +147,10 @@ body.on .spoff{display:block}.spoff{display:none}
 body.on #player{display:block}body.on .go,body.on #msg,body.on #t1,body.on .tuner input{display:none}
 .now{margin-top:20px;background:var(--panel);border-radius:18px;padding:20px}
 .corner{font:700 clamp(30px,8vw,48px)/1.1 Oxanium,"Zen Kaku Gothic New",sans-serif;margin:0}
-.what{font-size:18px;margin:6px 0 14px;min-height:1.6em}
+.what{font-size:18px;margin:6px 0 8px;min-height:1.4em}
+body.mus .what{font-size:clamp(22px,5.6vw,28px);font-weight:900;margin:8px 0 2px;line-height:1.25}
+.artist{font-size:16px;color:var(--mute);margin:0 0 10px;line-height:1.4}
+body.mus .cap{font-size:14px;font-weight:500;color:var(--mute);min-height:1.4em;margin:0 0 14px}
 .bar{height:10px;border-radius:5px;background:#222b28;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--needle);transition:width .5s linear}
 .time{display:flex;justify-content:space-between;font:500 14px Oxanium,sans-serif;color:var(--mute);margin-top:6px}
 .ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px;margin-top:18px}
@@ -159,7 +167,7 @@ body.on #player{display:block}body.on .go,body.on #msg,body.on #t1,body.on .tune
 .onair.music{background:#8f1d20;border-color:#b82a2d;color:#ffd9d9;animation:airp 3.2s ease-in-out infinite}
 @keyframes airp{0%,100%{box-shadow:0 0 4px 0 rgba(224,38,42,.25);opacity:.75}50%{box-shadow:0 0 12px 2px rgba(224,38,42,.5);opacity:1}}
 @media (prefers-reduced-motion:reduce){.onair.music{animation:none;opacity:.85}}
-.when{font:700 clamp(16px,4vw,20px)/1.2 Oxanium,"Zen Kaku Gothic New",sans-serif;color:var(--mute)}
+.when{display:none}
 .cap{font-size:clamp(20px,4.6vw,26px);line-height:1.6;font-weight:700;min-height:3.2em;margin:0 0 14px}
 .cap.off{display:none}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -192,8 +200,7 @@ body.letter .ctl button,body.anokoro .ctl button{background:var(--btn)}
 body.letter{--btn:#251b13}body.letter .bar{background:#33261a}body.letter .bar i{background:linear-gradient(90deg,#8a4a16,#f0c27e)}
 body.letter .ctl #pp{background:#b8621f;border-color:#b8621f;color:#fff3e0}
 body.letter .tpan .dst .td,body.letter .tpan .dst .tt{text-shadow:0 0 14px #f0c27e66}
-.now{position:relative}.pmk{display:none}
-body.letter .pmk{display:block;position:absolute;right:16px;top:58px;width:58px;height:58px;opacity:.25;pointer-events:none}
+.now{position:relative}
 /* v1.57 あの頃のあなたの間だけ「ラムネ色のカセット」（見本ページの色1）：深い藍に水色。行き先の液晶がカセットの窓になり、テープが回る */
 body.anokoro{--bg:#08131c;--panel:#10202b;--lcd:#0f2530;--glow:#a6e0dc;--ink:#e4f1ef;--mute:#8aa9ad;--line:#244150;--needle:#5fb7c4;--btn:#12242f;background:#08131c linear-gradient(170deg,#0a1a24,#0b1520 50%,#0e1a1c);transition:background .8s}
 body.anokoro .bar{background:#1b3340}body.anokoro .bar i{background:linear-gradient(90deg,#244150,#a6e0dc)}
@@ -202,8 +209,8 @@ body.on.anokoro .tpan{display:none}
 /* v1.57 細かい演出（microFx）：体に go-○○ を一瞬つけて動かす。光は白くせず暗めの琥珀・黄色、点滅は1〜2回 */
 body.letter.go-cue .onair{animation:cuel .7s}
 @keyframes cuel{0%{filter:brightness(1)}15%{filter:brightness(1.9);box-shadow:0 0 24px 6px #e0262a}30%{filter:brightness(.6)}100%{filter:brightness(1)}}
-body.letter.mus .vn{animation:vset 1.6s cubic-bezier(.2,.8,.3,1) 1 forwards}
-@keyframes vset{0%{rotate:24deg}45%{rotate:-46deg}62%{rotate:-36deg}78%{rotate:-44deg}100%{rotate:-42deg}}
+body.letter.mus .vn{animation:vnmus 3.4s ease-in-out infinite}
+@keyframes vnmus{0%,100%{rotate:-28deg}25%{rotate:-4deg}50%{rotate:-18deg}75%{rotate:4deg}}
 .cnt{font-family:Oxanium,sans-serif;margin-left:4px;color:var(--glow)}
 body.go-ff .reel{animation-duration:.25s!important}
 .boot{display:none;position:absolute;inset:0;z-index:2;place-items:center;text-align:center;font:400 clamp(18px,4.6vw,24px)/1.2 "DotGothic16",monospace;color:#ffe680;background:#0a1430;border-radius:18px}
@@ -240,7 +247,7 @@ body.anokoro .cap{font-family:"Klee One","Zen Kaku Gothic New",sans-serif;font-w
 @keyframes cfc{from{opacity:.35;filter:blur(5px)}to{opacity:1;filter:none}}
 /* v1.57 画面の動き：通常＝レベルメーター／お便り＝針メーター2つ／あの頃＝カセット／ゲーム＝ドット絵の旅人。iPhoneは本物の音を読めないので、トーク中は大きく・曲の間はゆったり・止めたら止まる作りの動き */
 .lv,.mot>div{display:none}
-body.on .tpan .dst{grid-template-columns:minmax(0,1fr) auto auto}
+body.on .tpan .dst{grid-template-columns:minmax(0,1fr) auto}
 /* v1.57 通常画面：トーク中は番組の季節の粒（春＝花びら・夏＝蛍・秋＝落ち葉・冬と年の瀬＝粉雪）、曲の間はレベルメーター */
 body.on .tuner{position:relative}.parts{display:none;position:absolute;inset:0;overflow:hidden;border-radius:18px;pointer-events:none}
 body.on:not(.letter):not(.anokoro):not(.game):not(.cinema):not(.mus) .parts{display:block}
@@ -283,7 +290,10 @@ body.on.anokoro .mot .mcas{display:flex;align-items:center;gap:12px;padding:6px 
 .mcas .ct small{display:block;font:500 12px "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-bottom:2px}
 .reel{transform-box:fill-box;transform-origin:center;animation:spin 4s linear infinite}
 @keyframes spin{to{rotate:360deg}}
-body.mus .lv i,body.mus .vn{animation-duration:2.6s}body.mus .reel{animation-duration:6s}
+.cpause{display:none;margin-left:6px;padding:1px 5px;border-radius:3px;border:1px solid var(--glow);font:700 10px/1.1 Oxanium,sans-serif;letter-spacing:.1em;color:var(--glow);opacity:.85;vertical-align:middle}
+body.anokoro:not(.mus) .reel{animation-play-state:paused}
+body.anokoro:not(.mus) .cpause,body.anokoro:not(.ply) .cpause{display:inline-block}
+body.mus .lv i{animation-duration:2.6s}body.mus .reel{animation-duration:6s}
 body:not(.ply) .mfilm svg,body:not(.ply) .lv i,body:not(.ply) .vn,body:not(.ply) .reel,body:not(.ply) .mpx *{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.parts{display:none!important}.lv i,.vn,.reel,.mpx *,.mfilm svg,body.on.cinema .tuner::after{animation:none!important}}
 /* v1.55 ゲームの字幕は、昔のRPGのメッセージ窓のように一文字ずつ（capSet）。言い終わったら ▼ が点滅 */
@@ -305,42 +315,31 @@ body.cinema .ctl #pp{background:#7a1822;border-color:#d9b25f;color:#fff}
 body.cinema .ptools button{border-color:#d9b25f;color:#ffe2a0}
 body.cinema .list li.cur{background:#3d1218;color:#ffe2a0}
 @media (prefers-reduced-motion:reduce){body.cinema .cap.fi,.cap .tw{animation:none}}
-/* v1.76 液晶の数字（09→00）：7セグメントSVG・コーナーごとの --glow 色連動・00 の周波数ずれ＋砂嵐ノイズ */
+/* v1.83 液晶の数字（09→00）：上のチューナーパネル右側へ移動・枠とCORNER文字なし・00は1秒表示後2秒かけてそっと暗く */
 body.game{--glow:#ffe680}
 body.cinema{--glow:#ffe2a0}
-.cnrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cnrow .corner{flex:1 1 auto}
-.lcdcn{position:relative;flex:none;display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:5px 10px 6px;border-radius:10px;background:var(--lcd);border:1.5px solid color-mix(in srgb,var(--glow) 30%,transparent);box-shadow:inset 0 2px 6px #0009,0 0 12px color-mix(in srgb,var(--glow) 16%,transparent);overflow:hidden}
-.lcdlbl{font:700 9px/1 Oxanium,sans-serif;letter-spacing:.18em;color:var(--glow);opacity:.65}
-.lcdsvg{display:block;height:clamp(34px,7.5vw,44px);width:auto;overflow:visible}
+.lcdcn{position:relative;flex:none;display:inline-flex;align-items:center}
+.lcdsvg{display:block;height:clamp(40px,11vw,48px);width:auto;overflow:visible}
 .lcdsvg .s7{fill:var(--glow);opacity:.10;transition:opacity .12s linear}
 .lcdsvg .s7.on{opacity:1;filter:drop-shadow(0 0 3.5px var(--glow))}
 .lcdcn.flip .s7:not(.on){animation:lcdghost var(--lcd-flip,450ms) ease-out}
 .lcdcn.flip .lcdsvg{animation:lcdflip var(--lcd-flip,450ms) ease-out}
 @keyframes lcdghost{0%{opacity:.5}40%{opacity:.22}100%{opacity:.10}}
 @keyframes lcdflip{0%{opacity:.55}35%{opacity:.85}100%{opacity:1}}
-.lcdnoise{position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.95'/%3E%3C/svg%3E");background-size:64px 64px;mix-blend-mode:screen}
-.lcdcn.zfx .lcdsvg{animation:lcddrift var(--lcd-drift,5200ms) ease-in-out var(--lcd-delay,200ms) 1 forwards}
-.lcdcn.zfx .lcdnoise{animation:lcdnoisefade var(--lcd-noise,6000ms) ease-out 1 forwards,lcdnoisejit .14s steps(2) infinite}
+.lcdcn.zfx .lcdsvg{animation:lcddim var(--lcd-dim,2000ms) ease-out var(--lcd-delay,1000ms) 1 forwards}
 .lcdcn.zdone .lcdsvg{opacity:.42}
 .lcdcn.zdone .s7.on{filter:none}
-#when.zfx{display:inline-block;animation:whendrift var(--lcd-drift,5200ms) ease-in-out var(--lcd-delay,200ms) 1 forwards}
-@keyframes lcddrift{0%{transform:translateX(0);filter:none;opacity:1}15%{transform:translateX(4px);filter:blur(.5px) drop-shadow(-2px 0 0 var(--needle));opacity:.88}35%{transform:translateX(-8px);filter:blur(1.2px) drop-shadow(3px 0 1px var(--needle));opacity:.75}58%{transform:translateX(10px);filter:blur(1.5px) drop-shadow(-3px 0 1px var(--glow));opacity:.6}82%{transform:translateX(-4px);filter:blur(.7px);opacity:.48}100%{transform:translateX(0);filter:none;opacity:.42}}
-@keyframes whendrift{0%{transform:translateX(0);filter:none;text-shadow:none;opacity:1}20%{transform:translateX(5px);filter:blur(.6px);text-shadow:-2px 0 2px var(--needle),2px 0 2px var(--glow);opacity:.85}48%{transform:translateX(-9px);filter:blur(1.3px);text-shadow:3px 0 2px var(--needle),-3px 0 2px var(--glow);opacity:.68}78%{transform:translateX(6px);filter:blur(.8px);text-shadow:-2px 0 1px var(--glow);opacity:.58}100%{transform:translateX(0);filter:none;text-shadow:none;opacity:.7}}
-@keyframes lcdnoisefade{0%{opacity:.88}22%{opacity:.72}55%{opacity:.38}85%{opacity:.12}100%{opacity:0}}
-@keyframes lcdnoisejit{0%{background-position:0 0}50%{background-position:29px -19px}100%{background-position:-17px 23px}}
-body.letter.has-cn .pmk{top:114px}
-body.game .lcdcn{border-radius:2px;border:2px solid #ffe680;background:#071026}
-body.cinema .lcdcn{border-radius:6px;background:#1c070a}
-body:not(.ply) .lcdcn:not(.zfin) *,body:not(.ply) .lcdcn:not(.zfin) .lcdnoise,body:not(.ply) #when.zfx{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.lcdnoise{display:none!important}.lcdcn.zfx .lcdsvg,#when.zfx{animation:none!important;transform:none!important;filter:none!important;text-shadow:none!important}.lcdcn.zfx .lcdsvg,.lcdcn.zdone .lcdsvg{opacity:.42}}
+@keyframes lcddim{0%{opacity:1}100%{opacity:.42}}
+body:not(.ply) .lcdcn:not(.zfin) *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.lcdcn.zfx .lcdsvg{animation:none!important}.lcdcn.zfx .lcdsvg,.lcdcn.zdone .lcdsvg{opacity:.42}}
 </style>
 <div class="sweep" aria-hidden="true"></div>
 <section id="player" aria-live="polite">
-  <div class="now"><i class="cuem" aria-hidden="true"></i><i class="scr" aria-hidden="true"></i><svg class="pmk" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="27" fill="none" stroke="#f0c27e" stroke-width="2"/><circle cx="31" cy="31" r="20" fill="none" stroke="#f0c27e" stroke-width="1"/><text x="31" y="35" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="9" font-weight="700" fill="#f0c27e">TWR</text></svg>
-    <div class="air"><span class="onair" id="onair">● ON AIR</span><span class="when" id="when"></span></div>
-    <div class="cnrow"><p class="corner" id="corner">OPENING</p><div class="lcdcn" id="lcdcn" hidden role="img" aria-label=""><span class="lcdlbl" aria-hidden="true">CORNER</span><svg class="lcdsvg" id="lcdsvg" viewBox="0 0 62 44" aria-hidden="true"></svg><i class="lcdnoise" aria-hidden="true"></i></div></div>
+  <div class="now"><i class="cuem" aria-hidden="true"></i><i class="scr" aria-hidden="true"></i>
+    <div class="air"><span class="onair" id="onair">● ON AIR</span><span class="when" id="when" hidden></span></div>
+    <p class="corner" id="corner">OPENING</p>
     <p class="what" id="what"></p>
+    <p class="artist" id="artist" hidden></p>
     <p class="cap" id="cap"></p>
     <div id="ytbox" class="ytbox off"><div id="ytp"></div></div>
     <div class="bar"><i id="fill"></i></div>
@@ -369,7 +368,7 @@ body:not(.ply) .lcdcn:not(.zfin) *,body:not(.ply) .lcdcn:not(.zfin) .lcdnoise,bo
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.82";
+const APP_V="1.83";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -379,7 +378,7 @@ const st={len:"30",mood:"classic",pick:"hits",svc:"mock",short:"0"}; /* v1.52 sh
 const shortOn=()=>st.short==="1";
 /* 動作ログ：iPhoneで止まる場所を調べるため。画面の「動作ログ」で表示（最新が上） */
 const LOGS=[];const lg=m=>{const d=new Date();LOGS.unshift(String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+"."+String(d.getMilliseconds()).padStart(3,"0").slice(0,1)+" "+m);if(LOGS.length>80)LOGS.pop();const e=document.getElementById("log");if(e&&e.style.display!=="none")e.textContent=LOGS.join("\n")};
-try{Object.assign(st,JSON.parse(localStorage.getItem("twr")||"{}"))}catch(e){}st.len="30"; /* v1.74 番組の長さはいつもレギュラー */
+try{Object.assign(st,JSON.parse(localStorage.getItem("twr")||"{}"))}catch(e){}st.len="30";st.mood="classic";st.pick="hits"; /* v1.74 番組の長さはいつもレギュラー / v1.83 DJの雰囲気・選曲方針は固定 */
 const L={len:{15:"ショート5曲",30:"レギュラー8曲",60:"ロング11曲・全曲フル"},mood:{auto:"おまかせ",classic:"王道FM・懐かしい雰囲気",night:"深夜の落ち着いたFM",bright:"明るくテンポの良いFM"},pick:{hits:"年間ヒット曲を中心に",hidden:"隠れた名曲も混ぜる",mix:"ジャンルを幅広くミックス"}};
 
 /* ---- 台本データは years/年.json（年ごとに読み込み）。本番はAIが生成 ---- */
@@ -400,20 +399,20 @@ const p2=n=>String(n).padStart(2,"0"),tpD=(y,m,d)=>y+"年"+String(m).padStart(2,
  const CAS=`<svg viewBox="0 0 150 64"><rect x="1" y="1" width="148" height="62" rx="7" fill="#1d3b46" stroke="#3f6f7c"/><rect x="12" y="8" width="126" height="14" rx="2" fill="#cfe6e2" opacity=".55"/><text x="75" y="18.5" text-anchor="middle" font-family="Oxanium,sans-serif" font-size="8" font-weight="700" fill="#1d3b46">MEMORY LANE · C-46</text><rect x="30" y="27" width="90" height="26" rx="13" fill="#0008" stroke="#3f6f7c"/><rect x="56" y="34" width="38" height="12" rx="2" fill="#3f6f7c"/><g class="reel"><circle cx="45" cy="40" r="10" fill="#0006" stroke="#9fd2d0" stroke-width="1.5"/><path d="M45 32v5M45 43v5M37 40h5M48 40h5" stroke="#9fd2d0" stroke-width="2"/></g><g class="reel"><circle cx="105" cy="40" r="8" fill="#0006" stroke="#9fd2d0" stroke-width="1.5"/><path d="M105 34v4M105 42v4M99 40h4M107 40h4" stroke="#9fd2d0" stroke-width="2"/></g></svg>`;
  let fr="";for(let x=0;x<720;x+=12)fr+=`<rect x="${x+3}" y="2" width="6" height="4" rx="1" fill="#2a1a10"/><rect x="${x+3}" y="22" width="6" height="4" rx="1" fill="#2a1a10"/>`;for(let x=0,i=0;x<720;x+=36,i++)fr+=`<rect x="${x+2}" y="8" width="32" height="12" rx="1" fill="#d9b25f" opacity="${[.18,.3,.22,.12,.26][i%5]}"/>`;
  const FILM=`<svg viewBox="0 0 720 28" preserveAspectRatio="none"><rect width="720" height="28" fill="#0b0506"/>${fr}</svg>`;
- document.getElementById("mot").innerHTML=`<div class="mvu">${VU("L","L",0)+VU("R","R",-.7)}</div><div class="mpx"><div class="walk"><svg viewBox="0 0 20 18">${g([...top,"...B..B...","..B....B.."],"fa")}${g([...top,"...BBBB...","....BB...."],"fb")}</svg></div><div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div><div class="gnd"></div></div><div class="mfilm">${FILM}</div><div class="mcas">${CAS}<div class="ct"><small>あの頃のあなた <span class="cnt" id="cnt">000</span></small><span id="casT"></span></div></div>`}
+ document.getElementById("mot").innerHTML=`<div class="mvu">${VU("L","L",0)+VU("R","R",-.7)}</div><div class="mpx"><div class="walk"><svg viewBox="0 0 20 18">${g([...top,"...B..B...","..B....B.."],"fa")}${g([...top,"...BBBB...","....BB...."],"fb")}</svg></div><div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div><div class="gnd"></div></div><div class="mfilm">${FILM}</div><div class="mcas">${CAS}<div class="ct"><small>あの頃のあなた <span class="cnt" id="cnt">000</span><span class="cpause" aria-hidden="true">PAUSE</span></small><span id="casT"></span></div></div>`}
 const tpanUpd=y=>{const n=new Date(),e=id=>document.getElementById(id);if(!e("tpan")||e("tpan").classList.contains("run"))return;
- e("td0").textContent=tpD(y,1,n.getDate());e("tt0").textContent=tpT(n);e("td1").textContent=tpD(n.getFullYear(),n.getMonth()+1,n.getDate());e("tt1").textContent=tpT(n);
+ const tm=tpT(n);if(!onAir())e("td0").textContent=y+"年";e("tt0").textContent=tm;if(e("lcdt"))e("lcdt").textContent=tm;e("td1").textContent=tpD(n.getFullYear(),n.getMonth()+1,n.getDate());e("tt1").textContent=tm;
  let h=null;try{h=JSON.parse(localStorage.getItem("twrhist")||"null")}catch(x){}
- if(h&&h.year&&h.at){const a=new Date(h.at);e("td2").textContent=tpD(+h.year,1,a.getDate());e("tt2").textContent=tpT(a);e("tlst").hidden=false}else e("tlst").hidden=true};
+ if(h&&h.year&&h.at){const a=new Date(h.at);e("td2").textContent=+h.year+"年";e("tt2").textContent=tpT(a);e("tlst").hidden=false}else e("tlst").hidden=true};
 const tpanGo=y=>{const e=id=>document.getElementById(id),p=e("tpan");if(!p)return;tpanUpd(y);p.classList.remove("arrived");e("tpan").closest(".tuner").classList.remove("arr");p.classList.add("run");
  const n=new Date(),CY=n.getFullYear(),red=matchMedia("(prefers-reduced-motion:reduce)").matches,dur=red?1:2600,t0=performance.now();e("tarr").textContent=y<CY?"時をさかのぼっています…":"時を進んでいます…";
  const step=t=>{const k=Math.min(1,(t-t0)/dur),yy=Math.round(CY+(y-CY)*(1-(1-k)**3));e("td1").textContent=tpD(yy,k<1?n.getMonth()+1:1,n.getDate());e("tmt").style.width=k*100+"%";
   if(k<1)requestAnimationFrame(step);else{p.classList.remove("run");p.classList.add("arrived");p.closest(".tuner").classList.add("arr");e("tarr").textContent="到着しました。"+y+"年の冬から、放送を始めます。";setTimeout(()=>{if(p.classList.contains("arrived"))e("tarr").textContent=""},4000);setTimeout(()=>{e("tmt").style.width="0"},1500)}};
  requestAnimationFrame(step)};
 const tpanBack=()=>{const p=document.getElementById("tpan");if(!p)return;p.classList.remove("arrived","run");p.closest(".tuner").classList.remove("arr");document.getElementById("tarr").textContent="";tpanUpd(+document.getElementById("year").value)};
-/* v1.66 時計：放送中（到着後）も時刻を進める。到着後は時刻（tt0・tt1）だけ書きかえる（行き先の日付はそのまま） */
+/* v1.66 時計：放送中（到着後）も時刻を進める。到着後は時刻（tt0・tt1・lcdt）だけ書きかえる（行き先の日付はそのまま） */
 setInterval(()=>{const p=document.getElementById("tpan");if(!p||p.classList.contains("run"))return;
- if(p.classList.contains("arrived")){const t=tpT(new Date());for(const id of ["tt0","tt1"]){const x=document.getElementById(id);if(x&&x.textContent!==t)x.textContent=t}return}
+ if(p.classList.contains("arrived")){const t=tpT(new Date());for(const id of ["tt0","tt1","lcdt"]){const x=document.getElementById(id);if(x&&x.textContent!==t)x.textContent=t}return}
  tpanUpd(+document.getElementById("year").value)},5000);
 const saveYear=y=>{try{localStorage.setItem("twrhist",JSON.stringify({year:y,at:Date.now()}))}catch(e){}};
 let jOn=true;try{jOn=localStorage.getItem("twrjin")!=="0"}catch(e){}
@@ -712,14 +711,15 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   let lkB=null;if(!lkM(LT)&&LKP&&!ser&&lkS(LKP)){LT=LKP;if(name!=="OPENING")lkB="冒頭でお話しした、あの曲を、ここで聴きましょう。";LKP=null} /* オープニングの口上で曲に触れたとき。オープニングが重いニュースなら、次のコーナーで */
   t+=BRK; /* 話題のあと、曲紹介の前でひと呼吸 */
   const pre0=opt.pre||"",sp0=opt.spon||"",dr0=opt.dropTm||"",addSp=s=>{const r=sp0?pre0+sp0+s.slice(pre0.length):s;return dr0?r.replace(dr0,""):r};
+  const cmo=pick.map(x=>x.mo).filter(m=>m>0).pop()||0,tOpt=Object.assign({},opt.bed?{bed:opt.bed}:{},cmo?{mo:cmo}:{});
   /* v1.33 音楽の話題：その季節に話題があれば、曲紹介の代わりに話題と曲（その年以外の曲もある）。重い出来事のあとは入れない */
-  if(lkM(LT)){const s=lkS(LT,ser);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,addSp(t+b+CUTN(pk([0,3]),s,t.slice(-260)+b)),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
+  if(lkM(LT)){const s=lkS(LT,ser);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,addSp(t+b+CUTN(pk([0,3]),s,t.slice(-260)+b)),tOpt);song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
   const MO=MTS.get(sea);
-  if(MO&&!MO.done&&!ser){const s=findS(MO.s[0])||MO.s;if(okS(s)){MO.done=true;const mt=/話題/.test(opt.pre||"")?MO.t.replace(/^ここで、音楽の話題です。/,""):MO.t; /* v1.53「〇〇の話題をもうひとつ」のあとは「音楽の話題です」を言わない */talk(name,addSp(t+mt+CUTN(pk([0,3]),s,mt)),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
+  if(MO&&!MO.done&&!ser){const s=findS(MO.s[0])||MO.s;if(okS(s)){MO.done=true;const mt=/話題/.test(opt.pre||"")?MO.t.replace(/^ここで、音楽の話題です。/,""):MO.t; /* v1.53「〇〇の話題をもうひとつ」のあとは「音楽の話題です」を言わない */talk(name,addSp(t+mt+CUTN(pk([0,3]),s,mt)),tOpt);song("MUSIC",s);return}}
   /* v1.32 ニュース・カルチャーとつながりのある曲（年データの nlinks）：重い出来事のあとは使わない。毎回同じにならないよう6割だけ */
   const NL=pick.length&&!ser&&!lkM(LT)&&(D0.nlinks||{})[pick[pick.length-1].t];
-  if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,addSp(t+NL[1]+CUTN(pk([0,3]),s,t.slice(-260)+NL[1])),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
-  const x=choose(sea,ser?"c":opt.want,true);talk(name,addSp(t+lead(x,ser,sea,t,br)),opt.bed?{bed:opt.bed}:{});song("MUSIC",x)};
+  if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,addSp(t+NL[1]+CUTN(pk([0,3]),s,t.slice(-260)+NL[1])),tOpt);song("MUSIC",s);return}}
+  const x=choose(sea,ser?"c":opt.want,true);talk(name,addSp(t+lead(x,ser,sea,t,br)),tOpt);song("MUSIC",x)};
  /* v1.39 ゲームミュージック・セレクト（年データの game）：その年の人気ゲームの曲を、Spotifyの公式サントラから3本、1ループずつ。
     レギュラー・ロングは毎回（v1.47）、ショートはなし。秋のコーナーのあと。ゲームは選ばれやすさ（w）つきで3本、曲は候補からランダム。最近流した曲は避ける。
     Spotifyのルールで、曲の上に声を重ねない。曲はループの切れ目（年データの止める位置）で止める */
@@ -766,7 +766,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   const V0=D0.voice,hasV=t=>!V0||!V0.map||t.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>V0.map[yomi(c).trim()]!=null);
   const fa=f.a&&f.a.length&&f.a.every(hasV)?f.a.join("")+BRK:"";
   const CO=CM.outro||[],co=CO.length>2?pickOne(CO.slice(0,-1))+BRK+CO[CO.length-1]:pk(CO);
-  talk(nm,fa+co,{bed:"cinema",lead:3000,fade:2.5,tail:2500})}
+  talk(nm,fa+co,{bed:"cinema",lead:1000,fade:1.5,tail:1000})}
  const cinemaBlock=()=>{const i0=out.length;jingle("cinema_jingle");cinemaSel();for(let i=i0;i<out.length;i++)out[i].cm=1};
  if(opt.gameOnly){if(GM)gameBlock();return out;}
  if(opt.cinemaOnly){if(CM)cinemaBlock();return out;}
@@ -961,7 +961,7 @@ function buildPattern(opt={}){
   const fa=f.a&&f.a.length&&f.a.every(hasV)?f.a.join("")+BRK:"";
   const CO=CM.outro||[],co=CO.length>2?pickOne(CO.slice(0,-1))+BRK+CO[CO.length-1]:pk(CO);
   const ca=withAfter?fillPT(pickPT("cine_after",PT.cine_after),null,{film:f.f})+BRK:"";
-  talk(nm,ca+fa+co,{bed:"cinema",lead:3000,fade:2.5,tail:2500});
+  talk(nm,ca+fa+co,{bed:"cinema",lead:1000,fade:1.5,tail:1000});
   for(let i=i0;i<out.length;i++)out[i].cm=1};
  /* オープニング共通の前置き（コールドオープン＋局ジングル＋あいさつ＋PT.open＋口上） */
  const vok=t=>{const V=D0.voice;return !!(V&&V.map)&&t.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>V.map[yomi(c).trim()]!=null)};
@@ -994,7 +994,7 @@ function buildPattern(opt={}){
   if(pick.length){const lastN=pick[pick.length-1],sgA=sg==="jhs"?"kid":sg,A2=sgA&&AA[sgA]&&AA[sgA][lastN.m],fmC=!!D0.fr&&lastN.k==="c"&&!lastN.af;
    t+=fmC?"":A2&&Math.random()<.6?pkc(A2,t):lastN.af||pkc(AF[lastN.m]||AF.c,t);br=lastN.to||""}
   else{let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v)&&lkOkFor(v.t,slotSong))c=v}const v=c?c.t:tkNext(slotSong);t+=c?plain(v):v}
-  t+=BRK;const pre0=copt.pre||"",sp0=copt.spon||"",dr0=copt.dropTm||"";let outT=(sp0?pre0+sp0+t.slice(pre0.length):t)+lead(slotSong,ser,sea,t,br);if(dr0)outT=outT.replace(dr0,"");talk(name,outT,copt.bed?{bed:copt.bed}:{});song("MUSIC",slotSong)};
+  t+=BRK;const pre0=copt.pre||"",sp0=copt.spon||"",dr0=copt.dropTm||"",cmo=pick.map(x=>x.mo).filter(m=>m>0).pop()||0,tOpt=Object.assign({},copt.bed?{bed:copt.bed}:{},cmo?{mo:cmo}:{});let outT=(sp0?pre0+sp0+t.slice(pre0.length):t)+lead(slotSong,ser,sea,t,br);if(dr0)outT=outT.replace(dr0,"");talk(name,outT,tOpt);song("MUSIC",slotSong)};
  const swapMatch=(arr,idxs,pred,targetIdx)=>{const j=idxs.find(i=>i!==targetIdx&&pred(arr[i]));if(j!=null){const tmp=arr[targetIdx];arr[targetIdx]=arr[j];arr[j]=tmp}};
  /* ---- パターン別組み立て ---- */
  if(pat==="season"){
@@ -1128,8 +1128,8 @@ function buildPattern(opt={}){
 function paint(){
  document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st[g.dataset.k])));
  const y=+$("year").value;$("yr").textContent=y;tpanUpd(y);
- $("prev").textContent="日本全国・"+y+"年 / "+L.mood[st.mood]+(st.mood==="auto"?"（いまは"+{am:"朝",noon:"昼",eve:"夜",late:"深夜"}[tod()]+"）":"")+" / "+L.pick[st.pick]+" / 曲："+svc().name;
- {const a=ageAt(y),S=$("sum"),ch=[];if(a!=null)ch.push([a<0?"生まれる前":"その年 "+a+"歳"]);if(shortOn())ch.push(["お試し30秒"]);ch.push([{auto:"おまかせ",classic:"王道FM",night:"深夜FM",bright:"明るいFM"}[st.mood]],[{hits:"ヒット中心",hidden:"隠れた名曲も",mix:"ジャンル幅広く"}[st.pick]]);
+ if(!onAir())$("prev").textContent="日本全国・"+y+"年 / 曲："+svc().name;
+ {const a=ageAt(y),S=$("sum"),ch=[];if(a!=null)ch.push([a<0?"生まれる前":"その年 "+a+"歳"]);if(shortOn())ch.push(["お試し30秒"]);
   const sv=svc();ch.push([sv===SP?(spTok?"Spotify":"Spotify 未ログイン"):sv.name,sv===SP?(spTok?"ok":"ng"):""]);
   S.replaceChildren(...ch.map(([x,c])=>{const e=document.createElement("span");e.textContent=x;if(c)e.className=c;return e}));const b=document.createElement("b");b.textContent="変える ›";S.append(b)}
  {const a=ageAt(y);$("agenote").textContent=a==null?"空欄なら、年齢に関係なく番組を作ります。":y+"年のあなたは、"+ageDesc(a)+"。"+(AGE_Y.includes(y)?"その年齢に合わせた曲・話題・コーナーでお届けします。":"（年齢に合わせた番組は、いまは1995年だけです）")}
@@ -1243,7 +1243,7 @@ const YT_={name:"YouTube",ready:false,cur:null,
 function ytStop(){clearTimeout(ytWait);clearInterval(ytTick);if(YTP&&YT_.ready){try{YTP.pauseVideo()}catch(e){}}$("ytbox").classList.add("off")}
 window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player("ytp",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0,controls:1},
  events:{onReady:()=>{YT_.ready=true;lg("YouTube準備OK");const b=document.querySelector('[data-v=youtube]');b.disabled=false;$("yts").textContent="試験中";paint()},
-  onStateChange:e=>{const s=prog[idx];if(e.data===1){clearTimeout(ytWait);if(s&&s.type==="music")$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1]}
+  onStateChange:e=>{const s=prog[idx];if(e.data===1){clearTimeout(ytWait);if(s&&s.type==="music")$("cap").textContent=svc().name+" で再生中"}
    if(e.data===0){let v="";try{v=YTP.getVideoData().video_id}catch(x){}if(playing&&s&&s.type==="music"&&svc()===YT_&&v===YT_.cur){lg("YouTube 曲の終わり");start(idx+1)}}},
   onError:e=>{lg("YouTubeエラー "+e.data+"（埋め込み不可・削除など）→次へ");const s=prog[idx];if(playing&&s&&s.type==="music"&&svc()===YT_)setTimeout(()=>start(idx+1),800)}}})};
 (()=>{const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";t.onerror=()=>{$("yts").textContent="この画面では使えません"};document.head.appendChild(t)})();
@@ -1318,10 +1318,10 @@ const spPauseNow=()=>spSeq(()=>spApi("PUT","/me/player/pause"+(spDev?"?device_id
 function spStop(keep){clearInterval(spPoll);if(SP.mode==="sp"&&!keep)spPauseNow();if(SP.mode==="mock")MOCK.pause();SP.mode=null;SP.extPaused=false}
 /* トーク・ジングルの間は、Spotifyを止めずに「無音の曲」を流しておく（v1.16）。
    iPhoneは裏で止まったSpotifyを約15秒で眠らせ、次の曲を頼めなくなるため。DJの声はその上に重ねて鳴らす（spAmbient） */
-let spSil=lsG("twrspsil")||"",spSilName=lsG("twrspsilname")||"",spKeepOn=false;
+let spSil=lsG("twrspsil")||"",spSilName=lsG("twrspsilname")||"",spSilDur=+(lsG("twrspsildur")||0),spKeepOn=false,spIdleSil=false;
 let spSilNo=[];try{spSilNo=JSON.parse(lsG("twrspsilno")||"[]")}catch(e){}
 /* v1.16 で選んだ曲は音入りだったので、一度だけ捨てて×リストに入れる */
-if(lsG("twrspsilv")!=="17"){if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo))}spSil="";spSilName="";lsS("twrspsil",null);lsS("twrspsilname",null);lsS("twrspsilv","17")}
+if(lsG("twrspsilv")!=="17"){if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo))}spSil="";spSilName="";spSilDur=0;lsS("twrspsil",null);lsS("twrspsilname",null);lsS("twrspsildur",null);lsS("twrspsilv","17")}
 /* 無音の曲の候補：曲名が「Silence」「無音」「Silent Track」などだけのもの（雨・波・ノイズ・睡眠用などは除外）。試聴で×にした曲は使わない */
 const SIL_OK=/^(silence|silent|silent track|pure silence|absolute silence|complete silence|total silence|無音|無音トラック|サイレンス|\d+\s*(sec(ond)?s?|min(ute)?s?|分|秒)\s*(of\s*)?(pure\s*)?silence|(pure\s*)?silence\s*[\(\-–]?\s*\d+\s*(sec(ond)?s?|min(ute)?s?|分|秒)?\)?)$/i;
 const SIL_BAD=/noise|rain|white|brown|pink|wave|ocean|fan|sleep|relax|ambient|nature|meditat|piano|night|ノイズ|雨|波|川|睡眠|瞑想|自然|カバー|ver/i;
@@ -1331,8 +1331,11 @@ async function spSilence(next){if(spSil&&spSil!=="-"&&!next)return spSil;const c
    if(!SIL_OK.test(n)||SIL_BAD.test(n)||SIL_BAD.test(al)||spSilNo.includes(it.id)||it.id===spSil||it.duration_ms<120000||it.duration_ms>3600000||cand.some(c=>c.id===it.id))continue;
    cand.push({id:it.id,name:n+" / "+it.artists.map(x=>x.name).join("、")+"（"+Math.round(it.duration_ms/60000)+"分）",exact:/^(silence|無音)$/i.test(n)?1:0,d:it.duration_ms})}}
  cand.sort((a,b)=>b.exact-a.exact||b.d-a.d);const c=cand[0];
- if(!c){lg("無音の曲が見つからない→トーク中は一時停止");spSil="-";spSilName="（見つからず。トーク中は一時停止）"}else{spSil=c.id;spSilName=c.name;lg("無音の曲："+c.name)}
- lsS("twrspsil",spSil==="-"?null:spSil);lsS("twrspsilname",spSil==="-"?null:spSilName);spSilPaint();return spSil}
+ if(!c){lg("無音の曲が見つからない→トーク中は一時停止");spSil="-";spSilName="（見つからず。トーク中は一時停止）";spSilDur=0}else{spSil=c.id;spSilName=c.name;spSilDur=c.d||0;lg("無音の曲："+c.name)}
+ lsS("twrspsil",spSil==="-"?null:spSil);lsS("twrspsilname",spSil==="-"?null:spSilName);lsS("twrspsildur",spSilDur?String(spSilDur):null);spSilPaint();return spSil}
+async function spSilDurGet(id){if(spSilDur>0)return spSilDur;
+ try{const tr=await spApi("GET","/tracks/"+id);const d=tr&&tr.duration_ms||0;if(d>0){spSilDur=d;lsS("twrspsildur",String(d));return d}}
+ catch(e){lg("無音の曲の長さを取得失敗 "+(e.status||"")+" "+e.message)}return 0}
 function spSilPaint(){const e=$("spsilname");if(e)e.textContent=spSil&&spSil!=="-"?spSilName||spSil:spSil==="-"?spSilName:"（まだ選んでいません。放送開始か「試聴」で自動で選びます）"}
 let spPrevT=null;
 async function spSilPreview(){clearTimeout(spPrevT);try{const id=await spSilence();if(id==="-"){spMsg("無音の曲が見つかりませんでした。下の欄にSpotifyのリンクを貼ってください");return}
@@ -1344,7 +1347,7 @@ async function spSilPreview(){clearTimeout(spPrevT);try{const id=await spSilence
    繰り返し（1曲リピート）にして切れないようにし、番組の終わり・一時停止から10分たったら止める */
 let spIdleT=null;const SP_IDLE=45*1000; /* v1.66 一時停止から45秒で止める（前は10分。聴いていない間もSpotifyが動き続けたため） */
 const spRep=st_=>spApi("PUT","/me/player/repeat?state="+st_+(spDev?"&device_id="+spDev:"")).catch(e=>lg("リピート設定 "+(e.status||"")+" "+e.message));
-function spKeep(why){if(!spTok)return;const was=spKeepOn;spKeepOn=true;clearTimeout(spIdleT);
+function spKeep(why){if(!spTok)return;const was=spKeepOn;spKeepOn=true;spIdleSil=false;spOffAt=0;clearTimeout(spIdleT);
  spSeq(async()=>{try{
   if(spEnd)return; /* v1.67 番組を終える途中 */if(SP.mode==="sp"&&prog[idx]&&prog[idx].type==="music"&&playing)return; /* もう曲が始まっていたら何もしない */
   const id=await spSilence();if(id==="-"){spKeepOn=false;await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>{});return}
@@ -1353,11 +1356,22 @@ function spKeep(why){if(!spTok)return;const was=spKeepOn;spKeepOn=true;clearTime
   catch(e){if(e.status!==404)throw e;await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:0})}
   await spRep("track");lsS("twrsplive","1");lg("Spotify：無音の曲（"+(why||"トーク中")+"）")}
  catch(e){spKeepOn=was&&false;lg("無音の曲を流せない "+(e.status||"")+" "+e.message)}})}
-/* 一時停止：無音はそのまま流し、SP_IDLE（45秒）たったら止める。番組の終わり・「番組を終了」は spKeepOff(true) ですぐ止める（v1.66） */
+/* v1.83 一時停止で Spotify が眠らないようにする：番組の ❚❚ では無音の曲を repeat=off・長さの50秒手前から流し、SP_IDLE（45秒）で止めて Wake Lock も解除。番組の終わり・「番組を終了」は spKeepOff(true) ですぐ止める */
 function spIdle(why){if(!spTok||spEnd)return;spIdleAt=Date.now();clearTimeout(spIdleT);
- if(!SP.extPaused){lg("一時停止→Spotifyもすぐ止める");spKeepOff(true);return} /* v1.68 番組の一時停止ではすぐ止める（再開は再生ボタンで。長く止めたあとは spGo が起こす） */
- if(!spKeepOn)spKeep(why);spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff()}},SP_IDLE)}
-function spKeepOff(force){clearTimeout(spIdleT);if(spKeepOn||(force&&spTok)){spKeepOn=false;spOffAt=Date.now();lsS("twrsplive",null);spSeq(async()=>{await spRep("off");await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>spApi("PUT","/me/player/pause").catch(e=>lg("Spotifyを止められない "+(e.status||"")+" "+e.message)))})}}
+ if(SP.extPaused){if(!spKeepOn)spKeep(why);spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff()}},SP_IDLE);return}
+ const was=spKeepOn;spKeepOn=true;spIdleSil=true;spOffAt=0;
+ spSeq(async()=>{try{
+  if(spEnd||playing)return;
+  const id=await spSilence();if(id==="-"){clearTimeout(spIdleT);spKeepOn=false;spIdleSil=false;spOffAt=Date.now();await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>{});wakeOff();return}
+  if(!spDev)await spDevice();if(!spDev){clearTimeout(spIdleT);spKeepOn=false;spIdleSil=false;wakeOff();return}
+  const dur=await spSilDurGet(id),pos=dur>50000?dur-50000:0;
+  if(spEnd||playing)return;
+  try{await spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:pos})}
+  catch(e){if(e.status!==404)throw e;await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:pos})}
+  await spRep("off");lsS("twrsplive","1");lg("Spotify：一時停止の無音（"+Math.round(pos/1000)+"秒から・repeat=off）")}
+ catch(e){spKeepOn=was&&false;spIdleSil=false;lg("一時停止の無音を流せない "+(e.status||"")+" "+e.message)}});
+ spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff();wakeOff()}},SP_IDLE)}
+function spKeepOff(force){clearTimeout(spIdleT);spIdleSil=false;if(spKeepOn||(force&&spTok)){spKeepOn=false;spOffAt=Date.now();lsS("twrsplive",null);spSeq(async()=>{await spRep("off");await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>spApi("PUT","/me/player/pause").catch(e=>lg("Spotifyを止められない "+(e.status||"")+" "+e.message)))})}}
 /* v1.67 2回目の放送で Spotify が鳴らない件：番組の終わり・「番組を終了」で Spotify を止めると、iPhone は少しして Spotify を眠らせる。
    眠った Spotify は、機器の一覧に残っていても、再生を頼んでも鳴らない（v1.66 で止めるようにしてから起きた）。
    放送を始めるとき（放送開始・別の年をもう一度・終わったあとの ▶・長い一時停止のあとの ▶）は spGo を通す：
@@ -1376,12 +1390,12 @@ function spGo(cb){spEnd=false;if(svc()!==SP||!spTok){cb();return}
  if(spOffAt&&Date.now()-spOffAt>15000){spWakeUp("止めてから"+Math.round((Date.now()-spOffAt)/1000)+"秒",cb);return}
  $("msg").textContent="Spotifyを確認しています…";
  spLive().then(ok=>{if(ok){$("msg").textContent="";cb()}else spWakeUp("無音の曲が流れない",cb)}).catch(e=>{lg("Spotifyの確認失敗 "+e.message);spWakeUp("確認失敗",cb)})}
-const SP={name:"Spotify",get ready(){return !!spTok},song:null,cur:null,mode:null,t0:0,extPaused:false,
- load(song){this.song=song;this.cur=null;this.pos=0;this.mode=null;this.extPaused=false;spKeepOn=false;au.pause()},
+const SP={name:"Spotify",get ready(){return !!spTok},song:null,cur:null,mode:null,t0:0,pos:0,posAt:0,extPaused:false,
+ load(song){this.song=song;this.cur=null;this.pos=0;this.posAt=0;this.mode=null;this.extPaused=false;spKeepOn=false;spIdleSil=false;au.pause()},
  async play(){const my=token,s=this.song;
   if(this.mode==="mock"){MOCK.play();return}
   try{
-   if(this.mode==="sp"&&this.cur){this.t0=Date.now();this.extPaused=false;const ps=this.pos||0;spKeepOn=false;clearTimeout(spIdleT);const rb={uris:["spotify:track:"+this.cur],position_ms:ps};await spSeq(async()=>{try{await spApi("PUT","/me/player/play?device_id="+spDev,rb)}catch(e){if(e.status!==404)throw e;lg("再開時にSpotifyの機器が眠っている？→探し直す");await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,rb)}});lg("Spotify 再開（"+Math.round(ps/1000)+"秒から）");spWatch(my);return}
+   if(this.mode==="sp"&&this.cur){this.t0=Date.now();this.posAt=Date.now();this.extPaused=false;const ps=this.pos||0;spKeepOn=false;spIdleSil=false;spOffAt=0;clearTimeout(spIdleT);const rb={uris:["spotify:track:"+this.cur],position_ms:ps};await spSeq(async()=>{try{await spApi("PUT","/me/player/play?device_id="+spDev,rb)}catch(e){if(e.status!==404)throw e;lg("再開時にSpotifyの機器が眠っている？→探し直す");await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,rb)}});lg("Spotify 再開（"+Math.round(ps/1000)+"秒から）");spWatch(my);return}
    $("cap").textContent="♪ Spotifyで準備中…";
    const id=songId(s,"spotify")||await spFind(s);if(my!==token)return;
    if(!id){spFallback(s,my,"Spotifyで見つからない曲");return}
@@ -1391,11 +1405,11 @@ const SP={name:"Spotify",get ready(){return !!spTok},song:null,cur:null,mode:nul
    await spSeq(async()=>{try{await spApi("PUT","/me/player/play?device_id="+spDev,body)}
     catch(e){if(e.status!==404)throw e;lg("Spotifyの機器が眠っている？→探し直す");await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,body)}});
    if(my!==token){spPauseNow();return}
-   this.cur=id;this.mode="sp";this.t0=Date.now();lg("Spotify 再生："+s[0]);$("cap").textContent="♪ "+s[0]+" ／ "+s[1];spWatch(my)
+   this.cur=id;this.mode="sp";this.pos=body.position_ms;this.posAt=Date.now();this.t0=Date.now();spOffAt=0;lg("Spotify 再生："+s[0]);$("cap").textContent="♪ "+s[0]+" ／ "+s[1];spWatch(my)
   }catch(e){lg("Spotifyエラー "+(e.status||"")+" "+(e.reason||"")+" "+e.message);if(my!==token)return;
    spFallback(s,my,e.status===403?"Spotifyで再生できない（Premium・利用者登録を確認）":e.status===404?"Spotifyの機器が見つからない":"Spotifyエラー");
    if(e.status===404)$("cap").textContent="iPhoneのSpotifyが眠っています。Spotifyアプリを一度開いて戻ってください（この曲はモック音源）"}},
- pause(){clearInterval(spPoll);clearTimeout(spCutT);if(this.mode==="sp"){spIdle("一時停止中")}else if(this.mode==="mock")MOCK.pause()}};
+ pause(){clearInterval(spPoll);clearTimeout(spCutT);if(this.mode==="sp"){if(!this.extPaused&&this.posAt){this.pos=(this.pos||0)+Math.max(0,Date.now()-this.posAt);this.posAt=0}spIdle("一時停止中")}else if(this.mode==="mock")MOCK.pause()}};
 /* iPhone：ページの音（ジングル・DJの声）を「ほかのアプリと一緒に鳴る音」にする。
    ふつうはページが鳴るとSpotifyが止められ、裏で止まったSpotifyはiPhoneに眠らされて機器一覧から消えるため（v1.15）。
    注意：この種類の音は、iPhoneの消音モード（マナーモード）中は鳴らない */
@@ -1412,7 +1426,7 @@ function spWatch(my){clearInterval(spPoll);clearTimeout(spCutT);let seen=false,m
  spPoll=setInterval(async()=>{if(my!==token){clearInterval(spPoll);return}if(busy)return;busy=true;let p;
   try{p=await spApi("GET","/me/player?market=JP")}catch(e){lg("Spotifyの状態がとれない "+e.message);busy=false;return}busy=false;
   if(my!==token||SP.mode!=="sp")return;
-  const it=p.item,id=it&&((it.linked_from&&it.linked_from.id)||it.id),pos=p.progress_ms||0,dur=it&&it.duration_ms||0,short=shortOn()&&!gOnly,GS=SP.song&&(SP.song.gm||ocCut(SP.song)),GL=SP.song&&SP.song.gm?"ゲームの曲":"1番まで",g0=GS?GS.s*1000:0,gE=GS?GS.e*1000:0;const wrap=id===SP.cur&&seen&&SP.pos>15000&&pos<SP.pos-10000&&(!dur||SP.pos>=dur-15000); /* v1.66 曲の途中での巻き戻りは一周と見なさない */if(id===SP.cur)SP.pos=pos;if(wrap){lg("Spotify 曲が一周した→次へ");start(idx+1);return}
+  const it=p.item,id=it&&((it.linked_from&&it.linked_from.id)||it.id),pos=p.progress_ms||0,dur=it&&it.duration_ms||0,short=shortOn()&&!gOnly,GS=SP.song&&(SP.song.gm||ocCut(SP.song)),GL=SP.song&&SP.song.gm?"ゲームの曲":"1番まで",g0=GS?GS.s*1000:0,gE=GS?GS.e*1000:0;const wrap=id===SP.cur&&seen&&SP.pos>15000&&pos<SP.pos-10000&&(!dur||SP.pos>=dur-15000); /* v1.66 曲の途中での巻き戻りは一周と見なさない */if(id===SP.cur){SP.pos=pos;SP.posAt=p.is_playing?Date.now():0}if(wrap){lg("Spotify 曲が一周した→次へ");start(idx+1);return}
   if(id===SP.cur&&p.is_playing){if(!seen&&gE){const w=Math.max(0,(short?Math.min(gE,g0+30000):gE)-pos-300);spCutT=setTimeout(()=>{if(my===token&&playing){lg(GL+"：止める位置（"+Math.round((short?Math.min(gE,g0+30000):gE)/1000)+"秒）で次へ");start(idx+1)}},w);lg(GL+"："+Math.round(pos/1000)+"秒から再生中、あと"+Math.round(w/1000)+"秒で止める")}seen=true}
   if(id===SP.cur&&gE){setFill((pos-g0)/((short?Math.min(gE,g0+30000):gE)-g0))}
   else if(id===SP.cur&&dur)setFill(pos/(short?Math.min(dur,30000):dur));
@@ -1442,7 +1456,7 @@ function spPaint(){const on=!!spTok,b=document.querySelector('[data-v=spotify]')
 $("spsiltry").addEventListener("click",spSilPreview);
 $("spopen").addEventListener("click",()=>{lg("Spotifyアプリを開く");location.href="spotify:"});
 $("spsilnext").addEventListener("click",async()=>{if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo));lg("無音の曲を×："+spSilName)}spMsg("別の候補を探しています…");try{await spSilence(true);spSilPreview()}catch(e){spMsg("探せませんでした："+e.message)}});
-$("spsilurl").addEventListener("input",()=>{const m=$("spsilurl").value.match(/track[\/:]([A-Za-z0-9]{22})/);if(!m)return;spSil=m[1];spSilName="自分で選んだ曲（"+m[1]+"）";lsS("twrspsil",spSil);lsS("twrspsilname",spSilName);spSilPaint();spMsg("無音の曲を設定しました。「試聴」で確かめられます");lg("無音の曲を手動で設定："+m[1])});
+$("spsilurl").addEventListener("input",()=>{const m=$("spsilurl").value.match(/track[\/:]([A-Za-z0-9]{22})/);if(!m)return;spSil=m[1];spSilName="自分で選んだ曲（"+m[1]+"）";spSilDur=0;lsS("twrspsil",spSil);lsS("twrspsilname",spSilName);lsS("twrspsildur",null);spSilPaint();spMsg("無音の曲を設定しました。「試聴」で確かめられます");lg("無音の曲を手動で設定："+m[1])});
 $("spcid").addEventListener("input",()=>lsS("twrspcid",$("spcid").value.trim()));
 $("splogin").addEventListener("click",()=>spLogin().catch(e=>spMsg("ログインを始められませんでした："+e.message)));
 $("spout").addEventListener("click",()=>{spTok=null;lsS("twrsptok",null);spDev=null;spMsg("ログアウトしました");spPaint();paint()});
@@ -1456,9 +1470,26 @@ const songId=(song,k)=>{if(k==="spotify"&&song.gm)return song.gm.sp;if(k==="spot
 const au=$("au"),sy=window.speechSynthesis;let prog=[],idx=0,playing=false,chunk=0,chunks=[],brks=new Set(),mPos=0,mLen=30,tick=null,token=0;
 function voice(){const v=sy?sy.getVoices().filter(v=>/^ja/i.test(v.lang)):[];return v.find(v=>/Kyoko|O-ren|Nanami|Google/.test(v.name))||v[0]}
 /* v1.27：ON AIR ランプ（トーク・ジングル中は赤く点灯、曲の間はゆっくり明滅、止めているときは消灯）と、年・和暦・季節 */
-const SEAN={冬:"冬",春:"春",夏:"夏",秋:"秋",暮:"年の瀬"};
-/* v1.76 液晶の数字（09→00）の演出時間（ミリ秒。あとの版で 00 の音と合わせるため1か所にまとめる） */
-const LCD_FX={flipMs:450,driftDelay:200,driftMs:5200,noiseMs:6000,totalMs:6400};
+const SEAN={冬:"冬",春:"春",夏:"夏",秋:"秋",暮:"年の瀬"},SEA_MO_REP={冬:1,春:4,夏:7,秋:10,暮:12};
+const featLabel=s=>{const x=s&&(s.lbl||SEAN[s.sea]);return x==="カルチャー"?"カルチャー特集":x||""};
+/* v1.83 行き先（#td0）の表示：季節＝年＋月（単調増加）、ランキング＝特集名／年間〇位、カルチャー＝年＋カルチャー特集 */
+function destText(pr,i,d=DATA){
+ const y=d?d.year:+$("year").value,s=pr&&pr[i];
+ if(!s)return y+"年";
+ if(pr.some(p=>p.lbl==="カルチャー"))return y+"年 カルチャー特集";
+ if(pr.some(p=>p.lbl==="ヒット特集"||p.lbl==="ベスト3")){
+  if(s.type==="music"){const r=d&&d.meta&&s.song&&d.meta[s.song[0]]&&d.meta[s.song[0]].r;if(r>0)return y+"年 年間 "+r+"位"}
+  return y+"年 "+(s.lbl||"ヒット特集")}
+ let mo=1;
+ for(let k=0;k<=i;k++){
+  const p=pr[k];if(!p)continue;
+  let m=0;
+  if(p.type==="talk")m=p.mo>0?p.mo:(SEA_MO_REP[p.sea]||0);
+  else if(p.type==="jingle"&&p.kind==="ending")m=12;
+  if(m>mo)mo=m}
+ return y+"年 "+mo+"月"}
+/* v1.83 液晶の数字（09→00）の演出時間（ミリ秒：00を1秒表示→2秒かけてそっと暗く） */
+const LCD_FX={flipMs:450,dimDelay:1000,dimMs:2000,totalMs:3000};
 const SEG7={0:"abcdef",1:"bc",2:"abdeg",3:"abcdg",4:"bcfg",5:"acdfg",6:"acdefg",7:"abc",8:"abcdefg",9:"abcdfg"};
 const SEG7_P={a:"4,2 22,2 19,5 7,5",b:"23,3 23,20 20,17 20,6",c:"23,24 23,41 20,38 20,27",d:"4,42 22,42 19,39 7,39",e:"3,24 3,41 6,38 6,27",f:"3,3 3,20 6,17 6,6",g:"4,22 7,19 19,19 22,22 19,25 7,25"};
 {const sv=$("lcdsvg");if(sv){let h="";[0,32].forEach((dx,di)=>{h+=`<g data-d="${di}" transform="translate(${dx},0)">`;for(const k of "abcdefg")h+=`<polygon class="s7" data-s="${k}" points="${SEG7_P[k]}"/>`;h+="</g>"});sv.innerHTML=h}}
@@ -1478,37 +1509,37 @@ function lcdDigits(cn){const sv=$("lcdsvg");if(!sv||typeof sv.querySelectorAll!=
  const ds=String(cn||"").padStart(2,"0").slice(-2);
  [0,1].forEach(di=>{const on=SEG7[ds[di]]||"";sv.querySelectorAll(`g[data-d="${di}"] .s7`).forEach(el=>el.classList.toggle("on",on.includes(el.dataset.s)))})}
 function lcdReset(){clearTimeout(lcdFlipT);clearTimeout(lcdZeroT);lcdFlipT=lcdZeroT=null;lcdPrev=null;
- const el=$("lcdcn"),w=$("when");if(el){el.hidden=true;el.classList.remove("flip","zfx","zdone","zfin");el.setAttribute("aria-label","")}
- if(w)w.classList.remove("zfx");document.body.classList.remove("has-cn")}
-function lcdPaint(cur,opt){const el=$("lcdcn"),w=$("when");if(!el)return;
+ const el=$("lcdcn");if(el){el.hidden=true;el.classList.remove("flip","zfx","zdone","zfin");el.setAttribute("aria-label","")}
+ document.body.classList.remove("has-cn")}
+function lcdPaint(cur,opt){const el=$("lcdcn");if(!el)return;
  const st0=lcdState(cur,lcdPrev,opt);
  if(!st0.show){lcdReset();return}
  lcdPrev=cur||((opt&&opt.endNoJingle)?{cn:"00"}:null);
  el.hidden=false;document.body.classList.add("has-cn");
  el.setAttribute("aria-label","コーナー "+st0.cn);
  el.style.setProperty("--lcd-flip",LCD_FX.flipMs+"ms");
- el.style.setProperty("--lcd-delay",LCD_FX.driftDelay+"ms");
- el.style.setProperty("--lcd-drift",LCD_FX.driftMs+"ms");
- el.style.setProperty("--lcd-noise",LCD_FX.noiseMs+"ms");
- if(w){w.style.setProperty("--lcd-delay",LCD_FX.driftDelay+"ms");w.style.setProperty("--lcd-drift",LCD_FX.driftMs+"ms")}
+ el.style.setProperty("--lcd-delay",LCD_FX.dimDelay+"ms");
+ el.style.setProperty("--lcd-dim",LCD_FX.dimMs+"ms");
  lcdDigits(st0.cn);
  const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
  clearTimeout(lcdFlipT);clearTimeout(lcdZeroT);lcdFlipT=lcdZeroT=null;
- el.classList.remove("flip","zfx","zdone","zfin");if(w)w.classList.remove("zfx");
+ el.classList.remove("flip","zfx","zdone","zfin");
  if(st0.zeroFx){
   if(reduced){el.classList.add("zdone")}
-  else{void el.offsetWidth;el.classList.add("zfx");if(opt&&opt.endNoJingle)el.classList.add("zfin");if(w)w.classList.add("zfx");
-   lcdZeroT=setTimeout(()=>{el.classList.remove("zfx","zfin");if(w)w.classList.remove("zfx");el.classList.add("zdone")},LCD_FX.totalMs)}
+  else{void el.offsetWidth;el.classList.add("zfx");if(opt&&opt.endNoJingle)el.classList.add("zfin");
+   lcdZeroT=setTimeout(()=>{el.classList.remove("zfx","zfin");el.classList.add("zdone")},LCD_FX.totalMs)}
  }else if(st0.flip&&!reduced){
   void el.offsetWidth;el.classList.add("flip");
   lcdFlipT=setTimeout(()=>el.classList.remove("flip"),LCD_FX.flipMs)}
 }
-function lcdFinish(){const el=$("lcdcn"),w=$("when");if(!el)return;
+function lcdFinish(){const el=$("lcdcn");if(!el)return;
  if(lcdPrev&&lcdPrev.cn==="01"){lcdPaint(null,{endNoJingle:true});return}
- if(lcdPrev&&lcdPrev.cn==="00"){clearTimeout(lcdZeroT);lcdZeroT=null;el.classList.remove("zfx","zfin","flip");if(w)w.classList.remove("zfx");el.classList.add("zdone");return}
+ if(lcdPrev&&lcdPrev.cn==="00"){clearTimeout(lcdZeroT);lcdZeroT=null;el.classList.remove("zfx","zfin","flip");el.classList.add("zdone");return}
  lcdReset()}
 function airPaint(s){const a=$("onair");a.className="onair"+(playing&&s?(s.type==="music"?" music":" talk"):"");document.body.classList.toggle("ply",!!(playing&&s));document.body.classList.toggle("mus",!!(s&&s.type==="music")); /* v1.57 画面の動き：止めている間は止まり、曲の間はゆったり */
- $("when").textContent=DATA?DATA.year+"年"+(DATA.era?"・"+DATA.era:"")+(s&&(s.lbl||s.sea)?" ／ "+(s.lbl||SEAN[s.sea]):""):""
+ const fl=featLabel(s);
+ $("when").textContent=DATA?DATA.year+"年"+(DATA.era?"・"+DATA.era:"")+(fl?" ／ "+fl:""):"";
+ if(DATA&&onAir()){$("prev").textContent=[DATA.era,fl].filter(Boolean).join(" ・ ");if(s&&$("td0"))$("td0").textContent=destText(prog,idx,DATA);if($("lcdt"))$("lcdt").textContent=tpT(new Date())}
  if(s&&s!==lcdPrev)lcdPaint(s)}
 /* v1.57 細かい演出：場面が変わったときに一度だけ */
 let lastS=null,gmSongs=0;const pulse=(c,ms)=>{const B=document.body.classList;B.remove(c);void document.body.offsetWidth;B.add(c);setTimeout(()=>B.remove(c),ms)};
@@ -1524,7 +1555,8 @@ function microFx(s){const p=lastS;lastS=s;if(!s||!playing||s===p)return;const nm
 let partSea="";function partsSet(sea){const m={春:["#f6c1cf","pt"],夏:["#d8f59a","ff"],秋:["#e39a45","lf"],冬:["#ffffff","sn"],暮:["#ffffff","sn"]}[sea]||["#ffffff","sn"];if(partSea===m[1])return;partSea=m[1];
  let h="";for(let i=0;i<12;i++)h+=`<i class="${m[1]}" style="left:${(i*8.3+((i*37)%7))%100}%;background:${m[0]};animation-delay:${-(i*.83).toFixed(2)}s;animation-duration:${(5+(i%4)*1.1).toFixed(1)}s"></i>`;$("parts").innerHTML=h}
 function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);document.body.classList.toggle("game",!!(s&&s.gm));document.body.classList.toggle("cinema",!!(s&&s.cm));document.body.classList.toggle("letter",!!(s&&s.lt));document.body.classList.toggle("anokoro",!!(s&&s.ak));microFx(s);if(s&&s.ak&&DATA){const a=ageAt(DATA.year);$("casT").textContent=DATA.year+(a!=null&&a>=0?" ／ AGE "+a:"")}if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
- $("what").textContent=s.type==="music"?"♪ "+s.song[0]+" ／ "+s.song[1]+"（"+svc().name+"）":s.type==="jingle"?(isCmKind(s.kind)?"CM":"ジングル"):"DJ 藍沢 真琴のトーク";
+ $("what").textContent=s.type==="music"?s.song[0]:s.type==="jingle"?(isCmKind(s.kind)?"CM":"ジングル"):"DJ 藍沢 真琴のトーク";
+ if($("artist")){$("artist").textContent=s.type==="music"?s.song[1]:"";$("artist").hidden=s.type!=="music"}
  const nx=prog.slice(idx+1).find(p=>p.type==="music");$("next").innerHTML="<b>次の曲</b>"+(nx?esc(nx.song[0])+" ／ "+esc(nx.song[1]):"番組のおわり");
  const cs=[...new Set(prog.map(p=>p.c+"|"+0))];
  $("list").innerHTML=prog.map((p,i)=>`<li class="${i===idx?"cur":""}"><span>${i+1}</span><span>${esc(p.c)}${p.type==="music"?"　♪ "+esc(p.song[0]):""}</span></li>`).join("");
@@ -1533,7 +1565,7 @@ function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);docu
  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:isCmKind(s.kind)?"TIME WAVE RADIO":"DJ 藍沢 真琴",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
-function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();jAu2=false;au2.onended=au2.onerror=au2.onplaying=null;au2.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=au.ontimeupdate=null;idx=i;if(idx>=prog.length){finish();return}
+function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();jAu2=false;au2.onended=au2.onerror=au2.onplaying=null;au2.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&(!spKeepOn||spIdleSil))spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=au.ontimeupdate=null;idx=i;if(idx>=prog.length){finish();return}
  const s=prog[idx];if(!(s.type==="jingle"&&s.kind==="ending"))tcOn=false; /* v1.67 */chunk=0;mPos=0;voAhead(idx);bedAhead(idx);tcPrep(idx);render();setFill(0);
  if(s.type!=="music"&&playing&&svc()===SP)spTalkWatch();else clearInterval(spTW); /* v1.66 */
  if(s.type!=="talk"||s.noBed)bedOut(s.kind==="ending"?2.5:1.2);
@@ -1542,7 +1574,7 @@ function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり
    /* BGMが立ち上がってから話し始める（フェードインのときも、フェードできないときも0.6秒） */
    const lead=s.noBed||!bedOn?0:s.lead?s.lead:bedK(s)==="opening"?150:fresh||!wa?600:0; /* v1.62 lead：曲のあとの余韻（映画のしめ） */if(lead){const my=token;$("cap").textContent="";setTimeout(()=>{if(my===token&&playing)speak()},lead)}else speak()}}
  else if(s.type==="jingle"){$("cap").textContent=isCmKind(s.kind)?"♪ CM":"♪ TIME WAVE RADIO";playJingle(s.kind)}
- else{$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1];const P=svc();P.load(s.song);if(playing)P.play()}}
+ else{$("cap").textContent=svc().name+" で再生中";const P=svc();P.load(s.song);if(playing)P.play()}}
 /* ジングル：年代ごとのアレンジ（jingles/e1990・e1995・e2000）を流す。なければ jingles/直下の音、それも読めないときは作った音で代用 */
 const jEra=()=>{const y=DATA?+DATA.year:1995;return y<1995?"e1990":y<2000?"e1995":"e2000"};
 /* v1.30 ジングルの種類：theme=メインテーマから作った全年代共通（jingles/theme）／era=年代別アレンジ（jingles/e1990 など）。年代別に戻すときは "era" にする */
@@ -1697,14 +1729,14 @@ function speak(){const my=token;capSet(chunks[chunk]||"");capFx(chunks[chunk]||"
  u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};lastSpeak=Date.now();sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
 function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
-function play(){lg("再生");if(playing)return;playing=true;wakeOn();const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){acInit();if(!tcOn)talkBed(s); /* v1.67 */au.play().catch(()=>{});token++;if(sy)sy.cancel();if(svc()===SP){clearTimeout(spIdleT);SP.extPaused=false;if(!spKeepOn)spKeep();spTalkWatch()}if(!s.noBed&&!tcOn)bedIn();speak()}else svc().play();render()}
+function play(){lg("再生");if(playing)return;playing=true;wakeOn();const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){acInit();if(!tcOn)talkBed(s); /* v1.67 */au.play().catch(()=>{});token++;if(sy)sy.cancel();if(svc()===SP){clearTimeout(spIdleT);SP.extPaused=false;if(!spKeepOn||spIdleSil)spKeep("トーク再開");spTalkWatch()}if(!s.noBed&&!tcOn)bedIn();speak()}else svc().play();render()}
 /* v1.19：放送中は画面が自動で消えない（ロックされない）ようにする（Screen Wake Lock。iPhone Safari 16.4以降）。
    一時停止・番組の終わり・設定に戻ると解除。ボタンでロックした場合は止まる（ブラウザの限界。根本対策はアプリ化） */
 let wl=null;
 async function wakeOn(){try{if(!("wakeLock" in navigator)){lg("画面を消さない機能に未対応");return}if(wl&&!wl.released)return;wl=await navigator.wakeLock.request("screen");lg("画面を消さない：オン");wl.addEventListener("release",()=>lg("画面を消さない：解除"))}catch(e){lg("画面を消さない 失敗 "+e.name)}}
 function wakeOff(){try{if(wl){wl.release();wl=null}}catch(e){}}
-function pause(){lg("一時停止");wakeOff();if(!playing)return;playing=false;jAu2=false;bedOut(0.3);au.pause();au2.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
-function finish(){wakeOff();document.body.classList.remove("game","cinema","letter","anokoro");clearInterval(spTW);spEnd=true;tcOn=false;jAu2=false;if(svc()===SP)spKeepOff(true); /* v1.66 番組が終わったらすぐ止める（v1.67 無音を流し直さない） */playing=false;bedOut(1.2);au.pause();au2.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶";airPaint(null);lcdFinish()}
+function pause(){lg("一時停止");if(!playing){wakeOff();return}const keepWl=svc()===SP&&!!spTok&&!spEnd&&!SP.extPaused&&(prog[idx]&&prog[idx].type==="music"?SP.mode==="sp":true);if(!keepWl)wakeOff();playing=false;jAu2=false;bedOut(0.3);au.pause();au2.pause();vo.pause();clearInterval(tick);if(!SP.extPaused)clearInterval(spTW);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
+function finish(){wakeOff();document.body.classList.remove("game","cinema","letter","anokoro");clearInterval(spTW);spEnd=true;tcOn=false;jAu2=false;if(svc()===SP)spKeepOff(true); /* v1.66 番組が終わったらすぐ止める（v1.67 無音を流し直さない） */playing=false;bedOut(1.2);au.pause();au2.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";if($("artist")){$("artist").textContent="";$("artist").hidden=true}setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶";airPaint(null);lcdFinish()}
 function beginShow(){withData(()=>{lcdReset();jPre();if(!prog.length)prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);document.body.classList.add("on");showCredit();idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})})}
 /* v1.20：放送開始のとき、Spotifyが眠っていたら自動でSpotifyアプリを開く。
    「◀ Safari」で戻ってきたら、無音の曲を流して番組を自動で始める（自分でSpotifyに曲を流す手間をなくす） */
@@ -1718,7 +1750,7 @@ async function spWakeBack(){spWake=false;lg("Spotifyから戻った→機器を�
 $("pp").addEventListener("click",()=>{acInit();if(!playing)wakeOn();unlockVo();if(!(DATA&&DATA.voice))primeTTS();if(idx>=prog.length){if(prog.length)spGo(()=>{lcdReset();playing=true;start(0)});return}if(playing){pause();return}if(svc()===SP&&spOffAt&&Date.now()-spOffAt>15000)spGo(play);else play()}); /* v1.67 終わったあと・長い一時停止のあとは spGo を通す */
 $("sk").addEventListener("click",()=>{lg("▶▶ボタン");start(idx+1)});
 $("bk").addEventListener("click",()=>start(Math.max(0,idx-1)));
-$("stop").addEventListener("click",()=>{tpanBack();spEnd=true;pause();lcdReset();token++;clearInterval(spTW);if(svc()===SP)spKeepOff(true); /* v1.66 */prog=[];document.body.classList.remove("on","game","cinema","letter","anokoro");if($("sc").classList.contains("open"))withData(script)});
+$("stop").addEventListener("click",()=>{spEnd=true;pause();lcdReset();token++;clearInterval(spTW);if(svc()===SP)spKeepOff(true); /* v1.66 */prog=[];document.body.classList.remove("on","game","cinema","letter","anokoro");tpanBack();paint();if($("sc").classList.contains("open"))withData(script)});
 $("again").addEventListener("click",()=>{pause();lcdReset();wakeOn();spAmbient(svc()===SP);unlockVo();if(!(DATA&&DATA.voice))primeTTS();spGo(()=>{showCredit();prog=build(); /* v1.67 spGo を通す */if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})})});
 /* iPhoneは読み上げが始まるときなどに、自分で「一時停止→再生」を一瞬送ってくることがある。
    そのまま止めると文の頭から読み直して「二回読んだ」ように聞こえるので、0.7秒以内に再生が来たら止めずに続ける */
@@ -1732,7 +1764,7 @@ au.addEventListener("play",()=>lg("裏の音が鳴り始めた"));
 let wasHidden=false;
 /* v1.67 一時停止したまま画面を消す・ほかのアプリへ移ると、45秒のタイマーが動かず、無音の曲がいつまでも流れていた。
    一時停止中に画面が裏に回ったら、その場で Spotify を止める（戻って ▶ を押すと、spGo が Spotify を起こす） */
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&!playing&&spKeepOn&&!spWake&&svc()===SP){lg("一時停止中に画面が裏に回った→Spotifyを止める");spKeepOff()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!playing&&spKeepOn&&!spWake&&svc()===SP){lg("一時停止中に画面が裏に回った→Spotifyを止める");spKeepOff();wakeOff()}});
 /* v1.67 ページを閉じるとき（タブを閉じる・再読み込み）：無音の曲を流していれば止める頼みを送る（届くかは端末しだい。アプリの切りかえ画面で Safari を終了したときは、何も送れない） */
 addEventListener("pagehide",()=>{if(spWake||!spTok||lsG("twrsplive")!=="1")return;try{fetch("https://api.spotify.com/v1/me/player/pause"+(spDev?"?device_id="+spDev:""),{method:"PUT",headers:{Authorization:"Bearer "+spTok.a},keepalive:true}).catch(()=>{})}catch(e){}});
 /* v1.67 前にページが閉じられて、無音の曲が流れたまま残っていたら、次にこのページを開いたときに止める（流れているのが無音の曲のときだけ。自分で流している曲は止めない） */
@@ -1747,7 +1779,7 @@ function script(){if(!DATA)return;const pr=document.body.classList.contains("on"
  pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}
   const cur=document.body.classList.contains("on")&&i===idx?" cur":"";
   h+=p.type==="jingle"?`<p class="m">（${isCmKind(p.kind)?"CM":"ジングル"}）</p>`:p.type==="music"?`<p class="m${cur}">♪ ${esc(p.song[0])} ／ ${esc(p.song[1])}（曲）</p>`:`<p class="${cur}">${esc(p.text.split(BRK).join(""))}</p>`});
- $("sc").innerHTML="<h2 style=\"font-size:20px;margin:0\">台本（"+DATA.year+"年・"+L.mood[st.mood]+"）</h2>"+h}
+ $("sc").innerHTML="<h2 style=\"font-size:20px;margin:0\">台本（"+DATA.year+"年）</h2>"+h}
 function withData(f){const y=+$("year").value;if(!AV.includes(y))return;if(DATA&&DATA.year===y){f();return}$("msg").textContent="台本を読み込み中…";load(y).then(d=>{DATA=d;$("msg").textContent="";f()}).catch(()=>{$("msg").textContent="台本を読み込めませんでした。通信状態を確認してください。"})}
 function toggleSc(b){const o=$("sc").classList.toggle("open");if(o){withData(script);$("sc").scrollIntoView({behavior:"smooth"})}
  $("scb").textContent=$("sc").classList.contains("open")?"台本を閉じる":"台本を読む";$("scb2").textContent=$("sc").classList.contains("open")?"台本を閉じる":"台本を全部読む"}

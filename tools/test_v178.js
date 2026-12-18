@@ -287,6 +287,8 @@ try {
     s === '今日は姉妹で、この番組を聴いています。' ||
     s === 'にぎやかで、すてきなひとときですね。' ||
     s === '二次会で盛り上がる皆さんに、この曲を。' ||
+    s === 'この番組は、『ソラ』の提供でお送りします。' ||
+    s === 'この番組は、『ソラ』の提供でお送りしました。' ||
     s.includes('（笑）')
   );
   const unexpectedMiss = addedMiss.filter(s => !allowedMiss(s));
@@ -326,7 +328,13 @@ try {
       }
       return out;
     }
-    const pNow = run60(htmlNow, c.dNow);
+    const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => x.type === 'talk' ? {
+      ...x,
+      text: x.text
+        .split('この番組は、『ソラ』の提供でお送りします。¶').join('')
+        .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
+    } : x);
+    const pNow = run60(htmlNow, c.dNow).map(strip181);
     const pOld = run60(html177, c.dOld).map(normalizeProgV177);
     let cDiff = 0;
     for (let i = 0; i < 60; i++) {

@@ -197,6 +197,12 @@ try {
       .replace(/次は、時計の針を\d+年進めて、/g, '次は、時計の針を進めて、')
       .replace(/次は、時計の針を\d+年巻き戻して、/g, '次は、時計の針を巻き戻して、')
   } : x);
+  const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => x.type === 'talk' ? {
+    ...x,
+    text: x.text
+      .split('この番組は、『ソラ』の提供でお送りします。¶').join('')
+      .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
+  } : x);
   function runOther(htmlSrc, yearData, opt, seed, norm) {
     Math.random = seeded(seed);
     const env = makeEnv(repo, { html: htmlSrc });
@@ -208,7 +214,7 @@ try {
     env.ctx.__H = 19;
     env.api.setData(JSON.parse(JSON.stringify(yearData)));
     const p = env.api.build(opt);
-    return norm ? norm178(p) : p;
+    return norm ? norm178(p) : strip181(p);
   }
   const eqGameSameData = JSON.stringify(runOther(htmlNow, d1995Now, { gameOnly: true }, 901, false)) ===
     JSON.stringify(runOther(html176, d1995Old, { gameOnly: true }, 901, true));

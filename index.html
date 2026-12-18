@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.80</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.81</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -369,7 +369,7 @@ body:not(.ply) .lcdcn:not(.zfin) *,body:not(.ply) .lcdcn:not(.zfin) .lcdnoise,bo
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.80";
+const APP_V="1.81";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -474,6 +474,25 @@ const AV=[1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,
 const SCENE={"冬": {"am": ["外は、きりっと冷えた朝です。フロントガラスの霜を溶かしながら、今日も一日、スタートしましょう。", "冬の朝って、布団から出るのに、ちょっと勇気がいりますよね。温かい飲み物でも用意して、聴いてください。"], "noon": ["日なたに停めた車の中は、ぽかぽかして、ちょっと眠くなりますよね。", "晴れた冬の昼間は、空気が澄んで、遠くの山まで、くっきり見えるんですよね。"], "eve": ["日が暮れるのが、早いですね。ヒーターの効いた車の中から、街の明かりがきれいに見えます。", "冷えこむ夜です。あったかい部屋で、のんびり聴いてくださいね。"], "late": ["しんと冷えた夜更け。道路も、ずいぶん静かになりましたね。", "冬の夜更けって、音がよく響く気がしませんか。ボリュームは、少し小さめでどうぞ。"]}, "春": {"am": ["朝の空気が、やわらかくなりましたね。窓を少しだけ開けて走ると、気持ちいいですよ。", "新しい生活が始まった方は、ちょっと緊張する朝かもしれませんね。肩の力を抜いて、いきましょう。"], "noon": ["ぽかぽかと暖かい昼下がり。窓を少し開けて走ると、気持ちのいい風が入ってきますね。", "春の昼下がりって、どうしてこう、眠くなるんでしょうね。"], "eve": ["夜風が、やさしくなりましたね。夜桜を横目に、のんびり走るのもいいものです。", "暖かくなってきた夜。窓を少し開けて、夜風に当たりながら聴いてみませんか。"], "late": ["春とはいえ、夜中はまだ少し冷えます。運転の方は、暖かくしてくださいね。", "春の夜更けは、なんだか、ちょっとだけぼんやりしたくなりますね。"]}, "夏": {"am": ["朝から、日差しが強いですね。エアコンを効かせて、今日も安全運転でいきましょう。", "夏の朝は、まだ涼しいうちに、いろいろ済ませておきたくなりますよね。"], "noon": ["真昼のハンドル、熱くなっていませんか。水分補給、忘れずにどうぞ。", "いやあ、真昼は暑いですね。冷たい麦茶でも飲みながら、聴いてください。"], "eve": ["昼間の蒸し暑さが少しやわらいで、海沿いや街並みを走るのが気持ちいい夜です。", "どこかで、花火の音が聞こえてきそうな夜ですね。"], "late": ["夏の夜中のドライブは、道もすいて、気持ちがいいですよね。", "寝苦しい夜が続きますね。窓の外では、虫の声が聞こえているかもしれません。"]}, "秋": {"am": ["通りの木々が、少しずつ色づいてきました。信号待ちのあいだに、ちょっと眺めてみてください。", "空が高い朝ですね。少しひんやりした空気が、気持ちいいです。"], "noon": ["日差しがやわらかくて、ドライブにはちょうどいい昼下がりですよね。", "そういえば、食欲の秋ということで、お昼は何を食べましたか。"], "eve": ["日が暮れるのが早くなりましたね。ライトは早めにつけて、気をつけて走ってください。", "秋の夜長です。本を片手に、この番組を、なんて人もいるでしょうか。"], "late": ["秋の夜更けの道は、静かで、なんだか落ち着きますね。", "少しひんやりとした秋の夜長。静かに、音楽と向き合う時間ですね。"]}, "暮": {"am": ["この時期は、朝の道路も混みはじめますね。時間に余裕をもって、いきましょう。", "今年も残りわずか。朝から、なんだか気ぜわしくなってきますね。"], "noon": ["お店の駐車場も混みあう頃です。のんびりいきましょうね。", "大掃除や買い出しで、走り回っている方も多いんじゃないでしょうか。"], "eve": ["忘年会の帰り道、という方もいるかもしれませんね。運転の方は、もちろん、お酒なしで。", "窓の外では、イルミネーションが、きらきら光っています。"], "late": ["静かな夜道を走りながら、今年のことを思い出してみませんか。", "一年をふり返るには、ちょうどいい夜更けですね。"]}};
 /* v1.37 次回予告：エンディングで、今回とは別の年を1つ提案する。声がそろっている年（VOICE_Y）を優先 */
 const VOICE_Y=[1995];
+/* v1.81 番組内 CM を流す年と音の表（年を足すときは1行足すだけ。1996〜1999年はすき間なので今はなし） */
+const CM_BY_YEAR={
+ 1990:"cm_1995",
+ 1991:"cm_1995",
+ 1992:"cm_1995",
+ 1993:"cm_1995",
+ 1994:"cm_1995",
+ 1995:"cm_1995",
+ 2000:"cm_2000",
+ 2001:"cm_2000",
+ 2002:"cm_2000",
+ 2003:"cm_2000",
+ 2004:"cm_2000",
+ 2005:"cm_2000"
+};
+const cmFor=y=>CM_BY_YEAR[+y]||"";
+const isCmKind=k=>typeof k==="string"&&k.startsWith("cm_");
+const SPON_OPEN="この番組は、『ソラ』の提供でお送りします。";
+const SPON_CLOSE="この番組は、『ソラ』の提供でお送りしました。";
 const HOOK={"1990": "ちびまる子ちゃんの、おどるポンポコリンが大ヒットした年です。", "1991": "ラブ・ストーリーは突然に、SAY YES。ドラマの主題歌が、次々とミリオンセラーになった年です。", "1992": "米米CLUBの、君がいるだけでが大ヒットした年です。", "1993": "CHAGE&ASKAの、YAH YAH YAHが大ヒットした年です。", "1994": "小室哲哉さんのプロデュース曲が、チャートを駆け上がりはじめた年です。", "1995": "ドリカムの、LOVE LOVE LOVEが、日本中で流れていた年です。", "1996": "小室ファミリーの曲が、チャートの上位を埋め尽くした年です。", "1997": "安室奈美恵さんの、CAN YOU CELEBRATE?が生まれた年です。", "1998": "CDが、いちばん売れていた頃。GLAYの誘惑が大ヒットした年です。", "1999": "だんご3兄弟を、日本中の子どもたちが歌っていた年です。", "2000": "サザンオールスターズの、TSUNAMIが大ヒットした年です。", "2001": "21世紀の、最初の一年です。", "2002": "日韓ワールドカップで、日本中が青いユニフォームを着た年です。", "2003": "SMAPの、世界に一つだけの花を、日本中が口ずさんだ年です。", "2004": "平井堅さんの、瞳をとじてが、映画と一緒に大ヒットした年です。", "2005": "愛知で、愛・地球博が開かれた年です。"};
 const nextT=(y,pv)=>{const ok=Y=>Y!==y&&Y!==pv&&HOOK[Y];const vo=VOICE_Y.filter(ok);const pool=vo.length&&Math.random()<.7?vo:AV.filter(ok);if(!pool.length)return "";
  const Y=pool[pickNRok("nx"+y,pool,3,()=>true)],d=Math.abs(Y-y);return (Y>y?"次は、時計の針を進めて、"+Y+"年へ出かけてみるのも、面白いかもしれませんね。":"次は、時計の針を巻き戻して、"+Y+"年の日本を、のぞいてみませんか。")+HOOK[Y]};
@@ -663,7 +682,8 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  /* 重いニュースのコーナーには入れず、まだ来ていない別のコーナーに回す */
  const scn=(sea,ser,ctx="")=>{if(!SCS.has(sea)||SCS.get(sea))return "";if(ser){SCS.delete(sea);const nx=SCO.slice(SCO.indexOf(sea)+1).filter(x=>!SCS.has(x));if(nx.length)SCS.set(pickOne(nx),0);return ""}
   SCS.set(sea,1);return pickNRlow("sc"+sea+tod(),SCENE[sea][tod()],1,ctx)};
- const jingle=(kind)=>{if(jOn)out.push({c:"TIME WAVE RADIO",type:"jingle",kind,sea:curSea})};
+ const cmKind=cmFor(y);
+ const jingle=(kind)=>{if(!jOn)return;if(kind==="mid_id"&&cmKind)out.push({c:"CM",type:"jingle",kind:cmKind,sea:curSea});out.push({c:"TIME WAVE RADIO",type:"jingle",kind,sea:curSea})};
  /* v1.47 お便りコーナー：2通を1通ずつ読んで、それぞれに合う曲へ。リクエストのお便りは頼まれた曲をそのまま流す（重いニュースの季節でも、間に落ち着いた曲が1曲入るので） */
  const letterCorner=()=>{if(!LETS.length)return;const i0=out.length;jingle("letter_jingle");curSea=LSEA; /* v1.48 お便りコーナーの頭は専用ジングル */
   /* 同じアーティストが続かないように：リクエストの曲が直前の曲と同じアーティストなら2通の順を入れかえ、ふつうのお便りの曲は次のリクエストの曲と別のアーティストに */
@@ -691,14 +711,15 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   if(opt.talk){const v=tkNext();t+=v;LT=v}
   let lkB=null;if(!lkM(LT)&&LKP&&!ser&&lkS(LKP)){LT=LKP;if(name!=="OPENING")lkB="冒頭でお話しした、あの曲を、ここで聴きましょう。";LKP=null} /* オープニングの口上で曲に触れたとき。オープニングが重いニュースなら、次のコーナーで */
   t+=BRK; /* 話題のあと、曲紹介の前でひと呼吸 */
+  const pre0=opt.pre||"",sp0=opt.spon||"",addSp=s=>sp0?pre0+sp0+s.slice(pre0.length):s;
   /* v1.33 音楽の話題：その季節に話題があれば、曲紹介の代わりに話題と曲（その年以外の曲もある）。重い出来事のあとは入れない */
-  if(lkM(LT)){const s=lkS(LT,ser);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,t+b+CUTN(pk([0,3]),s,t.slice(-260)+b),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
+  if(lkM(LT)){const s=lkS(LT,ser);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,addSp(t+b+CUTN(pk([0,3]),s,t.slice(-260)+b)),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
   const MO=MTS.get(sea);
-  if(MO&&!MO.done&&!ser){const s=findS(MO.s[0])||MO.s;if(okS(s)){MO.done=true;const mt=/話題/.test(opt.pre||"")?MO.t.replace(/^ここで、音楽の話題です。/,""):MO.t; /* v1.53「〇〇の話題をもうひとつ」のあとは「音楽の話題です」を言わない */talk(name,t+mt+CUTN(pk([0,3]),s,mt),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
+  if(MO&&!MO.done&&!ser){const s=findS(MO.s[0])||MO.s;if(okS(s)){MO.done=true;const mt=/話題/.test(opt.pre||"")?MO.t.replace(/^ここで、音楽の話題です。/,""):MO.t; /* v1.53「〇〇の話題をもうひとつ」のあとは「音楽の話題です」を言わない */talk(name,addSp(t+mt+CUTN(pk([0,3]),s,mt)),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
   /* v1.32 ニュース・カルチャーとつながりのある曲（年データの nlinks）：重い出来事のあとは使わない。毎回同じにならないよう6割だけ */
   const NL=pick.length&&!ser&&!lkM(LT)&&(D0.nlinks||{})[pick[pick.length-1].t];
-  if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,t+NL[1]+CUTN(pk([0,3]),s,t.slice(-260)+NL[1]),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
-  const x=choose(sea,ser?"c":opt.want,true);talk(name,t+lead(x,ser,sea,t,br),opt.bed?{bed:opt.bed}:{});song("MUSIC",x)};
+  if(NL){const s=findS(NL[0]);if(okS(s)&&Math.random()<.6){talk(name,addSp(t+NL[1]+CUTN(pk([0,3]),s,t.slice(-260)+NL[1])),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}}
+  const x=choose(sea,ser?"c":opt.want,true);talk(name,addSp(t+lead(x,ser,sea,t,br)),opt.bed?{bed:opt.bed}:{});song("MUSIC",x)};
  /* v1.39 ゲームミュージック・セレクト（年データの game）：その年の人気ゲームの曲を、Spotifyの公式サントラから3本、1ループずつ。
     レギュラー・ロングは毎回（v1.47）、ショートはなし。秋のコーナーのあと。ゲームは選ばれやすさ（w）つきで3本、曲は候補からランダム。最近流した曲は避ける。
     Spotifyのルールで、曲の上に声を重ねない。曲はループの切れ目（年データの止める位置）で止める */
@@ -763,7 +784,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  const hi=helloT(m);let op=pickNRlow("op"+y,D.open,4,hi+tm);if(lkNG(op)){const a=D.open.filter(x=>!lkNG(x));if(a.length)op=pickNRlow("op"+y,a,4,hi+tm)}LKP=lkM(op)?op:null; /* v1.63 口上で曲に触れたら、オープニングの曲はその曲 */ /* v1.53 口上は、あいさつ・前回の年の文と言葉がかぶりにくいものを */if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
  jingle("station_id");
  /* オープニングの曲：明るいFMは明るい曲。それ以外は明るい曲と落ち着いた曲を半々（冬の落ち着いた名曲も流れるように） */
- corner("OPENING","冬",{pre:hi+tm+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm+op):"")+BRK, /* v1.33 生放送の年は「ここから生放送」の合図 */greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
+ corner("OPENING","冬",{pre:hi+tm+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm+op):"")+BRK,spon:cmKind?SPON_OPEN+BRK:"", /* v1.33 生放送の年は「ここから生放送」の合図 */greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
  jingle("corner");corner("春のニュース","春",{first:L10}); /* v1.49 ショートも春・秋のニュースへ（5曲） */
  if(L10)corner("春のカルチャー","春",{k:"c",greet:false,pre:"話題を、もうひとつ。"});
  if(LSEA==="春")letterCorner();
@@ -800,7 +821,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  talk("ENDING",e1+CUTN(pk([0,3]),z,tk1+le));const nx=nextT(y,pv);song("MUSIC & ENDING",z);
  /* v1.30 最後のあいさつはメインテーマを小さく流し、話し終えたらテーマの終わりを元の音量で流して放送終了 */
  /* v1.45 最後のあいさつを長く（ひと言の振り返り・お礼・番組名の締め）。テーマの終わり（ending）は最後の約13秒だけにして、曲だけの時間を短く */
- talk("ENDING","今日の旅、いかがでしたか。"+pickNRlow("recap",RECAP,2,e1+nx)+(LV?pickNR("lout",LIVE.lout,1):"")+nx+(tod()==="late"?"":THANK)+byeT(m)+pickNR("sign",SIGN,1),{bed:"theme"});jingle("ending");
+ talk("ENDING","今日の旅、いかがでしたか。"+pickNRlow("recap",RECAP,2,e1+nx)+(LV?pickNR("lout",LIVE.lout,1):"")+nx+(tod()==="late"?"":THANK)+byeT(m)+pickNR("sign",SIGN,1)+(cmKind?BRK+SPON_CLOSE:""),{bed:"theme"});jingle("ending");
  /* v1.72 この番組の曲（ゲーム・映画をのぞく）と話題を覚える */
  {const svH=(k,a)=>{let h={};try{h=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}h[y]=[a].concat(Array.isArray(h[y])?h[y]:[]).slice(0,3);try{localStorage.setItem(k,JSON.stringify(h))}catch(e){}};
   svH("twrsong",musN().map(s=>s[0]));svH("twrtopic",[...usedT].concat(LETS.map(x=>x.name)))}
@@ -822,7 +843,8 @@ function buildPattern(opt={}){
  const pushP=o=>{const p={...o,sea:curSea,cn:curCn};if(curLbl)p.lbl=curLbl;out.push(p);return p};
  const talk=(c,t,o={})=>pushP({c,type:"talk",text:t,...o});
  const song=(c,x,o={})=>{used.add(x[0]);pushP({c,type:"music",song:x,...o})};
- const jingle=kind=>{if(jOn)pushP({c:"TIME WAVE RADIO",type:"jingle",kind})};
+ const cmKind=cmFor(y);
+ const jingle=kind=>{if(!jOn)return;if(kind==="mid_id"&&cmKind)pushP({c:"CM",type:"jingle",kind:cmKind});pushP({c:"TIME WAVE RADIO",type:"jingle",kind})};
  const pickPT=(k,a)=>pickNR("pt_"+k,a,Math.max(1,Math.min(2,a.length-1)));
  const tieClean=s=>{const t=(D0.meta[s[0]]&&D0.meta[s[0]].tie)||"";return t.replace(/（[^）]*）/g,"").trim()};
  const fillPT=(t,s,ex={})=>{const mm=s&&D0.meta[s[0]]||{},tc=s?tieClean(s):"",wk=s?(spWork(mm)||tc||s[0]):"";
@@ -954,7 +976,7 @@ function buildPattern(opt={}){
   return hi+tm+BRK+ptO+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm+op):"")+BRK};
  const emitFinalGreeting=ctx=>{
   const nx=nextT(y,pv),ptC=pickPT("close_"+pat,PT.close[pat]),rcP=pat==="season"?RECAP:RECAP.slice(1);
-  talk("ENDING","今日の旅、いかがでしたか。"+pickNRlow(pat==="season"?"recap":"recap_ns",rcP,2,ctx+nx)+(LV?pickNR("lout",LIVE.lout,1):"")+nx+ptC+(tod()==="late"?"":THANK)+byeT(m)+pickNR("sign",SIGN,1),{bed:"theme"})};
+  talk("ENDING","今日の旅、いかがでしたか。"+pickNRlow(pat==="season"?"recap":"recap_ns",rcP,2,ctx+nx)+(LV?pickNR("lout",LIVE.lout,1):"")+nx+ptC+(tod()==="late"?"":THANK)+byeT(m)+pickNR("sign",SIGN,1)+(cmKind?BRK+SPON_CLOSE:""),{bed:"theme"})};
  /* 春夏秋冬の季節コーナー（枠の曲 slotSong を必ず流す） */
  const seaCorner=(name,sea,slotSong,copt={})=>{
   const it=items(sea,slotSong);let pick=copt.k==="c"?it.c.slice(0,1).concat(it.n.slice(0,copt.n?1:0)):it.n.slice(0,1);
@@ -968,7 +990,7 @@ function buildPattern(opt={}){
   if(pick.length){const lastN=pick[pick.length-1],sgA=sg==="jhs"?"kid":sg,A2=sgA&&AA[sgA]&&AA[sgA][lastN.m],fmC=!!D0.fr&&lastN.k==="c"&&!lastN.af;
    t+=fmC?"":A2&&Math.random()<.6?pkc(A2,t):lastN.af||pkc(AF[lastN.m]||AF.c,t);br=lastN.to||""}
   else{let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v)&&lkOkFor(v.t,slotSong))c=v}const v=c?c.t:tkNext(slotSong);t+=c?plain(v):v}
-  t+=BRK;talk(name,t+lead(slotSong,ser,sea,t,br),copt.bed?{bed:copt.bed}:{});song("MUSIC",slotSong)};
+  t+=BRK;const pre0=copt.pre||"",sp0=copt.spon||"";talk(name,(sp0?pre0+sp0+t.slice(pre0.length):t)+lead(slotSong,ser,sea,t,br),copt.bed?{bed:copt.bed}:{});song("MUSIC",slotSong)};
  const swapMatch=(arr,idxs,pred,targetIdx)=>{const j=idxs.find(i=>i!==targetIdx&&pred(arr[i]));if(j!=null){const tmp=arr[targetIdx];arr[targetIdx]=arr[j];arr[j]=tmp}};
  /* ---- パターン別組み立て ---- */
  if(pat==="season"){
@@ -978,7 +1000,7 @@ function buildPattern(opt={}){
   if((D0.req||[]).length&&!D0.req.some(r=>r.s===S[3][0]))swapMatch(S,[2,3],s=>D0.req.some(r=>r.s===s[0]),3);
   /* 09 オープニング（冬） */
   setSec("09","冬");if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});jingle("station_id");
-  seaCorner("OPENING","冬",S[0],{pre:makeOpenPre(S[0]),greet:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
+  seaCorner("OPENING","冬",S[0],{pre:makeOpenPre(S[0]),spon:cmKind?SPON_OPEN+BRK:"",greet:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
   /* 08 春の話題 */
   setSec("08","春");jingle("corner");seaCorner("春のニュース","春",S[1]);
   /* 07 夏の話題 */
@@ -1026,7 +1048,7 @@ function buildPattern(opt={}){
   const emitMusicTopic=(s)=>{const mt=mtMap.get(s[0]);if(mt){talk("音楽の話題",mt.t+CUTN(pk([0,3]),s,mt.t));usedT.add(mt.t)}else talk("音楽の話題",pickPTMusic(s));song("MUSIC",s)};
   /* 09 オープニング */
   setSec("09","冬","ヒット特集");if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});jingle("station_id");
-  const pre9=makeOpenPre(r09);talk("OPENING",pre9+lead(r09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",r09);
+  const pre9=makeOpenPre(r09);talk("OPENING",pre9+(cmKind?SPON_OPEN+BRK:"")+lead(r09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",r09);
   /* 08 音楽の話題 */
   setSec("08","冬","ヒット特集");jingle("corner");emitMusicTopic(r08);
   /* 07 お便り */
@@ -1069,7 +1091,7 @@ function buildPattern(opt={}){
    const txt=ld+BRK+body+BRK;talk(name,txt+lead(slotSong,false,"冬",txt,br));song("MUSIC",slotSong)};
   /* 09 オープニング */
   setSec("09","冬","カルチャー");if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});jingle("station_id");
-  const pre9=makeOpenPre(c09);talk("OPENING",pre9+lead(c09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",c09);
+  const pre9=makeOpenPre(c09);talk("OPENING",pre9+(cmKind?SPON_OPEN+BRK:"")+lead(c09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",c09);
   /* 08 流行の話 */
   setSec("08","冬","カルチャー");jingle("corner");emitCultureCorner("流行の話","trend",c08);
   /* 07 お便り */
@@ -1139,7 +1161,7 @@ const BEDF=BEDS.talk;let bedBad=false;const bedK=s=>BEDS[s&&s.bed]?s.bed:"talk";
 const MEM={},MEMP={};
 function memPre(u){if(!MEMP[u])MEMP[u]=fetch(u).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(b=>{MEM[u]=URL.createObjectURL(b);return MEM[u]}).catch(()=>null);return MEMP[u]}
 const memSrc=u=>MEM[u]||u;
-function jPre(){for(const k in BEDS)if(!IOS||k==="talk"||(k==="opening"&&!sopOK()))memPre(bedU(k));if(sopOK())memPre(sopU()); /* iPhoneは長い版なので、ほかは使う少し前に読む（bedAhead） */for(const k of ["station_id","corner","mid_id","ending","letter_jingle","anokoro_jingle","game_jingle","cinema_jingle"])memPre(jU(k))}
+function jPre(){for(const k in BEDS)if(!IOS||k==="talk"||(k==="opening"&&!sopOK()))memPre(bedU(k));if(sopOK())memPre(sopU()); /* iPhoneは長い版なので、ほかは使う少し前に読む（bedAhead） */for(const k of ["station_id","corner","mid_id","ending","letter_jingle","anokoro_jingle","game_jingle","cinema_jingle"])memPre(jU(k));const cm=DATA&&cmFor(DATA.year);if(cm)memPre(jU(cm))}
 const jU=k=>{const u="jingles/"+jDir()+"/"+k+".mp3";return jDir()==="theme"?vF(u,JV):u};
 /* v1.50 iPhone・iPad（au で鳴らす）では、opening はくり返しをあらかじめつないだ約3分48秒の版を使う。
    audio 要素で最後から loopStart へ戻すと、iPhoneでは戻るたびに音が一瞬止まったため（v1.43の実機ログ） */
@@ -1166,7 +1188,7 @@ function bedDecode(k){if(!AC||BUF[k]||BDEC[k])return;BDEC[k]=true;const u=BEDS[k
 function acInit(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C){lg("Web Audio 未対応→BGMはフェードなし");return}AC=new C();AC.onstatechange=()=>lg("Web Audio："+AC.state)}
  if(AC.state!=="running")AC.resume().catch(()=>{});if(!IOS)bedDecode("talk")}catch(e){lg("Web Audio 準備失敗 "+e.message)}}
 /* この先のトークで使うBGMを先に準備しておく */
-function bedAhead(i){if(IOS){for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed&&!(bedK(p)==="opening"&&sopOK()))memPre(bedU(bedK(p)))}return}if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)bedDecode(bedK(p))}}
+function bedAhead(i){for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="jingle"&&isCmKind(p.kind))memPre(jU(p.kind))}if(IOS){for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed&&!(bedK(p)==="opening"&&sopOK()))memPre(bedU(bedK(p)))}return}if(!AC)return;for(let j=i;j<Math.min(prog.length,i+4);j++){const p=prog[j];if(p&&p.type==="talk"&&!p.noBed)bedDecode(bedK(p))}}
 /* v1.43 iPhone・iPad では、Web Audio が「鳴らした」ことになっても音が出ない（Spotifyと重ねる音の種類 ambient のときなど。v1.42の実機ログで確認）。
    ジングルと同じ audio 要素（au）でBGMを鳴らす（フェードなし）。PCのブラウザはこれまでどおり Web Audio でフェード */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1498,16 +1520,16 @@ function microFx(s){const p=lastS;lastS=s;if(!s||!playing||s===p)return;const nm
 let partSea="";function partsSet(sea){const m={春:["#f6c1cf","pt"],夏:["#d8f59a","ff"],秋:["#e39a45","lf"],冬:["#ffffff","sn"],暮:["#ffffff","sn"]}[sea]||["#ffffff","sn"];if(partSea===m[1])return;partSea=m[1];
  let h="";for(let i=0;i<12;i++)h+=`<i class="${m[1]}" style="left:${(i*8.3+((i*37)%7))%100}%;background:${m[0]};animation-delay:${-(i*.83).toFixed(2)}s;animation-duration:${(5+(i%4)*1.1).toFixed(1)}s"></i>`;$("parts").innerHTML=h}
 function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);document.body.classList.toggle("game",!!(s&&s.gm));document.body.classList.toggle("cinema",!!(s&&s.cm));document.body.classList.toggle("letter",!!(s&&s.lt));document.body.classList.toggle("anokoro",!!(s&&s.ak));microFx(s);if(s&&s.ak&&DATA){const a=ageAt(DATA.year);$("casT").textContent=DATA.year+(a!=null&&a>=0?" ／ AGE "+a:"")}if(!s)return;if($("sc").classList.contains("open"))script();$("corner").textContent=s.c;
- $("what").textContent=s.type==="music"?"♪ "+s.song[0]+" ／ "+s.song[1]+"（"+svc().name+"）":s.type==="jingle"?"ジングル":"DJ 藍沢 真琴のトーク";
+ $("what").textContent=s.type==="music"?"♪ "+s.song[0]+" ／ "+s.song[1]+"（"+svc().name+"）":s.type==="jingle"?(isCmKind(s.kind)?"CM":"ジングル"):"DJ 藍沢 真琴のトーク";
  const nx=prog.slice(idx+1).find(p=>p.type==="music");$("next").innerHTML="<b>次の曲</b>"+(nx?esc(nx.song[0])+" ／ "+esc(nx.song[1]):"番組のおわり");
  const cs=[...new Set(prog.map(p=>p.c+"|"+0))];
  $("list").innerHTML=prog.map((p,i)=>`<li class="${i===idx?"cur":""}"><span>${i+1}</span><span>${esc(p.c)}${p.type==="music"?"　♪ "+esc(p.song[0]):""}</span></li>`).join("");
  $("tpos").textContent="パート "+(idx+1)+" / "+prog.length;$("tall").textContent="番組 "+Math.round(idx/prog.length*100)+"%";
  $("pp").textContent=playing?"❚❚":"▶";
- if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:"DJ 藍沢 真琴",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
+ if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:isCmKind(s.kind)?"TIME WAVE RADIO":"DJ 藍沢 真琴",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
-function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();au2.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=au.ontimeupdate=null;idx=i;if(idx>=prog.length){finish();return}
+function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();jAu2=false;au2.onended=au2.onerror=au2.onplaying=null;au2.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=au.ontimeupdate=null;idx=i;if(idx>=prog.length){finish();return}
  const s=prog[idx];if(!(s.type==="jingle"&&s.kind==="ending"))tcOn=false; /* v1.67 */chunk=0;mPos=0;voAhead(idx);bedAhead(idx);tcPrep(idx);render();setFill(0);
  if(s.type!=="music"&&playing&&svc()===SP)spTalkWatch();else clearInterval(spTW); /* v1.66 */
  if(s.type!=="talk"||s.noBed)bedOut(s.kind==="ending"?2.5:1.2);
@@ -1515,7 +1537,7 @@ function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり
   if(playing){au.play().catch(()=>{});const fresh=wa&&bedIn(bedK(s),s.fade);
    /* BGMが立ち上がってから話し始める（フェードインのときも、フェードできないときも0.6秒） */
    const lead=s.noBed||!bedOn?0:s.lead?s.lead:bedK(s)==="opening"?150:fresh||!wa?600:0; /* v1.62 lead：曲のあとの余韻（映画のしめ） */if(lead){const my=token;$("cap").textContent="";setTimeout(()=>{if(my===token&&playing)speak()},lead)}else speak()}}
- else if(s.type==="jingle"){$("cap").textContent="♪ TIME WAVE RADIO";playJingle(s.kind)}
+ else if(s.type==="jingle"){$("cap").textContent=isCmKind(s.kind)?"♪ CM":"♪ TIME WAVE RADIO";playJingle(s.kind)}
  else{$("cap").textContent="♪ "+s.song[0]+" ／ "+s.song[1];const P=svc();P.load(s.song);if(playing)P.play()}}
 /* ジングル：年代ごとのアレンジ（jingles/e1990・e1995・e2000）を流す。なければ jingles/直下の音、それも読めないときは作った音で代用 */
 const jEra=()=>{const y=DATA?+DATA.year:1995;return y<1995?"e1990":y<2000?"e1995":"e2000"};
@@ -1558,19 +1580,35 @@ function endJingle(my,fb){let done=false;const u=jU("ending");
  const go=()=>{if(done||my!==token)return;au2.src=memSrc(u);if(playing)au2.play().catch(e=>fail(e.name))};
  if(!MEM[u]&&MEMP[u])Promise.race([MEMP[u],new Promise(r=>setTimeout(r,1500))]).then(go);else go();
  setTimeout(()=>{if(!done&&my===token){lg("ジングル70秒で打ち切り");next()}},70000)}
-function playJingle(kind){const my=token;if(kind==="ending"&&tcOn){tcEnd(my);return} /* v1.67 */if(kind==="ending"&&au2ok&&!playJingle.noAu2){endJingle(my,()=>{playJingle.noAu2=true;playJingle(kind)});return}au.loop=false;let done=false;
+/* v1.81 iPhone・iPad で BGM つきトークのすぐあとにジングル（CM 含む）を鳴らすとき：
+   au2 で鳴らし始め、鳴り始めてから 0.6 秒後に au の BGM を止めて、ぶつっと切れるのを防ぐ */
+let jAu2=false;
+function jingleAu2(kind,my,fb){let done=false,stopT=null,limT=null;const isCm=isCmKind(kind),u=jU(kind),lim=isCm?30:12,tag=isCm?"CM":"ジングル";jAu2=true;
+ const clean=()=>{jAu2=false;clearTimeout(stopT);clearTimeout(limT);au2.onended=au2.onerror=au2.onplaying=null};
+ const next=()=>{if(done||my!==token)return;done=true;clean();const nx=prog[idx+1];setTimeout(()=>{if(my===token&&playing)start(idx+1)},nx&&nx.type==="talk"&&bedOn&&!nx.noBed?0:600)};
+ const fail=why=>{if(done||my!==token)return;done=true;clean();lg(kind+" を au2 で鳴らせない（"+why+"）→ au で");fb()};
+ au2.loop=false;au2.onplaying=()=>{au2.onplaying=null;if(done||my!==token)return;lg(tag+"再生開始 "+kind+"（au2）");stopT=setTimeout(()=>{if(my===token&&!done){au.loop=true;au.src=SIL;au.play().catch(()=>{})}},600)};
+ au2.onended=()=>{lg(tag+"終わり");next()};au2.onerror=()=>fail("読めず");
+ const go=()=>{if(done||my!==token)return;au2.src=memSrc(u);if(playing)au2.play().catch(e=>fail(e.name))};
+ if(!MEM[u]&&MEMP[u])Promise.race([MEMP[u],new Promise(r=>setTimeout(r,1500))]).then(go);else go();
+ limT=setTimeout(()=>{if(!done&&my===token){lg(tag+lim+"秒で打ち切り");next()}},lim*1000)}
+function playJingle(kind,noAu2){const my=token;if(kind==="ending"&&tcOn){tcEnd(my);return} /* v1.67 */if(kind==="ending"&&au2ok&&!playJingle.noAu2){endJingle(my,()=>{playJingle.noAu2=true;playJingle(kind)});return}
+ const isCm=isCmKind(kind),tag=isCm?"CM":"ジングル";
+ const ju0=jU(kind),nx0=prog[idx+1],sop=kind==="station_id"&&sopOK()&&nx0&&nx0.type==="talk"&&!nx0.noBed&&bedK(nx0)==="opening",ju=sop?sopU():ju0;
+ const prev=prog[idx-1];
+ if(IOS&&bedOn&&!sop&&kind!=="ending"&&au2ok&&!noAu2&&!playJingle.noAu2&&prev&&prev.type==="talk"&&!prev.noBed&&!bedWA(bedK(prev))){jingleAu2(kind,my,()=>playJingle(kind,true));return}
+ au.loop=false;let done=false;
  const next=()=>{if(done||my!==token)return;done=true;au.loop=true;au.onended=au.onerror=null;const nx=prog[idx+1];setTimeout(()=>{if(my===token&&playing)start(idx+1)},nx&&nx.type==="talk"&&bedOn&&!nx.noBed?0:600)}; /* v1.27：ジングルのあとは0.6秒の余韻（次がBGM付きのトークなら、BGMが0.6秒で立ち上がる間がその余韻） */
  const toChime=()=>{lg("ジングル読めず→チャイム");au.onerror=null;au.src=chime();au.play().catch(e=>{lg("チャイム再生失敗 "+e.name);next()})};
- const ju0=jU(kind),nx0=prog[idx+1],sop=kind==="station_id"&&sopOK()&&nx0&&nx0.type==="talk"&&!nx0.noBed&&bedK(nx0)==="opening",ju=sop?sopU():ju0;
- const go=()=>{if(done||my!==token)return;const srcs=[memSrc(ju),"jingles/"+(kind==="mid_id"||kind.endsWith("_jingle")?"corner":kind)+".mp3"];let si=0;
- au.onended=()=>{lg("ジングル終わり");next()};
- /* v1.58 つないだ版：ジングルの長さまで来たら、音を止めずにトークへ */
- au.ontimeupdate=sop?()=>{if(my!==token||si||au.currentTime<SOP_LEN)return;au.ontimeupdate=null;lg("ジングル終わり（BGMはそのまま続く）");next()}:null;
- au.onerror=()=>{if(my!==token)return;au.ontimeupdate=null;si++;if(si<srcs.length){lg("ジングル読めず→"+srcs[si]);au.src=srcs[si];if(playing)au.play().catch(()=>{})}else toChime()};
- au.src=srcs[0];if(playing)au.play().then(()=>lg("ジングル再生開始 "+kind+(si?"（代わりの音）":srcs[0].startsWith("blob:")?"（先読み済み）":""))).catch(e=>{lg("ジングル再生失敗 "+e.name);if(e.name!=="NotSupportedError"&&e.name!=="AbortError")toChime()})};
+ const go=()=>{if(done||my!==token)return;const srcs=isCm?[memSrc(ju)]:[memSrc(ju),"jingles/"+(kind==="mid_id"||kind.endsWith("_jingle")?"corner":kind)+".mp3"];let si=0;
+  au.onended=()=>{lg(tag+"終わり");next()};
+  /* v1.58 つないだ版：ジングルの長さまで来たら、音を止めずにトークへ */
+  au.ontimeupdate=sop?()=>{if(my!==token||si||au.currentTime<SOP_LEN)return;au.ontimeupdate=null;lg("ジングル終わり（BGMはそのまま続く）");next()}:null;
+  au.onerror=()=>{if(my!==token)return;au.ontimeupdate=null;if(isCm){lg("CM読めず→次へ");next();return}si++;if(si<srcs.length){lg("ジングル読めず→"+srcs[si]);au.src=srcs[si];if(playing)au.play().catch(()=>{})}else toChime()};
+  au.src=srcs[0];if(playing)au.play().then(()=>lg(tag+"再生開始 "+kind+(si?"（代わりの音）":srcs[0].startsWith("blob:")?"（先読み済み）":""))).catch(e=>{lg(tag+"再生失敗 "+e.name);if(isCm){next();return}if(e.name!=="NotSupportedError"&&e.name!=="AbortError")toChime()})};
  /* 先読みが途中なら最長1.5秒だけ待つ */
  if(!MEM[ju]&&MEMP[ju])Promise.race([MEMP[ju],new Promise(r=>setTimeout(r,1500))]).then(go);else go();
- const lim=kind==="ending"?70:12;setTimeout(()=>{if(!done&&my===token)lg("ジングル"+lim+"秒で打ち切り");next()},lim*1000)}
+ const lim=kind==="ending"?70:isCm?30:12;setTimeout(()=>{if(!done&&my===token)lg(tag+lim+"秒で打ち切り");next()},lim*1000)}
 let CHIME=null;function chime(){return CHIME||(CHIME=wav(3,t=>{const a=t<1.5?Math.exp(-t*2.5)*Math.sin(2*Math.PI*784*t):0,b=t>.3?Math.exp(-(t-.3)*2.2)*Math.sin(2*Math.PI*1174.7*t):0;return (a+b)*.2}))}
 /* iPhoneは「画面をタップした直後」でないと読み上げを始めさせない。放送開始のタップの瞬間に、無音で短く読ませて許可をもらっておく */
 let ttsReady=false,primeUntil=0,lastSpeak=0;
@@ -1661,8 +1699,8 @@ function play(){lg("再生");if(playing)return;playing=true;wakeOn();const s=pro
 let wl=null;
 async function wakeOn(){try{if(!("wakeLock" in navigator)){lg("画面を消さない機能に未対応");return}if(wl&&!wl.released)return;wl=await navigator.wakeLock.request("screen");lg("画面を消さない：オン");wl.addEventListener("release",()=>lg("画面を消さない：解除"))}catch(e){lg("画面を消さない 失敗 "+e.name)}}
 function wakeOff(){try{if(wl){wl.release();wl=null}}catch(e){}}
-function pause(){lg("一時停止");wakeOff();if(!playing)return;playing=false;bedOut(0.3);au.pause();au2.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
-function finish(){wakeOff();document.body.classList.remove("game","cinema","letter","anokoro");clearInterval(spTW);spEnd=true;tcOn=false;if(svc()===SP)spKeepOff(true); /* v1.66 番組が終わったらすぐ止める（v1.67 無音を流し直さない） */playing=false;bedOut(1.2);au.pause();au2.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶";airPaint(null);lcdFinish()}
+function pause(){lg("一時停止");wakeOff();if(!playing)return;playing=false;jAu2=false;bedOut(0.3);au.pause();au2.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
+function finish(){wakeOff();document.body.classList.remove("game","cinema","letter","anokoro");clearInterval(spTW);spEnd=true;tcOn=false;jAu2=false;if(svc()===SP)spKeepOff(true); /* v1.66 番組が終わったらすぐ止める（v1.67 無音を流し直さない） */playing=false;bedOut(1.2);au.pause();au2.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶";airPaint(null);lcdFinish()}
 function beginShow(){withData(()=>{lcdReset();jPre();if(!prog.length)prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);document.body.classList.add("on");showCredit();idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})})}
 /* v1.20：放送開始のとき、Spotifyが眠っていたら自動でSpotifyアプリを開く。
    「◀ Safari」で戻ってきたら、無音の曲を流して番組を自動で始める（自分でSpotifyに曲を流す手間をなくす） */
@@ -1699,12 +1737,12 @@ if(spTok&&lsG("twrsplive")==="1"&&spSil&&spSil!=="-")setTimeout(async()=>{if(doc
 document.addEventListener("visibilitychange",()=>{lg("画面 "+(document.hidden?"非表示":"表示"));if(!document.hidden&&AC&&AC.state!=="running")AC.resume().catch(()=>{});if(!document.hidden&&spWake){spWakeBack();return}if(document.hidden){wasHidden=true;return}if(playing)wakeOn();
  const s=prog[idx],was=wasHidden;wasHidden=false;if(playing&&s&&s.type==="talk"&&was){lg("画面が戻った→途切れた文を読み直す");token++;if(sy)sy.cancel();setTimeout(()=>{if(playing)speak()},300)}});
 /* 再生中なのに端末側で裏の音（無音・BGM・ジングル）が止められたら、少し待ってから流し直す（最後まで鳴り終わったときは除く） */
-au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){if(s.type==="jingle"&&s.kind==="ending"&&!tcOn)return; /* v1.66（v1.67 通しテーマのときは流し直す） */if(s.type==="music"&&svc()===YT_&&YT_.cur)return;if(s.type==="music"&&svc()===SP&&SP.mode!=="mock")return;if(s.type==="talk"&&sy&&(sy.speaking||sy.pending)){lg("トーク中なので裏の音は流し直さない");return}lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});
+au.addEventListener("pause",()=>{lg("裏の音が止まった");const my=token;setTimeout(()=>{const s=prog[idx];if(playing&&my===token&&!sysPause&&au.paused&&!au.ended&&s){if(s.type==="jingle"&&((s.kind==="ending"&&!tcOn)||jAu2))return; /* v1.66（v1.67 通しテーマのときは流し直す。v1.81 au2 でジングル再生中も流し直さない） */if(s.type==="music"&&svc()===YT_&&YT_.cur)return;if(s.type==="music"&&svc()===SP&&SP.mode!=="mock")return;if(s.type==="talk"&&sy&&(sy.speaking||sy.pending)){lg("トーク中なので裏の音は流し直さない");return}lg("裏の音を流し直す");au.play().catch(e=>lg("流し直し失敗 "+e.name))}},400)});
 if(sy)sy.onvoiceschanged=()=>{};
 function script(){if(!DATA)return;const pr=document.body.classList.contains("on")?prog:(prog.length?prog:(prog=build()));let h="",last="";
  pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}
   const cur=document.body.classList.contains("on")&&i===idx?" cur":"";
-  h+=p.type==="jingle"?`<p class="m">（ジングル）</p>`:p.type==="music"?`<p class="m${cur}">♪ ${esc(p.song[0])} ／ ${esc(p.song[1])}（曲）</p>`:`<p class="${cur}">${esc(p.text.split(BRK).join(""))}</p>`});
+  h+=p.type==="jingle"?`<p class="m">（${isCmKind(p.kind)?"CM":"ジングル"}）</p>`:p.type==="music"?`<p class="m${cur}">♪ ${esc(p.song[0])} ／ ${esc(p.song[1])}（曲）</p>`:`<p class="${cur}">${esc(p.text.split(BRK).join(""))}</p>`});
  $("sc").innerHTML="<h2 style=\"font-size:20px;margin:0\">台本（"+DATA.year+"年・"+L.mood[st.mood]+"）</h2>"+h}
 function withData(f){const y=+$("year").value;if(!AV.includes(y))return;if(DATA&&DATA.year===y){f();return}$("msg").textContent="台本を読み込み中…";load(y).then(d=>{DATA=d;$("msg").textContent="";f()}).catch(()=>{$("msg").textContent="台本を読み込めませんでした。通信状態を確認してください。"})}
 function toggleSc(b){const o=$("sc").classList.toggle("open");if(o){withData(script);$("sc").scrollIntoView({behavior:"smooth"})}

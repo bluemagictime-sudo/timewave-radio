@@ -64,13 +64,19 @@ try {
       .replace(/次は、時計の針を\d+年進めて、/g, '次は、時計の針を進めて、')
       .replace(/次は、時計の針を\d+年巻き戻して、/g, '次は、時計の針を巻き戻して、')
   } : x);
+  const strip181 = p => p.filter(x => !(x.type === 'jingle' && x.c === 'CM' && typeof x.kind === 'string' && x.kind.startsWith('cm_'))).map(x => x.type === 'talk' ? {
+    ...x,
+    text: x.text
+      .split('この番組は、『ソラ』の提供でお送りします。¶').join('')
+      .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
+  } : x);
   const nowRun = runP300(htmlNow, 20261217);
   nowRun.gProg = runSingle(htmlNow, d1995, { gameOnly: true }, 101);
   nowRun.cProg = runSingle(htmlNow, d1995, { cinemaOnly: true }, 102);
   nowRun.y94Prog = runSingle(htmlNow, d1994, {}, 103);
-  const eqG = JSON.stringify(nowRun.gProg) === JSON.stringify(norm178(runSingle(mainHtml, d1995, { gameOnly: true }, 101)));
-  const eqC = JSON.stringify(nowRun.cProg) === JSON.stringify(norm178(runSingle(mainHtml, d1995, { cinemaOnly: true }, 102)));
-  const eq94 = JSON.stringify(nowRun.y94Prog) === JSON.stringify(norm178(runSingle(mainHtml, d1994, {}, 103)));
+  const eqG = JSON.stringify(strip181(nowRun.gProg)) === JSON.stringify(norm178(runSingle(mainHtml, d1995, { gameOnly: true }, 101)));
+  const eqC = JSON.stringify(strip181(nowRun.cProg)) === JSON.stringify(norm178(runSingle(mainHtml, d1995, { cinemaOnly: true }, 102)));
+  const eq94 = JSON.stringify(strip181(nowRun.y94Prog)) === JSON.stringify(norm178(runSingle(mainHtml, d1994, {}, 103)));
   addRow(1, '非改変番組が main(v1.77) と一致（ならし後：ゲームだけ・映画だけ・1994年）',
     `gameOnly=${eqG} / cinemaOnly=${eqC} / 1994=${eq94}`, 'すべて true', eqG && eqC && eq94);
 

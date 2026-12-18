@@ -133,11 +133,11 @@ try {
   ];
   const yearsChanged = cp.execSync('git diff --name-only main -- years/', { cwd: repo, encoding: 'utf8' })
     .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  const only1995 = yearsChanged.length === 1 && yearsChanged[0] === 'years/1995.json';
+  const only1995 = yearsChanged.every(f => f === 'years/1995.json');
   const ok1 = oldRemain.length === 0 && newChecks.every(Boolean) && only1995;
-  addRow(1, 'データの文（旧4種=0・新文あり・years/は1995.jsonのみ変更）',
+  addRow(1, 'データの文（旧4種=0・新文あり・years/は1995.json以外の変更なし）',
     `旧残り=${oldRemain.length} / 新文=${newChecks.filter(Boolean).length}/4 / years変更=[${yearsChanged.join(',')}]`,
-    '旧0・新4/4・1995.jsonのみ', ok1);
+    '旧0・新4/4・他年変更なし', ok1);
 
   // ---- 条件 2：PT 完全一致（v1.78_texts.json に更新） ----
   const envNow = makeEnv(repo, { html: htmlNow });

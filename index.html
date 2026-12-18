@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.78</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.79</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -369,7 +369,7 @@ body:not(.ply) .lcdcn:not(.zfin) *,body:not(.ply) .lcdcn:not(.zfin) .lcdnoise,bo
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.78";
+const APP_V="1.79";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -477,10 +477,16 @@ const VOICE_Y=[1995];
 const HOOK={"1990": "ちびまる子ちゃんの、おどるポンポコリンが大ヒットした年です。", "1991": "ラブ・ストーリーは突然に、SAY YES。ドラマの主題歌が、次々とミリオンセラーになった年です。", "1992": "米米CLUBの、君がいるだけでが大ヒットした年です。", "1993": "CHAGE&ASKAの、YAH YAH YAHが大ヒットした年です。", "1994": "小室哲哉さんのプロデュース曲が、チャートを駆け上がりはじめた年です。", "1995": "ドリカムの、LOVE LOVE LOVEが、日本中で流れていた年です。", "1996": "小室ファミリーの曲が、チャートの上位を埋め尽くした年です。", "1997": "安室奈美恵さんの、CAN YOU CELEBRATE?が生まれた年です。", "1998": "CDが、いちばん売れていた頃。GLAYの誘惑が大ヒットした年です。", "1999": "だんご3兄弟を、日本中の子どもたちが歌っていた年です。", "2000": "サザンオールスターズの、TSUNAMIが大ヒットした年です。", "2001": "21世紀の、最初の一年です。", "2002": "日韓ワールドカップで、日本中が青いユニフォームを着た年です。", "2003": "SMAPの、世界に一つだけの花を、日本中が口ずさんだ年です。", "2004": "平井堅さんの、瞳をとじてが、映画と一緒に大ヒットした年です。", "2005": "愛知で、愛・地球博が開かれた年です。"};
 const nextT=(y,pv)=>{const ok=Y=>Y!==y&&Y!==pv&&HOOK[Y];const vo=VOICE_Y.filter(ok);const pool=vo.length&&Math.random()<.7?vo:AV.filter(ok);if(!pool.length)return "";
  const Y=pool[pickNRok("nx"+y,pool,3,()=>true)],d=Math.abs(Y-y);return (Y>y?"次は、時計の針を進めて、"+Y+"年へ出かけてみるのも、面白いかもしれませんね。":"次は、時計の針を巻き戻して、"+Y+"年の日本を、のぞいてみませんか。")+HOOK[Y]};
-let DATA=null,LOADING=null;
+let DATA=null,LOADING=null,VCOM=null,VCOM_P=null;
+/* v1.79 共通の声の目録（voice/common.json）を1回だけ読み、年目録と同じ話者だけを組み合わせて引く */
+function loadCommonVoice(){if(VCOM_P)return VCOM_P;return VCOM_P=fetch("voice/common.json").then(r=>r.ok?r.json():null).then(v=>(VCOM=v&&v.map?v:null)).catch(()=>null)}
+function makeVset(yv,cv){const a=[];if(yv&&yv.map){a.push(yv);if(cv&&cv.map&&yv.voice&&cv.voice&&yv.voice===cv.voice)a.push(cv)}else if(cv&&cv.map){a.push(cv)}return a}
+function voSet(d=DATA){if(!d)return [];if(Array.isArray(d.vset))return d.vset;return makeVset(d.voice,VCOM)}
+function voFind(t,d=DATA){const k=yomi(t).trim();for(const V of voSet(d)){if(!V||!V.map)continue;const id=V.map[k];if(id!=null)return {V,id}}return null}
+function voCredit(d=DATA){const v=voSet(d)[0];return v&&v.credit?"DJの声："+v.credit:""}
 function load(y){if(DATA&&DATA.year===y)return Promise.resolve(DATA);
  if(LOADING&&LOADING.y===y)return LOADING.p;
- const p=Promise.all([fetch("years/"+y+".json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("voice/"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("years/oc_"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,v,o])=>{d.voice=v&&v.map?v:null;d.oc=o&&o.oc||{}; /* v1.49 1番の終わりの秒数（chorusmark.html で印をつけたもの） */if(d.voice&&!d.voice.dir)voPre(d.voice);if(+$("year").value===y)DATA=d;return d});LOADING={y,p};return p}
+ const p=Promise.all([fetch("years/"+y+".json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("voice/"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("years/oc_"+y+".json").then(r=>r.ok?r.json():null).catch(()=>null),loadCommonVoice()]).then(([d,v,o,cv])=>{d.voice=v&&v.map?v:null;d.vset=makeVset(d.voice,cv);d.oc=o&&o.oc||{}; /* v1.49 1番の終わりの秒数（chorusmark.html で印をつけたもの） */for(const x of d.vset)if(!x.dir)voPre(x);if(+$("year").value===y)DATA=d;return d});LOADING={y,p};return p}
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cut=s=>s[1]+"で、"+s[0]+"。";
 /* 毎回ランダム：話題は各5〜7種から、曲は選曲方針の系統を中心に（約3分の2）ほかから混ぜる */
@@ -1526,10 +1532,10 @@ const TC_SW=133.6,TC_PAD=2.5,tcU=()=>"jingles/theme/theme_close_"+BV+".mp3",tcOK
 const tcAt=i=>{const s=prog[i],n=prog[i+1];return !!(tcOK()&&s&&s.type==="talk"&&s.bed==="theme"&&!s.noBed&&n&&n.type==="jingle"&&n.kind==="ending")};
 function m4aDur(b){const u=new Uint8Array(b),dv=new DataView(b);for(let i=0;i+36<u.length;i++)if(u[i]===109&&u[i+1]===118&&u[i+2]===104&&u[i+3]===100)return u[i+4]===1?(dv.getUint32(i+28)*4294967296+dv.getUint32(i+32))/dv.getUint32(i+24):dv.getUint32(i+20)/dv.getUint32(i+16);return 0}
 /* 少し先に最後のあいさつがあれば、通しテーマと、声ファイルの長さを先に読んでおく */
-function tcPrep(i){for(let j=i;j<Math.min(prog.length,i+3);j++){if(!tcAt(j))continue;memPre(tcU());const V=DATA&&DATA.voice;if(!V||!V.dir)return;V.dur=V.dur||{};
- for(const c of parts(prog[j].text).ch){const id=V.map[yomi(c).trim()];if(id==null||V.dur[id])continue;voFetch(V,id).then(u=>u?fetch(u):null).then(r=>r?r.arrayBuffer():null).then(b=>{const d=b?m4aDur(b):0;if(d>0)V.dur[id]=d}).catch(()=>{})}}}
-function tcEst(s){const P=parts(s.text),V=DATA&&DATA.voice,base={classic:400,night:650,bright:280}[em()];let t=.6;
- P.ch.forEach((c,i)=>{const h=V?V.map[yomi(c).trim()]:null,d=Array.isArray(h)?h[2]-h[1]:h!=null&&V.dur?V.dur[h]:0;t+=d>0?d:c.length/(h!=null?5.2:6.5);
+function tcPrep(i){for(let j=i;j<Math.min(prog.length,i+3);j++){if(!tcAt(j))continue;memPre(tcU());
+ for(const c of parts(prog[j].text).ch){const h=voFind(c);if(!h||!h.V.dir)continue;const {V,id}=h;V.dur=V.dur||{};if(V.dur[id])continue;voFetch(V,id).then(u=>u?fetch(u):null).then(r=>r?r.arrayBuffer():null).then(b=>{const d=b?m4aDur(b):0;if(d>0)V.dur[id]=d}).catch(()=>{})}}}
+function tcEst(s){const P=parts(s.text),base={classic:400,night:650,bright:280}[em()];let t=.6;
+ P.ch.forEach((c,i)=>{const m=voFind(c),h=m?m.id:null,V=m?m.V:null,d=Array.isArray(h)?h[2]-h[1]:h!=null&&V.dur?V.dur[h]:0;t+=d>0?d:c.length/(h!=null?5.2:6.5);
   if(i<P.ch.length-1)t+=(P.br.has(i)?1100:/[…‥]/.test(c)?base*2.2:base)/1000});return t}
 function tcStart(s){const my=token,est=tcEst(s),at=Math.max(0,TC_SW-TC_PAD-est);tcOn=true;bedOut(1.2);
  lg("エンディング：あいさつの見積もり"+est.toFixed(1)+"秒→通しテーマを"+at.toFixed(1)+"秒から（盛り上がりは"+TC_SW+"秒）");
@@ -1589,12 +1595,12 @@ function voPre(V){if(V.blob)return;V.blob=[];V.parts.forEach((n,i)=>fetch("voice
 function voUrl(V,id){return "voice/"+V.dir+"/"+id+"."+(V.ext||"m4a")}
 function voFetch(V,id){V.cache=V.cache||{};if(V.cache[id])return V.cache[id];
  return V.cache[id]=fetch(voUrl(V,id)).then(r=>r.ok?r.blob():null).then(b=>b?URL.createObjectURL(b):null).catch(()=>null)}
-function voAhead(from){const V=DATA&&DATA.voice;if(!V||!V.dir)return;let n=0;
+function voAhead(from){if(!voSet(DATA).some(V=>V.dir))return;let n=0;
  for(let i=from;i<prog.length&&n<3;i++){const p=prog[i];if(p.type!=="talk")continue;n++;
-  for(const c of parts(p.text).ch){const id=V.map[yomi(c).trim()];if(id!=null)voFetch(V,id)}}}
+  for(const c of parts(p.text).ch){const h=voFind(c);if(h&&h.V.dir)voFetch(h.V,h.id)}}}
 /* v1.31：スキップなどで前の文の見張りタイマーが残ると、今の文の「読み終わり」の合図を消してしまい、トークが止まっていた。
    合図は自分が付けたものだけを外し、番組が先に進んでいたら見張りは何もしない */
-function playVoiceFile(id,my,done,fail){const V=DATA.voice;let fin=false,tm=null;const onE=()=>end(true),onR=()=>{lg("声ファイル読めず→ブラウザの声");end(false)};
+function playVoiceFile(V,id,my,done,fail){let fin=false,tm=null;const onE=()=>end(true),onR=()=>{lg("声ファイル読めず→ブラウザの声");end(false)};
  const end=ok=>{if(fin)return;fin=true;clearTimeout(tm);if(vo.onended===onE)vo.onended=null;if(vo.onerror===onR)vo.onerror=null;if(my!==token)return;vo.pause();ok?done():fail()};
  const go=url=>{if(fin||my!==token)return;vo.onended=onE;vo.onerror=onR;
   vo.src=url||voUrl(V,id);vo.play().then(()=>{if(fin||my!==token)return;lg("声ファイル："+chunks[chunk].slice(0,12));
@@ -1602,7 +1608,7 @@ function playVoiceFile(id,my,done,fail){const V=DATA.voice;let fin=false,tm=null
   .catch(x=>{lg("声ファイル再生失敗 "+x.name);end(false)})};
  /* 読み込み済みならすぐ、まだなら最大2.5秒待って、だめならネットから直接 */
  let w=false;const p=voFetch(V,id);const t=setTimeout(()=>{if(!w){w=true;go(null)}},2500);p.then(u=>{if(!w){w=true;clearTimeout(t);go(u)}})}
-function playVoice(hit,my,done,fail){if(DATA.voice.dir)return playVoiceFile(hit,my,done,fail);const V=DATA.voice,url=(V.blob&&V.blob[hit[0]])||"voice/"+V.parts[hit[0]],s=hit[1],e=hit[2];let fin=false,t0=Date.now();
+function playVoice(hit,my,done,fail){const V=hit.V,id=hit.id;if(V.dir)return playVoiceFile(V,id,my,done,fail);const url=(V.blob&&V.blob[id[0]])||"voice/"+V.parts[id[0]],s=id[1],e=id[2];let fin=false,t0=Date.now();
  const end=ok=>{if(fin)return;fin=true;clearInterval(iv);vo.removeEventListener("timeupdate",chk);if(my!==token)return;vo.pause();ok?done():fail()};
  const chk=()=>{if(my!==token){end(true);return}if(vo.currentTime>=e)end(true);else if(Date.now()-t0>(e-s)*1000+10000){lg("声ファイルが進まない→ブラウザの声");end(false)}};
  const iv=setInterval(chk,50);vo.addEventListener("timeupdate",chk);
@@ -1611,7 +1617,7 @@ function playVoice(hit,my,done,fail){if(DATA.voice.dir)return playVoiceFile(hit,
   if(Math.abs(vo.currentTime-s)<0.02){play();return}let sk=false;const onSk=()=>{if(sk)return;sk=true;vo.removeEventListener("seeked",onSk);play()};
   vo.addEventListener("seeked",onSk);setTimeout(()=>{if(!sk)lg("声ファイルの頭出し待ち1.5秒→再生");onSk()},1500);try{vo.currentTime=s}catch(x){onSk()}};
  if(vo.src!==url&&!vo.src.endsWith("/"+url)){vo.src=url;vo.addEventListener("loadedmetadata",go,{once:true});vo.load()}else go()}
-function showCredit(){const v=DATA&&DATA.voice;$("vcred").hidden=!v;$("vcred").textContent=v?"DJの声："+v.credit:""}
+function showCredit(){const t=voCredit(DATA);$("vcred").hidden=!t;$("vcred").textContent=t}
 /* v1.27 文の間（ブレス）：ふつうの文は短め、「…」で終わる文は長め、話題の切れ目は1.1秒。トークの終わりは、次が曲やジングルならBGMを1.2秒で下げながらつなぐ */
 function gapAfter(i){const base={classic:400,night:650,bright:280}[em()],prev=chunks[i]||"",s=prog[idx]||{};
  if(i>=chunks.length-1){const nx=prog[idx+1];if(!nx)return base*2;if(s.noBed)return 700;if(nx.type==="talk")return 1100;if(s.tail){const my=token;setTimeout(()=>{if(my===token)bedOut(2.0)},s.tail);return s.tail+2400} /* v1.62 tail：話し終えてもBGMを残してから下げる（映画のしめ） */if(nx.type==="jingle"&&nx.kind==="ending")return 150; /* v1.66 エンディング：BGMは下げずにテーマの終わりへ（下げるのはジングルが鳴り始めてから） */bedOut(1.2);return 400}
@@ -1634,7 +1640,7 @@ function capFx(t){const c=$("cap"),B=document.body.classList,k=B.contains("game"
  ps.forEach((p,i)=>{const e=document.createElement("span");e.className="ch";e.style.animationDelay=(i*st).toFixed(2)+"s";e.textContent=p;c.appendChild(e)})}
 function speak(){const my=token;capSet(chunks[chunk]||"");capFx(chunks[chunk]||"");
  if(chunk>=chunks.length){start(idx+1);return}
- const hit=DATA&&DATA.voice&&DATA.voice.map[yomi(chunks[chunk]).trim()];
+ const hit=voFind(chunks[chunk]);
  if(hit!=null&&!speak.noVoice){playVoice(hit,my,()=>advance(my),()=>{speak.noVoice=true;speak();speak.noVoice=false});return}
  if(!sy){fake(my);return}
  const u=new SpeechSynthesisUtterance(yomi(chunks[chunk]));u.lang="ja-JP";const v=voice();if(v)u.voice=v;speakU=u;

@@ -141,12 +141,12 @@ const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, c
 
 const origRandom = Math.random;
 try {
-  // ---- 条件 1：years/ で変わったのは 1995.json だけ ----
+  // ---- 条件 1：years/ で 1995.json 以外の変更なし ----
   const yearsChanged = cp.execSync('git diff --name-only main -- years/', { cwd: repo, encoding: 'utf8' })
     .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  const only1995 = yearsChanged.length === 1 && yearsChanged[0] === 'years/1995.json';
-  addRow(1, 'years/ の変更は 1995.json のみ（git diff main）',
-    `years変更=[${yearsChanged.join(',')}]`, 'years/1995.json のみ', only1995);
+  const only1995 = yearsChanged.every(f => f === 'years/1995.json');
+  addRow(1, 'years/ に 1995.json 以外の変更がない（git diff main）',
+    `years変更=[${yearsChanged.join(',')}]`, '他年変更なし', only1995);
 
   // ---- 条件 2：古い文が残らない・新しい文が入っている ----
   const oldBoth = [

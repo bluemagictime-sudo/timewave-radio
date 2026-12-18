@@ -27,10 +27,12 @@ function makeDiskFetch(with41, yomiFn) {
     const fp = path.join(repo, clean);
     if (!fs.existsSync(fp)) return { ok: false, status: 404, json: async () => null };
     const data = JSON.parse(fs.readFileSync(fp, 'utf8'));
-    if (with41 && clean === 'voice/common.json') {
+    if (clean === 'voice/common.json') {
+      // 本番の目録には41文が入っているので、「なし」の時は抜き、「あり」の時は必ず入れる
       const m = { ...data.map };
       for (const x of tripLines) {
-        m[yomiFn(x.text).trim()] = x.id;
+        const k = yomiFn(x.text).trim();
+        if (with41) m[k] = x.id; else delete m[k];
       }
       return { ok: true, status: 200, json: async () => ({ ...data, map: m }) };
     }

@@ -290,7 +290,7 @@ async function main() {
           .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
       } : x);
       const pNew = run60(htmlNow, {}, 5000 + y).map(strip181);
-      const pOld = run60(html178, {}, 5000 + y);
+      const pOld = run60(html178, {}, 5000 + y).map(strip181);
       let yd = 0;
       for (let i = 0; i < 60; i++) if (JSON.stringify(pNew[i]) !== JSON.stringify(pOld[i])) yd++;
       if (yd) diff5Detail.push(`${y}:${yd}`);

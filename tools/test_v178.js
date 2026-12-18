@@ -335,7 +335,7 @@ try {
         .split('¶この番組は、『ソラ』の提供でお送りしました。').join('')
     } : x);
     const pNow = run60(htmlNow, c.dNow).map(strip181);
-    const pOld = run60(html177, c.dOld).map(normalizeProgV177);
+    const pOld = run60(html177, c.dOld).map(normalizeProgV177).map(strip181);
     let cDiff = 0;
     for (let i = 0; i < 60; i++) {
       if (JSON.stringify(pNow[i]) !== JSON.stringify(pOld[i])) cDiff++;

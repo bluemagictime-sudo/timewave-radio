@@ -333,7 +333,7 @@ try {
     env.ctx.__H = 19;
     env.api.setData(JSON.parse(JSON.stringify(yearData)));
     const p = env.api.build(opt);
-    return JSON.stringify(norm ? norm178(p) : strip181(p));
+    return JSON.stringify(strip181(norm ? norm178(p) : p));
   }
   const eqGame = runLegacy(htmlNow, d1995, { gameOnly: true }, 101, false) === runLegacy(mainHtml, d1995, { gameOnly: true }, 101, true);
   const eqCine = runLegacy(htmlNow, d1995, { cinemaOnly: true }, 102, false) === runLegacy(mainHtml, d1995, { cinemaOnly: true }, 102, true);

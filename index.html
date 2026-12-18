@@ -47,7 +47,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tuner.arr .dial,body.on .tuner.arr .prev{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.81</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.82</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -369,7 +369,7 @@ body:not(.ply) .lcdcn:not(.zfin) *,body:not(.ply) .lcdcn:not(.zfin) .lcdnoise,bo
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.81";
+const APP_V="1.82";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -711,7 +711,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   if(opt.talk){const v=tkNext();t+=v;LT=v}
   let lkB=null;if(!lkM(LT)&&LKP&&!ser&&lkS(LKP)){LT=LKP;if(name!=="OPENING")lkB="冒頭でお話しした、あの曲を、ここで聴きましょう。";LKP=null} /* オープニングの口上で曲に触れたとき。オープニングが重いニュースなら、次のコーナーで */
   t+=BRK; /* 話題のあと、曲紹介の前でひと呼吸 */
-  const pre0=opt.pre||"",sp0=opt.spon||"",addSp=s=>sp0?pre0+sp0+s.slice(pre0.length):s;
+  const pre0=opt.pre||"",sp0=opt.spon||"",dr0=opt.dropTm||"",addSp=s=>{const r=sp0?pre0+sp0+s.slice(pre0.length):s;return dr0?r.replace(dr0,""):r};
   /* v1.33 音楽の話題：その季節に話題があれば、曲紹介の代わりに話題と曲（その年以外の曲もある）。重い出来事のあとは入れない */
   if(lkM(LT)){const s=lkS(LT,ser);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,addSp(t+b+CUTN(pk([0,3]),s,t.slice(-260)+b)),opt.bed?{bed:opt.bed}:{});song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
   const MO=MTS.get(sea);
@@ -777,14 +777,16 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  const COLD=["あの頃の空気を、もう一度。","あの頃の街へ、ダイヤルを合わせます。","もう一度、あの季節へ。"]; /* v1.29：3種類 */
  const cold0=y+"年、"+(D0.era||"")+"。",hasCold=!!D0.era&&COLD.every(c=>vok(cold0+c)),cold=hasCold?cold0+pickNR("cold",COLD,1):"";
  if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});
- let tm="";const pv=lastYear();
- if(pv&&pv!==y){const df=y-pv;tm="前回旅した"+pv+"年から、時計の針を"+Math.abs(df)+"年"+(df>0?"進めました。":"巻き戻しました。")}
- else if(pv===y)tm=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
+ const tmOk=s=>{if(!s)return "";const vs=voSet(D0);if(!vs.length)return s;return s.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>voFind(c,D0))?s:""};
+ let tm0="";const pv=lastYear();
+ if(pv&&pv!==y){tm0="前回の旅は、"+pv+"年でした。"+(y>pv?"今日は、時計の針を進めます。":"今日は、時計の針を巻き戻します。")}
+ else if(pv===y)tm0=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
+ const tm=tmOk(tm0),dropTm=tm?"":tm0;
  /* v1.27：「1995年」を短い間に2回言わない。コールドオープンか「もう一度1995年へ」で年を言ったら、オープニングの年の文は省く */
- const hi=helloT(m);let op=pickNRlow("op"+y,D.open,4,hi+tm);if(lkNG(op)){const a=D.open.filter(x=>!lkNG(x));if(a.length)op=pickNRlow("op"+y,a,4,hi+tm)}LKP=lkM(op)?op:null; /* v1.63 口上で曲に触れたら、オープニングの曲はその曲 */ /* v1.53 口上は、あいさつ・前回の年の文と言葉がかぶりにくいものを */if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
+ const hi=helloT(m);let op=pickNRlow("op"+y,D.open,4,hi+tm0);if(lkNG(op)){const a=D.open.filter(x=>!lkNG(x));if(a.length)op=pickNRlow("op"+y,a,4,hi+tm0)}LKP=lkM(op)?op:null; /* v1.63 口上で曲に触れたら、オープニングの曲はその曲 */ /* v1.53 口上は、あいさつ・前回の年の文と言葉がかぶりにくいものを */if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
  jingle("station_id");
  /* オープニングの曲：明るいFMは明るい曲。それ以外は明るい曲と落ち着いた曲を半々（冬の落ち着いた名曲も流れるように） */
- corner("OPENING","冬",{pre:hi+tm+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm+op):"")+BRK,spon:cmKind?SPON_OPEN+BRK:"", /* v1.33 生放送の年は「ここから生放送」の合図 */greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
+ corner("OPENING","冬",{pre:hi+tm0+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm0+op):"")+BRK,dropTm,spon:cmKind?SPON_OPEN+BRK:"", /* v1.33 生放送の年は「ここから生放送」の合図 */greet:true,want:m==="bright"||Math.random()<.5?"b":"c",noLetter:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
  jingle("corner");corner("春のニュース","春",{first:L10}); /* v1.49 ショートも春・秋のニュースへ（5曲） */
  if(L10)corner("春のカルチャー","春",{k:"c",greet:false,pre:"話題を、もうひとつ。"});
  if(LSEA==="春")letterCorner();
@@ -965,15 +967,17 @@ function buildPattern(opt={}){
  const vok=t=>{const V=D0.voice;return !!(V&&V.map)&&t.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>V.map[yomi(c).trim()]!=null)};
  const COLD=["あの頃の空気を、もう一度。","あの頃の街へ、ダイヤルを合わせます。","もう一度、あの季節へ。"];
  const cold0=y+"年、"+(D0.era||"")+"。",hasCold=!!D0.era&&COLD.every(c=>vok(cold0+c)),cold=hasCold?cold0+pickNR("cold",COLD,1):"";
- let tm="";const pv=lastYear();
- if(pv&&pv!==y){const df=y-pv;tm="前回旅した"+pv+"年から、時計の針を"+Math.abs(df)+"年"+(df>0?"進めました。":"巻き戻しました。")}
- else if(pv===y)tm=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
+ const tmOk=s=>{if(!s)return "";const vs=voSet(D0);if(!vs.length)return s;return s.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>voFind(c,D0))?s:""};
+ let tm0="";const pv=lastYear();
+ if(pv&&pv!==y){tm0="前回の旅は、"+pv+"年でした。"+(y>pv?"今日は、時計の針を進めます。":"今日は、時計の針を巻き戻します。")}
+ else if(pv===y)tm0=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
+ const tm=tmOk(tm0),dropTm=tm?"":tm0;
  const makeOpenPre=s09=>{
   const hi=helloT(m,pat!=="season"),ptO=pickPT("open_"+pat,PT.open[pat]);
   const ops=D0.open.filter(x=>lkOkFor(x,s09)),opSrc=ops.length?ops:D0.open;
-  let op=pickNRlow("op"+y,opSrc,4,hi+tm+ptO);
+  let op=pickNRlow("op"+y,opSrc,4,hi+tm0+ptO);
   if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
-  return hi+tm+BRK+ptO+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm+op):"")+BRK};
+  return hi+tm0+BRK+ptO+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm0+op):"")+BRK};
  const emitFinalGreeting=ctx=>{
   const nx=nextT(y,pv),ptC=pickPT("close_"+pat,PT.close[pat]),rcP=pat==="season"?RECAP:RECAP.slice(1);
   talk("ENDING","今日の旅、いかがでしたか。"+pickNRlow(pat==="season"?"recap":"recap_ns",rcP,2,ctx+nx)+(LV?pickNR("lout",LIVE.lout,1):"")+nx+ptC+(tod()==="late"?"":THANK)+byeT(m)+pickNR("sign",SIGN,1)+(cmKind?BRK+SPON_CLOSE:""),{bed:"theme"})};
@@ -990,7 +994,7 @@ function buildPattern(opt={}){
   if(pick.length){const lastN=pick[pick.length-1],sgA=sg==="jhs"?"kid":sg,A2=sgA&&AA[sgA]&&AA[sgA][lastN.m],fmC=!!D0.fr&&lastN.k==="c"&&!lastN.af;
    t+=fmC?"":A2&&Math.random()<.6?pkc(A2,t):lastN.af||pkc(AF[lastN.m]||AF.c,t);br=lastN.to||""}
   else{let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v)&&lkOkFor(v.t,slotSong))c=v}const v=c?c.t:tkNext(slotSong);t+=c?plain(v):v}
-  t+=BRK;const pre0=copt.pre||"",sp0=copt.spon||"";talk(name,(sp0?pre0+sp0+t.slice(pre0.length):t)+lead(slotSong,ser,sea,t,br),copt.bed?{bed:copt.bed}:{});song("MUSIC",slotSong)};
+  t+=BRK;const pre0=copt.pre||"",sp0=copt.spon||"",dr0=copt.dropTm||"";let outT=(sp0?pre0+sp0+t.slice(pre0.length):t)+lead(slotSong,ser,sea,t,br);if(dr0)outT=outT.replace(dr0,"");talk(name,outT,copt.bed?{bed:copt.bed}:{});song("MUSIC",slotSong)};
  const swapMatch=(arr,idxs,pred,targetIdx)=>{const j=idxs.find(i=>i!==targetIdx&&pred(arr[i]));if(j!=null){const tmp=arr[targetIdx];arr[targetIdx]=arr[j];arr[j]=tmp}};
  /* ---- パターン別組み立て ---- */
  if(pat==="season"){
@@ -1000,7 +1004,7 @@ function buildPattern(opt={}){
   if((D0.req||[]).length&&!D0.req.some(r=>r.s===S[3][0]))swapMatch(S,[2,3],s=>D0.req.some(r=>r.s===s[0]),3);
   /* 09 オープニング（冬） */
   setSec("09","冬");if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});jingle("station_id");
-  seaCorner("OPENING","冬",S[0],{pre:makeOpenPre(S[0]),spon:cmKind?SPON_OPEN+BRK:"",greet:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
+  seaCorner("OPENING","冬",S[0],{pre:makeOpenPre(S[0]),dropTm,spon:cmKind?SPON_OPEN+BRK:"",greet:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
   /* 08 春の話題 */
   setSec("08","春");jingle("corner");seaCorner("春のニュース","春",S[1]);
   /* 07 夏の話題 */
@@ -1048,7 +1052,7 @@ function buildPattern(opt={}){
   const emitMusicTopic=(s)=>{const mt=mtMap.get(s[0]);if(mt){talk("音楽の話題",mt.t+CUTN(pk([0,3]),s,mt.t));usedT.add(mt.t)}else talk("音楽の話題",pickPTMusic(s));song("MUSIC",s)};
   /* 09 オープニング */
   setSec("09","冬","ヒット特集");if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});jingle("station_id");
-  const pre9=makeOpenPre(r09);talk("OPENING",pre9+(cmKind?SPON_OPEN+BRK:"")+lead(r09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",r09);
+  const pre9=makeOpenPre(r09);talk("OPENING",(dropTm?pre9.replace(dropTm,""):pre9)+(cmKind?SPON_OPEN+BRK:"")+lead(r09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",r09);
   /* 08 音楽の話題 */
   setSec("08","冬","ヒット特集");jingle("corner");emitMusicTopic(r08);
   /* 07 お便り */
@@ -1091,7 +1095,7 @@ function buildPattern(opt={}){
    const txt=ld+BRK+body+BRK;talk(name,txt+lead(slotSong,false,"冬",txt,br));song("MUSIC",slotSong)};
   /* 09 オープニング */
   setSec("09","冬","カルチャー");if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});jingle("station_id");
-  const pre9=makeOpenPre(c09);talk("OPENING",pre9+(cmKind?SPON_OPEN+BRK:"")+lead(c09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",c09);
+  const pre9=makeOpenPre(c09);talk("OPENING",(dropTm?pre9.replace(dropTm,""):pre9)+(cmKind?SPON_OPEN+BRK:"")+lead(c09,false,"冬",pre9,""),JSTYLE==="theme"&&jOn?{bed:"opening"}:{});song("MUSIC",c09);
   /* 08 流行の話 */
   setSec("08","冬","カルチャー");jingle("corner");emitCultureCorner("流行の話","trend",c08);
   /* 07 お便り */

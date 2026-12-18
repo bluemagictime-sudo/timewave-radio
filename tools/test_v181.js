@@ -364,8 +364,8 @@ async function main() {
           if (!(estWith > estWithout + 1.0)) c5TcEstBad++;
         }
 
-        // 条件6：v1.80 比較（CMと提供クレジット2文を除けば完全一致）
-        if (JSON.stringify(stripV181(prog)) !== JSON.stringify(progsOld[i])) c6CmDiff++;
+        // 条件6：v1.80/main 比較（CMと提供クレジット2文を除けば完全一致）
+        if (JSON.stringify(stripV181(prog)) !== JSON.stringify(stripV181(progsOld[i]))) c6CmDiff++;
       }
     }
 

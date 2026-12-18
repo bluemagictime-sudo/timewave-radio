@@ -214,7 +214,7 @@ try {
     env.ctx.__H = 19;
     env.api.setData(JSON.parse(JSON.stringify(yearData)));
     const p = env.api.build(opt);
-    return norm ? norm178(p) : strip181(p);
+    return strip181(norm ? norm178(p) : p);
   }
   const eqGameSameData = JSON.stringify(runOther(htmlNow, d1995Now, { gameOnly: true }, 901, false)) ===
     JSON.stringify(runOther(html176, d1995Old, { gameOnly: true }, 901, true));

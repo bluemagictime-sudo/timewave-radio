@@ -1,4 +1,4 @@
-/* v1.83 再生画面の見直し（案A「表示パネルにまとめる」）確認テスト（合格条件 1〜6 を自動検証）
+/* v1.83 再生画面の見直し（案A「表示パネルにまとめる」）＋一時停止確認テスト（合格条件 1〜6・8 を自動検証）
    使い方：リポジトリの一番上で  node tools/test_v183.js
    乱数の種を固定して毎回同じ結果にし、表と合格・不合格を表示する（不合格があれば終了コード1）。
    比べる相手（前の版）は git show main:index.html（v1.82）。 */
@@ -48,6 +48,7 @@ function makeFakeDom() {
     const children = [];
     return {
       id,
+      src: '',
       textContent: '',
       innerHTML: '',
       value: '1995',
@@ -286,6 +287,294 @@ async function main() {
     addRow(6, '画面構造・CSS（pmk/CORNER削除・#lcdcn位置・00演出・vn/reel・曲表示）',
       `noPmk=${noPmk} / noCORNER=${noLcdlbl} / lcdInTuner=${lcdInTuner} / 00静か=${noZeroBlurNoise} / noVset=${noVset} / reelPause=${reelPauseOk} / 曲UI=${musicUiOk}`,
       'すべて true', noPmk && noLcdlbl && lcdInTuner && noZeroBlurNoise && noVset && reelPauseOk && musicUiOk);
+
+    // ---- 条件 8：一時停止で Spotify が眠らないようにする ----
+    const SIL_ID = 'silTrack00000000000001';
+    const SIL_DUR = 600000; // 10分 = 600,000ms → 50秒手前 = 550,000ms
+    const SONG_ID = 'songTrack0000000000001';
+    async function flushMicro() {
+      for (let i = 0; i < 30; i++) await Promise.resolve();
+    }
+    function makeSpTestEnv(extraStore = {}) {
+      let nowMs = 1700000000000;
+      let nextTid = 1;
+      const timers = new Map();
+      const FakeDate = function (...a) { return a.length ? new Date(...a) : new Date(nowMs); };
+      FakeDate.now = () => nowMs;
+      FakeDate.parse = Date.parse;
+      FakeDate.UTC = Date.UTC;
+      FakeDate.prototype = Date.prototype;
+      const setTimeoutF = (fn, ms = 0) => {
+        const id = nextTid++;
+        timers.set(id, { id, fn, at: nowMs + Math.max(0, ms | 0), interval: null });
+        return id;
+      };
+      const clearTimeoutF = (id) => timers.delete(id);
+      const setIntervalF = (fn, ms = 0) => {
+        const id = nextTid++;
+        const iv = Math.max(1, ms | 0);
+        timers.set(id, { id, fn, at: nowMs + iv, interval: iv });
+        return id;
+      };
+      const clearIntervalF = (id) => timers.delete(id);
+      async function advance(ms) {
+        const target = nowMs + ms;
+        while (true) {
+          let next = null;
+          for (const t of timers.values()) {
+            if (t.at <= target && (!next || t.at < next.at || (t.at === next.at && t.id < next.id))) next = t;
+          }
+          if (!next) break;
+          nowMs = next.at;
+          if (next.interval != null) next.at = nowMs + next.interval;
+          else timers.delete(next.id);
+          try { next.fn(); } catch (_) {}
+          await flushMicro();
+        }
+        nowMs = target;
+        await flushMicro();
+      }
+
+      const dom = makeFakeDom();
+      const visListeners = [];
+      dom.doc.hidden = false;
+      dom.doc.addEventListener = (ev, fn) => { if (ev === 'visibilitychange') visListeners.push(fn); };
+      const triggerVisibility = async (hidden) => {
+        dom.doc.hidden = hidden;
+        for (const fn of visListeners) fn();
+        await flushMicro();
+      };
+
+      const wlLog = [];
+      let curWl = null;
+      const navigator = {
+        wakeLock: {
+          async request(kind) {
+            const s = {
+              kind,
+              released: false,
+              _ls: [],
+              addEventListener(ev, fn) { if (ev === 'release') this._ls.push(fn); },
+              release() {
+                if (this.released) return Promise.resolve();
+                this.released = true;
+                wlLog.push({ t: nowMs, ev: 'release' });
+                for (const fn of this._ls) fn();
+                return Promise.resolve();
+              },
+            };
+            curWl = s;
+            wlLog.push({ t: nowMs, ev: 'request' });
+            return s;
+          },
+        },
+      };
+
+      const calls = [];
+      const spState = {
+        is_playing: false,
+        trackId: null,
+        posMs: 0,
+        startedAt: nowMs,
+        durMs: 240000,
+        repeat: 'off',
+      };
+      const fakeFetch = async (url, init = {}) => {
+        const method = (init.method || 'GET').toUpperCase();
+        const body = init.body ? JSON.parse(init.body) : null;
+        const u = String(url);
+        if (!u.startsWith('https://api.spotify.com/v1')) {
+          return { ok: false, status: 404, headers: { get: () => null }, json: async () => ({}) };
+        }
+        const p = u.slice('https://api.spotify.com/v1'.length);
+        calls.push({ t: nowMs, method, path: p, body });
+        if (method === 'GET' && p.startsWith('/me/player/devices')) {
+          return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ devices: [{ id: 'dev1', name: 'iPhone', type: 'Smartphone', is_active: true, is_restricted: false }] }) };
+        }
+        if (method === 'GET' && p.startsWith('/tracks/' + SIL_ID)) {
+          return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ id: SIL_ID, duration_ms: SIL_DUR }) };
+        }
+        if (method === 'GET' && p.startsWith('/me/player')) {
+          const curPos = spState.is_playing ? spState.posMs + (nowMs - spState.startedAt) : spState.posMs;
+          return {
+            ok: true, status: 200, headers: { get: () => null },
+            json: async () => ({
+              is_playing: spState.is_playing,
+              progress_ms: curPos,
+              item: spState.trackId ? { id: spState.trackId, name: spState.trackId === SIL_ID ? 'Silence' : 'Song', duration_ms: spState.trackId === SIL_ID ? SIL_DUR : spState.durMs } : null,
+            }),
+          };
+        }
+        if (method === 'PUT' && p.startsWith('/me/player/play')) {
+          const uri = body && body.uris && body.uris[0] || '';
+          spState.trackId = uri.replace('spotify:track:', '');
+          spState.posMs = (body && typeof body.position_ms === 'number') ? body.position_ms : 0;
+          spState.startedAt = nowMs;
+          spState.is_playing = true;
+          return { ok: true, status: 204, headers: { get: () => null }, json: async () => ({}) };
+        }
+        if (method === 'PUT' && p.startsWith('/me/player/repeat')) {
+          const m = p.match(/state=([^&]+)/);
+          if (m) spState.repeat = m[1];
+          return { ok: true, status: 204, headers: { get: () => null }, json: async () => ({}) };
+        }
+        if (method === 'PUT' && p.startsWith('/me/player/pause')) {
+          if (spState.is_playing) spState.posMs += (nowMs - spState.startedAt);
+          spState.is_playing = false;
+          return { ok: true, status: 204, headers: { get: () => null }, json: async () => ({}) };
+        }
+        return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
+      };
+
+      const initStore = Object.assign({
+        twr: JSON.stringify({ svc: 'spotify', short: '0' }),
+        twrsptok: JSON.stringify({ a: 'tok', r: 'ref', x: nowMs + 3600000 }),
+        twrspsilv: '17',
+        twrspsil: SIL_ID,
+        twrspsilname: 'Silence（10分）',
+      }, extraStore);
+
+      const env = makeEnv(repo, {
+        html: htmlNow,
+        document: dom.doc,
+        navigator,
+        fetch: fakeFetch,
+        Date: FakeDate,
+        setTimeout: setTimeoutF,
+        clearTimeout: clearTimeoutF,
+        setInterval: setIntervalF,
+        clearInterval: clearIntervalF,
+        initStore,
+      });
+      env.api.setSpDev('dev1');
+      const d1995 = JSON.parse(JSON.stringify(dNow[1995]));
+      d1995.ids = Object.assign({}, d1995.ids, { 'テスト曲': { spotify: SONG_ID } });
+      env.api.setData(d1995);
+      return { env, dom, calls, spState, advance, triggerVisibility, getNow: () => nowMs, getWl: () => curWl, wlLog };
+    }
+
+    // 8a + 8e: 曲の間に ❚❚ → 無音を repeat=off・50秒手前(550000ms)から再生、45秒まで /pause なし＆WakeLock維持、45秒で /pause ＆ WakeLock解除
+    const t8a = makeSpTestEnv();
+    const musicPart = { c: 'MUSIC', type: 'music', song: ['テスト曲', 'テスト歌手', 'h', 'c', 7, ''], sea: '夏', cn: '07' };
+    t8a.env.api.setProg([musicPart]);
+    t8a.env.api.setPlaying(true);
+    await t8a.env.api.wakeOn();
+    t8a.env.api.start(0);
+    await flushMicro();
+    await t8a.advance(30000); // 30秒再生（spWatch が位置を取得）
+    const callsBeforePauseA = t8a.calls.length;
+    const tPauseA = t8a.getNow();
+    t8a.env.api.pause();
+    await flushMicro();
+    await t8a.env.api.getSpQ();
+    const afterPauseA = t8a.calls.slice(callsBeforePauseA);
+    const silPlayA = afterPauseA.find(c => c.method === 'PUT' && c.path.startsWith('/me/player/play') && c.body && c.body.uris[0] === 'spotify:track:' + SIL_ID);
+    const silDurFetchA = afterPauseA.some(c => c.method === 'GET' && c.path === '/tracks/' + SIL_ID);
+    const repOffA = afterPauseA.some(c => c.method === 'PUT' && c.path.includes('/me/player/repeat?state=off'));
+    await t8a.advance(44000); // 44秒時点
+    const pauseBefore45 = t8a.calls.slice(callsBeforePauseA).some(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    const wlAliveAt44 = !!(t8a.getWl() && !t8a.getWl().released);
+    await t8a.advance(1500); // 45.5秒時点
+    const pauseAt45 = t8a.calls.slice(callsBeforePauseA).find(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    const wlReleasedAt45 = !!(t8a.getWl() && t8a.getWl().released);
+    const offAtSetA = t8a.env.api.getSpOffAt() >= tPauseA + 45000;
+    const ok8a = !!(silPlayA && silPlayA.body.position_ms === SIL_DUR - 50000 && silDurFetchA && repOffA && !pauseBefore45 && pauseAt45 && (pauseAt45.t - tPauseA) >= 45000);
+    const ok8e = wlAliveAt44 && wlReleasedAt45 && offAtSetA;
+
+    // 8b: 曲の間に ❚❚ して 20秒後に ▶ → 止めた曲番号と止めた位置（±3秒）で再開＆45秒超えても /pause なし
+    const t8b = makeSpTestEnv();
+    t8b.env.api.setProg([musicPart]);
+    t8b.env.api.setPlaying(true);
+    await t8b.env.api.wakeOn();
+    t8b.env.api.start(0);
+    await flushMicro();
+    await t8b.advance(42000); // 42秒時点で一時停止
+    const expectedPosB = t8b.spState.posMs + (t8b.getNow() - t8b.spState.startedAt);
+    t8b.env.api.pause();
+    await flushMicro();
+    await t8b.env.api.getSpQ();
+    await t8b.advance(20000); // 20秒後に ▶
+    const callsBeforeResumeB = t8b.calls.length;
+    t8b.env.api.play();
+    await flushMicro();
+    await t8b.env.api.getSpQ();
+    const resumePlayB = t8b.calls.slice(callsBeforeResumeB).find(c => c.method === 'PUT' && c.path.startsWith('/me/player/play') && c.body && c.body.uris[0] === 'spotify:track:' + SONG_ID);
+    const posDiffB = resumePlayB ? Math.abs(resumePlayB.body.position_ms - expectedPosB) : 999999;
+    await t8b.advance(30000); // 一時停止から計50秒経過しても /pause されないこと
+    const strayPauseB = t8b.calls.some(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    const ok8b = !!(resumePlayB && posDiffB <= 3000 && !strayPauseB);
+
+    // 8c: トーク中に ❚❚ → 無音の曲（repeat=off・50秒手前）に切りかわり、45秒で止まる
+    const t8c = makeSpTestEnv();
+    const talkPart = { c: 'オープニング', type: 'talk', text: 'テストのトークです。', sea: '冬', cn: '09' };
+    t8c.env.api.setProg([talkPart]);
+    t8c.env.api.setPlaying(true);
+    await t8c.env.api.wakeOn();
+    t8c.env.api.start(0);
+    await flushMicro();
+    await t8c.env.api.getSpQ();
+    await t8c.advance(5000);
+    const callsBeforePauseC = t8c.calls.length;
+    t8c.env.api.pause();
+    await flushMicro();
+    await t8c.env.api.getSpQ();
+    const afterPauseC = t8c.calls.slice(callsBeforePauseC);
+    const silPlayC = afterPauseC.find(c => c.method === 'PUT' && c.path.startsWith('/me/player/play') && c.body && c.body.uris[0] === 'spotify:track:' + SIL_ID);
+    const repOffC = afterPauseC.some(c => c.method === 'PUT' && c.path.includes('/me/player/repeat?state=off'));
+    await t8c.advance(44000);
+    const noPauseBefore45C = !t8c.calls.slice(callsBeforePauseC).some(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    await t8c.advance(1500);
+    const pauseAt45C = t8c.calls.slice(callsBeforePauseC).some(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    const ok8c = !!(silPlayC && silPlayC.body.position_ms === SIL_DUR - 50000 && repOffC && noPauseBefore45C && pauseAt45C);
+
+    // 8d: ❚❚ のあと 10秒で画面が裏に回る → その時点で /me/player/pause が届く
+    const t8d = makeSpTestEnv();
+    t8d.env.api.setProg([musicPart]);
+    t8d.env.api.setPlaying(true);
+    await t8d.env.api.wakeOn();
+    t8d.env.api.start(0);
+    await flushMicro();
+    await t8d.advance(15000);
+    const callsBeforePauseD = t8d.calls.length;
+    const tPauseD = t8d.getNow();
+    t8d.env.api.pause();
+    await flushMicro();
+    await t8d.env.api.getSpQ();
+    await t8d.advance(10000); // 10秒時点で画面非表示
+    const noPauseBeforeHideD = !t8d.calls.slice(callsBeforePauseD).some(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    await t8d.triggerVisibility(true);
+    await t8d.env.api.getSpQ();
+    const pauseOnHideD = t8d.calls.slice(callsBeforePauseD).find(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    const ok8d = !!(noPauseBeforeHideD && pauseOnHideD && (pauseOnHideD.t - tPauseD) === 10000);
+
+    // 8f: トーク中に ❚❚ して 20秒後に ▶ → 無音が repeat=track・position_ms=0 に戻る（途中で切れない）
+    const t8f = makeSpTestEnv();
+    const longTalkPart = { c: 'オープニング', type: 'talk', text: Array(15).fill('テストの長いトークです。').join(''), sea: '冬', cn: '09' };
+    t8f.env.api.setProg([longTalkPart]);
+    t8f.env.api.setPlaying(true);
+    await t8f.env.api.wakeOn();
+    t8f.env.api.start(0);
+    await flushMicro();
+    await t8f.env.api.getSpQ();
+    await t8f.advance(4000);
+    t8f.env.api.pause();
+    await flushMicro();
+    await t8f.env.api.getSpQ();
+    await t8f.advance(20000);
+    const callsBeforeTalkResume = t8f.calls.length;
+    t8f.env.api.play();
+    await flushMicro();
+    await t8f.env.api.getSpQ();
+    const talkResCalls = t8f.calls.slice(callsBeforeTalkResume);
+    const talkResPlay0 = talkResCalls.some(c => c.method === 'PUT' && c.path.startsWith('/me/player/play') && c.body && c.body.uris[0] === 'spotify:track:' + SIL_ID && c.body.position_ms === 0);
+    const talkResRepTrack = talkResCalls.some(c => c.method === 'PUT' && c.path.includes('/me/player/repeat?state=track'));
+    await t8f.advance(30000);
+    const noStrayPauseF = !t8f.calls.some(c => c.method === 'PUT' && c.path.startsWith('/me/player/pause'));
+    const ok8f = talkResPlay0 && talkResRepTrack && noStrayPauseF;
+
+    addRow(8, '一時停止でSpotifyが眠らない（無音50秒前・repeat=off・45秒停止・20秒再開・裏回り停止・WakeLock）',
+      `曲❚❚(pos=${silPlayA ? silPlayA.body.position_ms : 'none'},45s停止)=${ok8a} / 20s再開(差${posDiffB}ms)=${ok8b} / トーク❚❚=${ok8c} / トーク20s再開=${ok8f} / 10s裏回り停止=${ok8d} / WakeLock(44s維持→45s解除)=${ok8e}`,
+      'すべて true（位置差<=3000ms）', ok8a && ok8b && ok8c && ok8d && ok8e && ok8f);
 
     console.log('=== TIME WAVE RADIO v1.83 再生画面の見直しテスト結果 ===');
     console.log('| # | 合格条件 | 結果 | 基準 | 判定 |');

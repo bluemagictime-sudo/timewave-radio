@@ -1318,10 +1318,10 @@ const spPauseNow=()=>spSeq(()=>spApi("PUT","/me/player/pause"+(spDev?"?device_id
 function spStop(keep){clearInterval(spPoll);if(SP.mode==="sp"&&!keep)spPauseNow();if(SP.mode==="mock")MOCK.pause();SP.mode=null;SP.extPaused=false}
 /* トーク・ジングルの間は、Spotifyを止めずに「無音の曲」を流しておく（v1.16）。
    iPhoneは裏で止まったSpotifyを約15秒で眠らせ、次の曲を頼めなくなるため。DJの声はその上に重ねて鳴らす（spAmbient） */
-let spSil=lsG("twrspsil")||"",spSilName=lsG("twrspsilname")||"",spKeepOn=false;
+let spSil=lsG("twrspsil")||"",spSilName=lsG("twrspsilname")||"",spSilDur=+(lsG("twrspsildur")||0),spKeepOn=false,spIdleSil=false;
 let spSilNo=[];try{spSilNo=JSON.parse(lsG("twrspsilno")||"[]")}catch(e){}
 /* v1.16 で選んだ曲は音入りだったので、一度だけ捨てて×リストに入れる */
-if(lsG("twrspsilv")!=="17"){if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo))}spSil="";spSilName="";lsS("twrspsil",null);lsS("twrspsilname",null);lsS("twrspsilv","17")}
+if(lsG("twrspsilv")!=="17"){if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo))}spSil="";spSilName="";spSilDur=0;lsS("twrspsil",null);lsS("twrspsilname",null);lsS("twrspsildur",null);lsS("twrspsilv","17")}
 /* 無音の曲の候補：曲名が「Silence」「無音」「Silent Track」などだけのもの（雨・波・ノイズ・睡眠用などは除外）。試聴で×にした曲は使わない */
 const SIL_OK=/^(silence|silent|silent track|pure silence|absolute silence|complete silence|total silence|無音|無音トラック|サイレンス|\d+\s*(sec(ond)?s?|min(ute)?s?|分|秒)\s*(of\s*)?(pure\s*)?silence|(pure\s*)?silence\s*[\(\-–]?\s*\d+\s*(sec(ond)?s?|min(ute)?s?|分|秒)?\)?)$/i;
 const SIL_BAD=/noise|rain|white|brown|pink|wave|ocean|fan|sleep|relax|ambient|nature|meditat|piano|night|ノイズ|雨|波|川|睡眠|瞑想|自然|カバー|ver/i;
@@ -1331,8 +1331,11 @@ async function spSilence(next){if(spSil&&spSil!=="-"&&!next)return spSil;const c
    if(!SIL_OK.test(n)||SIL_BAD.test(n)||SIL_BAD.test(al)||spSilNo.includes(it.id)||it.id===spSil||it.duration_ms<120000||it.duration_ms>3600000||cand.some(c=>c.id===it.id))continue;
    cand.push({id:it.id,name:n+" / "+it.artists.map(x=>x.name).join("、")+"（"+Math.round(it.duration_ms/60000)+"分）",exact:/^(silence|無音)$/i.test(n)?1:0,d:it.duration_ms})}}
  cand.sort((a,b)=>b.exact-a.exact||b.d-a.d);const c=cand[0];
- if(!c){lg("無音の曲が見つからない→トーク中は一時停止");spSil="-";spSilName="（見つからず。トーク中は一時停止）"}else{spSil=c.id;spSilName=c.name;lg("無音の曲："+c.name)}
- lsS("twrspsil",spSil==="-"?null:spSil);lsS("twrspsilname",spSil==="-"?null:spSilName);spSilPaint();return spSil}
+ if(!c){lg("無音の曲が見つからない→トーク中は一時停止");spSil="-";spSilName="（見つからず。トーク中は一時停止）";spSilDur=0}else{spSil=c.id;spSilName=c.name;spSilDur=c.d||0;lg("無音の曲："+c.name)}
+ lsS("twrspsil",spSil==="-"?null:spSil);lsS("twrspsilname",spSil==="-"?null:spSilName);lsS("twrspsildur",spSilDur?String(spSilDur):null);spSilPaint();return spSil}
+async function spSilDurGet(id){if(spSilDur>0)return spSilDur;
+ try{const tr=await spApi("GET","/tracks/"+id);const d=tr&&tr.duration_ms||0;if(d>0){spSilDur=d;lsS("twrspsildur",String(d));return d}}
+ catch(e){lg("無音の曲の長さを取得失敗 "+(e.status||"")+" "+e.message)}return 0}
 function spSilPaint(){const e=$("spsilname");if(e)e.textContent=spSil&&spSil!=="-"?spSilName||spSil:spSil==="-"?spSilName:"（まだ選んでいません。放送開始か「試聴」で自動で選びます）"}
 let spPrevT=null;
 async function spSilPreview(){clearTimeout(spPrevT);try{const id=await spSilence();if(id==="-"){spMsg("無音の曲が見つかりませんでした。下の欄にSpotifyのリンクを貼ってください");return}
@@ -1344,7 +1347,7 @@ async function spSilPreview(){clearTimeout(spPrevT);try{const id=await spSilence
    繰り返し（1曲リピート）にして切れないようにし、番組の終わり・一時停止から10分たったら止める */
 let spIdleT=null;const SP_IDLE=45*1000; /* v1.66 一時停止から45秒で止める（前は10分。聴いていない間もSpotifyが動き続けたため） */
 const spRep=st_=>spApi("PUT","/me/player/repeat?state="+st_+(spDev?"&device_id="+spDev:"")).catch(e=>lg("リピート設定 "+(e.status||"")+" "+e.message));
-function spKeep(why){if(!spTok)return;const was=spKeepOn;spKeepOn=true;clearTimeout(spIdleT);
+function spKeep(why){if(!spTok)return;const was=spKeepOn;spKeepOn=true;spIdleSil=false;spOffAt=0;clearTimeout(spIdleT);
  spSeq(async()=>{try{
   if(spEnd)return; /* v1.67 番組を終える途中 */if(SP.mode==="sp"&&prog[idx]&&prog[idx].type==="music"&&playing)return; /* もう曲が始まっていたら何もしない */
   const id=await spSilence();if(id==="-"){spKeepOn=false;await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>{});return}
@@ -1353,11 +1356,22 @@ function spKeep(why){if(!spTok)return;const was=spKeepOn;spKeepOn=true;clearTime
   catch(e){if(e.status!==404)throw e;await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:0})}
   await spRep("track");lsS("twrsplive","1");lg("Spotify：無音の曲（"+(why||"トーク中")+"）")}
  catch(e){spKeepOn=was&&false;lg("無音の曲を流せない "+(e.status||"")+" "+e.message)}})}
-/* 一時停止：無音はそのまま流し、SP_IDLE（45秒）たったら止める。番組の終わり・「番組を終了」は spKeepOff(true) ですぐ止める（v1.66） */
+/* v1.83 一時停止で Spotify が眠らないようにする：番組の ❚❚ では無音の曲を repeat=off・長さの50秒手前から流し、SP_IDLE（45秒）で止めて Wake Lock も解除。番組の終わり・「番組を終了」は spKeepOff(true) ですぐ止める */
 function spIdle(why){if(!spTok||spEnd)return;spIdleAt=Date.now();clearTimeout(spIdleT);
- if(!SP.extPaused){lg("一時停止→Spotifyもすぐ止める");spKeepOff(true);return} /* v1.68 番組の一時停止ではすぐ止める（再開は再生ボタンで。長く止めたあとは spGo が起こす） */
- if(!spKeepOn)spKeep(why);spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff()}},SP_IDLE)}
-function spKeepOff(force){clearTimeout(spIdleT);if(spKeepOn||(force&&spTok)){spKeepOn=false;spOffAt=Date.now();lsS("twrsplive",null);spSeq(async()=>{await spRep("off");await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>spApi("PUT","/me/player/pause").catch(e=>lg("Spotifyを止められない "+(e.status||"")+" "+e.message)))})}}
+ if(SP.extPaused){if(!spKeepOn)spKeep(why);spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff()}},SP_IDLE);return}
+ const was=spKeepOn;spKeepOn=true;spIdleSil=true;spOffAt=0;
+ spSeq(async()=>{try{
+  if(spEnd||playing)return;
+  const id=await spSilence();if(id==="-"){clearTimeout(spIdleT);spKeepOn=false;spIdleSil=false;spOffAt=Date.now();await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>{});wakeOff();return}
+  if(!spDev)await spDevice();if(!spDev){clearTimeout(spIdleT);spKeepOn=false;spIdleSil=false;wakeOff();return}
+  const dur=await spSilDurGet(id),pos=dur>50000?dur-50000:0;
+  if(spEnd||playing)return;
+  try{await spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:pos})}
+  catch(e){if(e.status!==404)throw e;await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,{uris:["spotify:track:"+id],position_ms:pos})}
+  await spRep("off");lsS("twrsplive","1");lg("Spotify：一時停止の無音（"+Math.round(pos/1000)+"秒から・repeat=off）")}
+ catch(e){spKeepOn=was&&false;spIdleSil=false;lg("一時停止の無音を流せない "+(e.status||"")+" "+e.message)}});
+ spIdleT=setTimeout(()=>{if(!playing){lg("一時停止から"+SP_IDLE/1000+"秒たったのでSpotifyを止める");spKeepOff();wakeOff()}},SP_IDLE)}
+function spKeepOff(force){clearTimeout(spIdleT);spIdleSil=false;if(spKeepOn||(force&&spTok)){spKeepOn=false;spOffAt=Date.now();lsS("twrsplive",null);spSeq(async()=>{await spRep("off");await spApi("PUT","/me/player/pause"+(spDev?"?device_id="+spDev:"")).catch(()=>spApi("PUT","/me/player/pause").catch(e=>lg("Spotifyを止められない "+(e.status||"")+" "+e.message)))})}}
 /* v1.67 2回目の放送で Spotify が鳴らない件：番組の終わり・「番組を終了」で Spotify を止めると、iPhone は少しして Spotify を眠らせる。
    眠った Spotify は、機器の一覧に残っていても、再生を頼んでも鳴らない（v1.66 で止めるようにしてから起きた）。
    放送を始めるとき（放送開始・別の年をもう一度・終わったあとの ▶・長い一時停止のあとの ▶）は spGo を通す：
@@ -1376,12 +1390,12 @@ function spGo(cb){spEnd=false;if(svc()!==SP||!spTok){cb();return}
  if(spOffAt&&Date.now()-spOffAt>15000){spWakeUp("止めてから"+Math.round((Date.now()-spOffAt)/1000)+"秒",cb);return}
  $("msg").textContent="Spotifyを確認しています…";
  spLive().then(ok=>{if(ok){$("msg").textContent="";cb()}else spWakeUp("無音の曲が流れない",cb)}).catch(e=>{lg("Spotifyの確認失敗 "+e.message);spWakeUp("確認失敗",cb)})}
-const SP={name:"Spotify",get ready(){return !!spTok},song:null,cur:null,mode:null,t0:0,extPaused:false,
- load(song){this.song=song;this.cur=null;this.pos=0;this.mode=null;this.extPaused=false;spKeepOn=false;au.pause()},
+const SP={name:"Spotify",get ready(){return !!spTok},song:null,cur:null,mode:null,t0:0,pos:0,posAt:0,extPaused:false,
+ load(song){this.song=song;this.cur=null;this.pos=0;this.posAt=0;this.mode=null;this.extPaused=false;spKeepOn=false;spIdleSil=false;au.pause()},
  async play(){const my=token,s=this.song;
   if(this.mode==="mock"){MOCK.play();return}
   try{
-   if(this.mode==="sp"&&this.cur){this.t0=Date.now();this.extPaused=false;const ps=this.pos||0;spKeepOn=false;clearTimeout(spIdleT);const rb={uris:["spotify:track:"+this.cur],position_ms:ps};await spSeq(async()=>{try{await spApi("PUT","/me/player/play?device_id="+spDev,rb)}catch(e){if(e.status!==404)throw e;lg("再開時にSpotifyの機器が眠っている？→探し直す");await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,rb)}});lg("Spotify 再開（"+Math.round(ps/1000)+"秒から）");spWatch(my);return}
+   if(this.mode==="sp"&&this.cur){this.t0=Date.now();this.posAt=Date.now();this.extPaused=false;const ps=this.pos||0;spKeepOn=false;spIdleSil=false;spOffAt=0;clearTimeout(spIdleT);const rb={uris:["spotify:track:"+this.cur],position_ms:ps};await spSeq(async()=>{try{await spApi("PUT","/me/player/play?device_id="+spDev,rb)}catch(e){if(e.status!==404)throw e;lg("再開時にSpotifyの機器が眠っている？→探し直す");await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,rb)}});lg("Spotify 再開（"+Math.round(ps/1000)+"秒から）");spWatch(my);return}
    $("cap").textContent="♪ Spotifyで準備中…";
    const id=songId(s,"spotify")||await spFind(s);if(my!==token)return;
    if(!id){spFallback(s,my,"Spotifyで見つからない曲");return}
@@ -1391,11 +1405,11 @@ const SP={name:"Spotify",get ready(){return !!spTok},song:null,cur:null,mode:nul
    await spSeq(async()=>{try{await spApi("PUT","/me/player/play?device_id="+spDev,body)}
     catch(e){if(e.status!==404)throw e;lg("Spotifyの機器が眠っている？→探し直す");await spDevice();if(!spDev)throw e;await spApi("PUT","/me/player/play?device_id="+spDev,body)}});
    if(my!==token){spPauseNow();return}
-   this.cur=id;this.mode="sp";this.t0=Date.now();lg("Spotify 再生："+s[0]);$("cap").textContent="♪ "+s[0]+" ／ "+s[1];spWatch(my)
+   this.cur=id;this.mode="sp";this.pos=body.position_ms;this.posAt=Date.now();this.t0=Date.now();spOffAt=0;lg("Spotify 再生："+s[0]);$("cap").textContent="♪ "+s[0]+" ／ "+s[1];spWatch(my)
   }catch(e){lg("Spotifyエラー "+(e.status||"")+" "+(e.reason||"")+" "+e.message);if(my!==token)return;
    spFallback(s,my,e.status===403?"Spotifyで再生できない（Premium・利用者登録を確認）":e.status===404?"Spotifyの機器が見つからない":"Spotifyエラー");
    if(e.status===404)$("cap").textContent="iPhoneのSpotifyが眠っています。Spotifyアプリを一度開いて戻ってください（この曲はモック音源）"}},
- pause(){clearInterval(spPoll);clearTimeout(spCutT);if(this.mode==="sp"){spIdle("一時停止中")}else if(this.mode==="mock")MOCK.pause()}};
+ pause(){clearInterval(spPoll);clearTimeout(spCutT);if(this.mode==="sp"){if(!this.extPaused&&this.posAt){this.pos=(this.pos||0)+Math.max(0,Date.now()-this.posAt);this.posAt=0}spIdle("一時停止中")}else if(this.mode==="mock")MOCK.pause()}};
 /* iPhone：ページの音（ジングル・DJの声）を「ほかのアプリと一緒に鳴る音」にする。
    ふつうはページが鳴るとSpotifyが止められ、裏で止まったSpotifyはiPhoneに眠らされて機器一覧から消えるため（v1.15）。
    注意：この種類の音は、iPhoneの消音モード（マナーモード）中は鳴らない */
@@ -1412,7 +1426,7 @@ function spWatch(my){clearInterval(spPoll);clearTimeout(spCutT);let seen=false,m
  spPoll=setInterval(async()=>{if(my!==token){clearInterval(spPoll);return}if(busy)return;busy=true;let p;
   try{p=await spApi("GET","/me/player?market=JP")}catch(e){lg("Spotifyの状態がとれない "+e.message);busy=false;return}busy=false;
   if(my!==token||SP.mode!=="sp")return;
-  const it=p.item,id=it&&((it.linked_from&&it.linked_from.id)||it.id),pos=p.progress_ms||0,dur=it&&it.duration_ms||0,short=shortOn()&&!gOnly,GS=SP.song&&(SP.song.gm||ocCut(SP.song)),GL=SP.song&&SP.song.gm?"ゲームの曲":"1番まで",g0=GS?GS.s*1000:0,gE=GS?GS.e*1000:0;const wrap=id===SP.cur&&seen&&SP.pos>15000&&pos<SP.pos-10000&&(!dur||SP.pos>=dur-15000); /* v1.66 曲の途中での巻き戻りは一周と見なさない */if(id===SP.cur)SP.pos=pos;if(wrap){lg("Spotify 曲が一周した→次へ");start(idx+1);return}
+  const it=p.item,id=it&&((it.linked_from&&it.linked_from.id)||it.id),pos=p.progress_ms||0,dur=it&&it.duration_ms||0,short=shortOn()&&!gOnly,GS=SP.song&&(SP.song.gm||ocCut(SP.song)),GL=SP.song&&SP.song.gm?"ゲームの曲":"1番まで",g0=GS?GS.s*1000:0,gE=GS?GS.e*1000:0;const wrap=id===SP.cur&&seen&&SP.pos>15000&&pos<SP.pos-10000&&(!dur||SP.pos>=dur-15000); /* v1.66 曲の途中での巻き戻りは一周と見なさない */if(id===SP.cur){SP.pos=pos;SP.posAt=p.is_playing?Date.now():0}if(wrap){lg("Spotify 曲が一周した→次へ");start(idx+1);return}
   if(id===SP.cur&&p.is_playing){if(!seen&&gE){const w=Math.max(0,(short?Math.min(gE,g0+30000):gE)-pos-300);spCutT=setTimeout(()=>{if(my===token&&playing){lg(GL+"：止める位置（"+Math.round((short?Math.min(gE,g0+30000):gE)/1000)+"秒）で次へ");start(idx+1)}},w);lg(GL+"："+Math.round(pos/1000)+"秒から再生中、あと"+Math.round(w/1000)+"秒で止める")}seen=true}
   if(id===SP.cur&&gE){setFill((pos-g0)/((short?Math.min(gE,g0+30000):gE)-g0))}
   else if(id===SP.cur&&dur)setFill(pos/(short?Math.min(dur,30000):dur));
@@ -1442,7 +1456,7 @@ function spPaint(){const on=!!spTok,b=document.querySelector('[data-v=spotify]')
 $("spsiltry").addEventListener("click",spSilPreview);
 $("spopen").addEventListener("click",()=>{lg("Spotifyアプリを開く");location.href="spotify:"});
 $("spsilnext").addEventListener("click",async()=>{if(spSil&&spSil!=="-"){spSilNo.push(spSil);lsS("twrspsilno",JSON.stringify(spSilNo));lg("無音の曲を×："+spSilName)}spMsg("別の候補を探しています…");try{await spSilence(true);spSilPreview()}catch(e){spMsg("探せませんでした："+e.message)}});
-$("spsilurl").addEventListener("input",()=>{const m=$("spsilurl").value.match(/track[\/:]([A-Za-z0-9]{22})/);if(!m)return;spSil=m[1];spSilName="自分で選んだ曲（"+m[1]+"）";lsS("twrspsil",spSil);lsS("twrspsilname",spSilName);spSilPaint();spMsg("無音の曲を設定しました。「試聴」で確かめられます");lg("無音の曲を手動で設定："+m[1])});
+$("spsilurl").addEventListener("input",()=>{const m=$("spsilurl").value.match(/track[\/:]([A-Za-z0-9]{22})/);if(!m)return;spSil=m[1];spSilName="自分で選んだ曲（"+m[1]+"）";spSilDur=0;lsS("twrspsil",spSil);lsS("twrspsilname",spSilName);lsS("twrspsildur",null);spSilPaint();spMsg("無音の曲を設定しました。「試聴」で確かめられます");lg("無音の曲を手動で設定："+m[1])});
 $("spcid").addEventListener("input",()=>lsS("twrspcid",$("spcid").value.trim()));
 $("splogin").addEventListener("click",()=>spLogin().catch(e=>spMsg("ログインを始められませんでした："+e.message)));
 $("spout").addEventListener("click",()=>{spTok=null;lsS("twrsptok",null);spDev=null;spMsg("ログアウトしました");spPaint();paint()});
@@ -1551,7 +1565,7 @@ function render(){const s=prog[idx];airPaint(s);if(s&&s.sea)partsSet(s.sea);docu
  if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.type==="music"?s.song[0]:s.c,artist:s.type==="music"?s.song[1]:isCmKind(s.kind)?"TIME WAVE RADIO":"DJ 藍沢 真琴",album:"TIME WAVE RADIO "+(DATA?DATA.year:"")});navigator.mediaSession.playbackState=playing?"playing":"paused"}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
 function setFill(p){$("fill").style.width=Math.min(100,p*100)+"%"}
-function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();jAu2=false;au2.onended=au2.onerror=au2.onplaying=null;au2.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&!spKeepOn)spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=au.ontimeupdate=null;idx=i;if(idx>=prog.length){finish();return}
+function start(i){lg("パート"+(i+1)+"へ（"+(prog[i]?prog[i].type:"終わり")+"）");token++;clearTimeout(spCutT);if(voReady)vo.pause();jAu2=false;au2.onended=au2.onerror=au2.onplaying=null;au2.pause();ytStop();const nx_=prog[i],keep_=svc()===SP&&playing&&nx_&&nx_.type!=="music";spStop(keep_);if(keep_&&(!spKeepOn||spIdleSil))spKeep();clearInterval(tick);if(sy&&Date.now()>primeUntil)sy.cancel();au.loop=true;au.onended=au.onerror=au.ontimeupdate=null;idx=i;if(idx>=prog.length){finish();return}
  const s=prog[idx];if(!(s.type==="jingle"&&s.kind==="ending"))tcOn=false; /* v1.67 */chunk=0;mPos=0;voAhead(idx);bedAhead(idx);tcPrep(idx);render();setFill(0);
  if(s.type!=="music"&&playing&&svc()===SP)spTalkWatch();else clearInterval(spTW); /* v1.66 */
  if(s.type!=="talk"||s.noBed)bedOut(s.kind==="ending"?2.5:1.2);
@@ -1715,13 +1729,13 @@ function speak(){const my=token;capSet(chunks[chunk]||"");capFx(chunks[chunk]||"
  u.onerror=e=>{lg("読み上げエラー "+e.error);if(my!==token||e.error==="interrupted"||e.error==="canceled"||done)return;done=true;clearInterval(iv);chunk++;speak()};lastSpeak=Date.now();sy.speak(u)}
 function fake(my){tick=setInterval(()=>{if(my!==token)return;chunk++;setFill(chunk/chunks.length);if(chunk>=chunks.length)start(idx+1)},2500)}
 function run(){clearInterval(tick);const my=token;tick=setInterval(()=>{if(my!==token||!playing)return;mPos+=.5;setFill(mPos/mLen);if(mPos>=mLen)start(idx+1)},500)}
-function play(){lg("再生");if(playing)return;playing=true;wakeOn();const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){acInit();if(!tcOn)talkBed(s); /* v1.67 */au.play().catch(()=>{});token++;if(sy)sy.cancel();if(svc()===SP){clearTimeout(spIdleT);SP.extPaused=false;if(!spKeepOn)spKeep();spTalkWatch()}if(!s.noBed&&!tcOn)bedIn();speak()}else svc().play();render()}
+function play(){lg("再生");if(playing)return;playing=true;wakeOn();const s=prog[idx];if(s.type==="jingle"){start(idx);return}if(s.type==="talk"){acInit();if(!tcOn)talkBed(s); /* v1.67 */au.play().catch(()=>{});token++;if(sy)sy.cancel();if(svc()===SP){clearTimeout(spIdleT);SP.extPaused=false;if(!spKeepOn||spIdleSil)spKeep("トーク再開");spTalkWatch()}if(!s.noBed&&!tcOn)bedIn();speak()}else svc().play();render()}
 /* v1.19：放送中は画面が自動で消えない（ロックされない）ようにする（Screen Wake Lock。iPhone Safari 16.4以降）。
    一時停止・番組の終わり・設定に戻ると解除。ボタンでロックした場合は止まる（ブラウザの限界。根本対策はアプリ化） */
 let wl=null;
 async function wakeOn(){try{if(!("wakeLock" in navigator)){lg("画面を消さない機能に未対応");return}if(wl&&!wl.released)return;wl=await navigator.wakeLock.request("screen");lg("画面を消さない：オン");wl.addEventListener("release",()=>lg("画面を消さない：解除"))}catch(e){lg("画面を消さない 失敗 "+e.name)}}
 function wakeOff(){try{if(wl){wl.release();wl=null}}catch(e){}}
-function pause(){lg("一時停止");wakeOff();if(!playing)return;playing=false;jAu2=false;bedOut(0.3);au.pause();au2.pause();vo.pause();clearInterval(tick);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
+function pause(){lg("一時停止");if(!playing){wakeOff();return}const keepWl=svc()===SP&&!!spTok&&!spEnd&&!SP.extPaused&&(prog[idx]&&prog[idx].type==="music"?SP.mode==="sp":true);if(!keepWl)wakeOff();playing=false;jAu2=false;bedOut(0.3);au.pause();au2.pause();vo.pause();clearInterval(tick);if(!SP.extPaused)clearInterval(spTW);if(prog[idx]&&prog[idx].type==="music")svc().pause();else if(svc()===SP)spIdle("一時停止中");token++;if(sy)sy.cancel();render()}
 function finish(){wakeOff();document.body.classList.remove("game","cinema","letter","anokoro");clearInterval(spTW);spEnd=true;tcOn=false;jAu2=false;if(svc()===SP)spKeepOff(true); /* v1.66 番組が終わったらすぐ止める（v1.67 無音を流し直さない） */playing=false;bedOut(1.2);au.pause();au2.pause();vo.pause();$("corner").textContent="放送終了";$("what").textContent="ご清聴ありがとうございました";if($("artist")){$("artist").textContent="";$("artist").hidden=true}setFill(1);$("tall").textContent="番組 100%";$("pp").textContent="▶";airPaint(null);lcdFinish()}
 function beginShow(){withData(()=>{lcdReset();jPre();if(!prog.length)prog=build();if(svc()===SP)spPrefetch(prog);saveYear(DATA.year);document.body.classList.add("on");showCredit();idx=0;chunk=0;playing=true;scrollTo(0,0);afterPrime(()=>{if(playing)start(0)})})}
 /* v1.20：放送開始のとき、Spotifyが眠っていたら自動でSpotifyアプリを開く。
@@ -1750,7 +1764,7 @@ au.addEventListener("play",()=>lg("裏の音が鳴り始めた"));
 let wasHidden=false;
 /* v1.67 一時停止したまま画面を消す・ほかのアプリへ移ると、45秒のタイマーが動かず、無音の曲がいつまでも流れていた。
    一時停止中に画面が裏に回ったら、その場で Spotify を止める（戻って ▶ を押すと、spGo が Spotify を起こす） */
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&!playing&&spKeepOn&&!spWake&&svc()===SP){lg("一時停止中に画面が裏に回った→Spotifyを止める");spKeepOff()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!playing&&spKeepOn&&!spWake&&svc()===SP){lg("一時停止中に画面が裏に回った→Spotifyを止める");spKeepOff();wakeOff()}});
 /* v1.67 ページを閉じるとき（タブを閉じる・再読み込み）：無音の曲を流していれば止める頼みを送る（届くかは端末しだい。アプリの切りかえ画面で Safari を終了したときは、何も送れない） */
 addEventListener("pagehide",()=>{if(spWake||!spTok||lsG("twrsplive")!=="1")return;try{fetch("https://api.spotify.com/v1/me/player/pause"+(spDev?"?device_id="+spDev:""),{method:"PUT",headers:{Authorization:"Bearer "+spTok.a},keepalive:true}).catch(()=>{})}catch(e){}});
 /* v1.67 前にページが閉じられて、無音の曲が流れたまま残っていたら、次にこのページを開いたときに止める（流れているのが無音の曲のときだけ。自分で流している曲は止めない） */

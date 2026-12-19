@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1996年のゲームの曲を選ぶ</title>
+<meta name="claude:search" content="1996年の番組のゲームミュージック・セレクトで流す曲を選ぶ確認ページ。作品ごとに Spotify の公式サントラの曲を並べ、流すかどうかのチェックを付けて、結果をコピーして送る。">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f4f8);--sub:light-dark(#3d5a66,#9fbcc7);--acc:#ff2e7e;--line:light-dark(#b9dbe6,#1d4a5c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+header,main{max-width:980px;margin:0 auto;padding:0 16px}
+h1{font:700 clamp(30px,6vw,46px)/1.05 "Space Grotesk","Noto Sans JP",sans-serif;margin:28px 0 10px}
+h2{font:700 21px/1.3 "Noto Sans JP",sans-serif;margin:26px 0 4px}
+.lead{max-width:68ch;color:var(--sub);margin:0 0 14px}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:13px;margin-bottom:4px}
+.song{background:var(--card);border-radius:12px;padding:12px;margin:10px 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;border-left:6px solid transparent}
+.song.off{opacity:.6}.song.on{border-left-color:var(--acc)}
+.song input[type=checkbox]{width:28px;height:28px;margin:6px;accent-color:var(--acc)}
+.t{font-weight:700;font-size:17px}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:13px;align-items:center}
+.tag{padding:2px 8px;border-radius:10px;background:var(--bg)}
+.chk{background:#ffe08a;color:#3a2a00}.done{background:#c9e7ff;color:#002a4a}
+.note{grid-column:2;font-size:14px;color:var(--sub)}
+.box{background:var(--card);border-radius:12px;padding:12px 16px;margin:10px 0;font-size:15px}
+.box li{margin:4px 0}
+a{color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.bar button{font:700 16px "Noto Sans JP",sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--acc);color:#fff}
+.bar .sec{background:transparent;border:2px solid var(--bg);color:var(--bg)}
+#msg{font-size:14px}
+textarea{width:100%;min-height:160px;font:14px/1.5 monospace;margin-top:10px;display:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head><body>
+<header>
+<h1>1996年のゲームの曲を選ぶ</h1>
+<p class="lead">ゲームミュージック・セレクトで流したい曲にチェックを入れてください。番組では1回に3作品、1作品から1曲を流すので、作品は4つ以上あると回ごとに顔ぶれが変わります。終わったら下の「結果をコピー」を押して、そのまま貼って送ってください。</p>
+<div class="box">
+<b>Spotify について</b>：曲名と歌手（作った会社）は 2026-12-19 に Spotify で確かめました。この作業場所は日本の外なので、<b>日本で再生できるかはまだ確かめていません</b>。どの曲にも「iPhone で確認」の印を付けています。「Spotify で開く」から聴いてみて、流れない曲は外してください。
+</div>
+<p class="lead">発売日はどれも1996年（ウィキペディアで確認）なので、決まりでは「その年」の扱いです。</p>
+</header>
+<main id="list"></main>
+<main>
+<h2>今回は候補に入れなかった作品</h2>
+<div class="box"><ul><li><b>ポケットモンスター赤・緑（年間1位）、スーパーマリオRPG、スーパーマリオ64 ほか任天堂の作品</b>：任天堂の公式の音は Spotify にほぼない</li><li><b>鉄拳2（年間2位）</b>：前の確認ページでマサヤさんが2曲とも外した</li><li><b>バイオハザード（1996年3月22日）</b>：初代の公式サントラは Spotify で見つからなかった</li><li><b>ドラゴンクエストIII（スーパーファミコン版、1996年12月6日）</b>：吹奏楽で演奏した版だけ。ゲームの元の音は見つからない</li><li><b>ストリートファイターZERO2</b>：公式サントラは見つからず、ほかの人の演奏だけ</li><li><b>バハムート ラグーン、スターオーシャン（スーパーファミコン）</b>：日本の配信だけかもしれず、この作業場所（米国）からは Spotify で見えなかった。日本で聴けるかは未確認</li></ul>
+<p style="margin:6px 0 0;color:var(--sub);font-size:14px">これらは曲を流さず、話題だけで触れることができます。</p></div>
+<textarea id="out" readonly aria-label="コピーする結果"></textarea>
+</main>
+<div class="bar"><span id="msg"></span><button id="copy">結果をコピー</button><button class="sec" id="reset">はじめの状態に戻す</button></div>
+<script>
+{
+const D=[{"g": "サクラ大戦", "rel": "1996-09-27", "hw": "セガサターン", "sales": "年間28位・35.9万本", "t": "檄!帝国華撃団", "id": "7FZtJru0XzbzwUP5pO7Mh0", "sp": "檄! 帝国華撃団 / 横山 智佐 (真宮寺 さくら) ほか", "len": "", "note": "もう選んである曲（1998年のアルバムの版）", "fixed": true, "on": true}, {"g": "女神異聞録ペルソナ", "rel": "1996-09-20", "hw": "プレイステーション", "sales": "年間22位・39.2万本", "t": "ベルベットルーム", "id": "4Yu5UpsSX1pmoNlxKikMt4", "sp": "Velvet Room / ATLUS GAME MUSIC, 目黒将司", "len": "2:06", "note": "のちのシリーズでもおなじみの曲。米国の画面では英語の曲名で表示", "fixed": false, "on": false}, {"g": "女神異聞録ペルソナ", "rel": "1996-09-20", "hw": "プレイステーション", "sales": "年間22位・39.2万本", "t": "オープニング", "id": "0YxekqEyWItsoTbC3xsuTz", "sp": "オープニング / ATLUS GAME MUSIC", "len": "2:21", "note": "", "fixed": false, "on": false}, {"g": "女神異聞録ペルソナ", "rel": "1996-09-20", "hw": "プレイステーション", "sales": "年間22位・39.2万本", "t": "エリーのテーマ", "id": "33Ffojojzd1arAUT5Nrrgb", "sp": "エリーのテーマ / ATLUS GAME MUSIC", "len": "1:36", "note": "", "fixed": false, "on": false}, {"g": "アークザラッドII", "rel": "1996-11-01", "hw": "プレイステーション", "sales": "年間8位・67.2万本", "t": "オープニング", "id": "7Kbt3CqTjf2EC01UqxbMUy", "sp": "オープニング / SIE Sound Team", "len": "1:23", "note": "「アークザラッド サウンドトラック コンプリート」の II の側", "fixed": false, "on": false}, {"g": "アークザラッドII", "rel": "1996-11-01", "hw": "プレイステーション", "sales": "年間8位・67.2万本", "t": "エルク", "id": "7KJceKQGShoB8CXAKI09gz", "sp": "エルク / SIE Sound Team", "len": "1:17", "note": "主人公エルクのテーマ", "fixed": false, "on": false}, {"g": "ワイルドアームズ", "rel": "1996-12-20", "hw": "プレイステーション", "sales": "", "t": "荒野の果てへ", "id": "6voecTIIKgFZ3wNiPEzwrz", "sp": "荒野の果てへ / SIE Sound Team", "len": "2:13", "note": "口笛で始まるオープニングの曲", "fixed": false, "on": false}, {"g": "ワイルドアームズ", "rel": "1996-12-20", "hw": "プレイステーション", "sales": "", "t": "荒野の渡り鳥(ロディのテーマ)", "id": "5bOjWLsDBKGVzp78gD2dTf", "sp": "荒野の渡り鳥(ロディのテーマ) / SIE Sound Team", "len": "1:39", "note": "", "fixed": false, "on": false}, {"g": "ワイルドアームズ", "rel": "1996-12-20", "hw": "プレイステーション", "sales": "", "t": "街", "id": "4bkwyhJfx2r3N0Xj1uYJ3s", "sp": "街 / SIE Sound Team", "len": "1:50", "note": "", "fixed": false, "on": false}, {"g": "ポポロクロイス物語", "rel": "1996-07-12", "hw": "プレイステーション", "sales": "", "t": "ピエトロの旅立ち", "id": "0Kl4VmRX6JJXiJA6W5lqAG", "sp": "ピエトロの旅立ち / SIE Sound Team", "len": "4:11", "note": "", "fixed": false, "on": false}, {"g": "ポポロクロイス物語", "rel": "1996-07-12", "hw": "プレイステーション", "sales": "", "t": "ポポロクロイス城", "id": "3NpBwIG9uiKsG69Ot8jZLB", "sp": "ポポロクロイス城 / SIE Sound Team", "len": "2:34", "note": "", "fixed": false, "on": false}, {"g": "ポポロクロイス物語", "rel": "1996-07-12", "hw": "プレイステーション", "sales": "", "t": "フライヤーヨットの飛翔", "id": "50BedqF1vsP4LBTerF6Mir", "sp": "フライヤーヨットの飛翔 / SIE Sound Team", "len": "1:39", "note": "", "fixed": false, "on": false}, {"g": "ナイツ（NiGHTS into dreams...）", "rel": "1996-07-05", "hw": "セガサターン", "sales": "", "t": "Dreams Dreams", "id": "2s8APSm9NKVJIv7tcrt4MY", "sp": "Dreams Dreams / SEGA SOUND TEAM", "len": "5:46", "note": "テーマ曲。1997年の「Perfect Album Vol.1」の版。歌の入った版か要確認", "fixed": false, "on": false}, {"g": "ナイツ（NiGHTS into dreams...）", "rel": "1996-07-05", "hw": "セガサターン", "sales": "", "t": "NiGHTS", "id": "4dv8lcs4HT54rnBoFDRKyD", "sp": "NiGHTS / SEGA SOUND TEAM", "len": "4:20", "note": "「Perfect Album Vol.2」の版", "fixed": false, "on": false}, {"g": "ナイツ（NiGHTS into dreams...）", "rel": "1996-07-05", "hw": "セガサターン", "sales": "", "t": "NiGHTS And Reala", "id": "4qoPSL6rOIUnowEnzymARO", "sp": "NiGHTS And Reala / SEGA SOUND TEAM", "len": "2:11", "note": "「Perfect Album Vol.2」の版", "fixed": false, "on": false}, {"g": "レイジレーサー", "rel": "1996-12-03", "hw": "プレイステーション", "sales": "英語版ウィキペディアの1996年の表で10位", "t": "RAGE RACER", "id": "2AYOC5YK0MVvuzSa2VmbFP", "sp": "RAGE RACER / RIDGE RACER Series, Bandai Namco Game Music", "len": "5:16", "note": "タイトルの曲", "fixed": false, "on": false}, {"g": "レイジレーサー", "rel": "1996-12-03", "hw": "プレイステーション", "sales": "英語版ウィキペディアの1996年の表で10位", "t": "LIGHTNING LUGE", "id": "4cGolAYboh3EOe5PCDRjTi", "sp": "LIGHTNING LUGE / RIDGE RACER Series, Bandai Namco Game Music", "len": "5:52", "note": "レース中の曲", "fixed": false, "on": false}, {"g": "レイジレーサー", "rel": "1996-12-03", "hw": "プレイステーション", "sales": "英語版ウィキペディアの1996年の表で10位", "t": "MATHEMABEAT", "id": "4ZB2NqlpOTVR8uIrZupaCo", "sp": "MATHEMABEAT / RIDGE RACER Series, Bandai Namco Game Music", "len": "5:51", "note": "レース中の曲", "fixed": false, "on": false}];
+const key="twr-1996-game-pick-v1";
+const def=D.map(o=>o.on);
+let st;try{st=JSON.parse(localStorage.getItem(key))}catch(e){}
+if(!Array.isArray(st)||st.length!==D.length)st=def.slice();
+if(window.claude?.hot?.data?.st?.length===D.length)st=window.claude.hot.data.st;
+window.claude?.hot?.snapshot?.(()=>({st}));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=s=>{const [y,m,d]=s.split("-");return `${y}年${+m}月${+d}日`};
+function save(){try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}}
+function draw(){let h="",last="";
+D.forEach((o,i)=>{if(o.g!==last){last=o.g;
+h+=`<h2>${esc(o.g)}</h2><div class="gmeta"><span class="tag">発売 ${ymd(o.rel)}</span><span class="tag">${esc(o.hw)}</span>${o.sales?`<span class="tag">${esc(o.sales)}</span>`:""}</div>`}
+const on=st[i];
+h+=`<div class="song ${on?"on":"off"}"><input type="checkbox" id="c${i}" data-c="${i}" ${on?"checked":""} ${o.fixed?"disabled":""} aria-label="${esc(o.g)}の ${esc(o.t)} を流す">
+<label for="c${i}"><span class="t">${esc(o.t)}</span></label>
+<div class="meta">${o.len?`<span class="tag">${esc(o.len)}</span>`:""}${o.fixed?`<span class="tag done">選択済み</span>`:`<span class="tag chk">iPhone で確認</span>`}<a href="https://open.spotify.com/track/${esc(o.id)}">Spotify で開く</a></div>
+<div class="note">${o.note?esc(o.note)+"<br>":""}Spotify の表示：${esc(o.sp)}</div></div>`});
+document.getElementById("list").innerHTML=h;msg()}
+function msg(){const s=D.filter((o,i)=>st[i]);const g=new Set(s.map(o=>o.g));
+document.getElementById("msg").textContent=`${g.size}作品・${s.length}曲`}
+document.getElementById("list").addEventListener("change",e=>{const t=e.target;if(!t.dataset.c)return;
+st[+t.dataset.c]=t.checked;t.closest(".song").className="song "+(t.checked?"on":"off");msg();save()});
+document.getElementById("reset").addEventListener("click",()=>{st=def.slice();save();draw()});
+document.getElementById("copy").addEventListener("click",async()=>{
+const by={};D.forEach((o,i)=>{if(st[i]&&!o.fixed)(by[o.g]=by[o.g]||[]).push(o.t)});
+const lines=Object.entries(by).map(([g,ts])=>`${g}：${ts.join("、")}`);
+const txt=["1996年のゲームの曲の選択（確認ページから）","足す曲：",...(lines.length?lines:["なし"])].join("\n");
+const ta=document.getElementById("out");ta.value=txt;ta.style.display="block";
+try{await navigator.clipboard.writeText(txt);document.getElementById("copy").textContent="コピーしました"}catch(e){ta.select();document.getElementById("copy").textContent="下の文を選んでコピーしてください"}
+setTimeout(()=>document.getElementById("copy").textContent="結果をコピー",2500)});
+addEventListener("claude:export",e=>e.detail.setRows("#list",D.map((o,i)=>({"作品":o.g,"発売":o.rel,"曲":o.t,"流す":st[i]?"はい":"いいえ","Spotify":o.sp,"メモ":o.note}))));
+draw();
+}
+</script></body></html>

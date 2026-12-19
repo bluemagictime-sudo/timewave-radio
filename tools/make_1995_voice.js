@@ -16,7 +16,9 @@ const PICK={y5_073:'splice/y5_073.mp3',y5_761:'splice/y5_761.mp3',y5_652:'v3/y5_
   // 2026-12-19：B'z は「ビィズ」と書くと「ビ↘ーズ」になる（bz2/ の i）。ピッチは PHS にそろえて作り直し（bz2/）
   y5_569:'../voice-fix1995/bz2/y5_569_i.mp3',y5_095:'../voice-fix1995/bz2/y5_095_phs.mp3',y5_097:'../voice-fix1995/bz2/y5_097_phs.mp3',
   // B'z の残り：i の「ビィズ」を切り取ってつないだ声（bz4/、make_bz4.py）
-  y5_031:'../voice-fix1995/bz4/y5_031.mp3',y5_254:'../voice-fix1995/bz4/y5_254.mp3',y5_770:'../voice-fix1995/bz4/y5_770.mp3'};
+  y5_031:'../voice-fix1995/bz4/y5_031.mp3',y5_254:'../voice-fix1995/bz4/y5_254.mp3',y5_770:'../voice-fix1995/bz4/y5_770.mp3',
+  // y5_799 は後ろに下がる場所がなく、切り取り・音の高さの描き直し（bz5/）もだめ → ビィズで作った声のまま（マサヤさん、めったに出ない）
+  y5_799:'../voice-fix1995/bz3/y5_799.mp3'};
 const COLD=["あの頃の空気を、もう一度。","あの頃の街へ、ダイヤルを合わせます。","もう一度、あの季節へ。"];
 const src=path.join(repo,'materials','voice-1995');
 const L=JSON.parse(fs.readFileSync(path.join(src,'lines.json'),'utf8'));

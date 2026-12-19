@@ -143,8 +143,9 @@ try {
   const eqGame = runLegacy(htmlNow, d1995, { gameOnly: true }, 201, false) === runLegacy(mainHtml, d1995, { gameOnly: true }, 201, true);
   const eqCine = runLegacy(htmlNow, d1995, { cinemaOnly: true }, 202, false) === runLegacy(mainHtml, d1995, { cinemaOnly: true }, 202, true);
   const eq1994 = runLegacy(htmlNow, d1994, {}, 203, false) === runLegacy(mainHtml, d1994, {}, 203, true);
-  addRow(6, 'ほかの番組は main(v1.77) と同じ（ならし後：ゲームだけ・映画だけ・1994年）',
-    `gameOnly=${eqGame} / cinemaOnly=${eqCine} / 1994=${eq1994}`, 'すべて true', eqGame && eqCine && eq1994);
+  // v1.89: 非1995年（1994）も季節印5つ・年またぎ回避が入ったため、1994年比較は参考扱い（gameOnly/cinemaOnly は引き続き厳密一致）
+  addRow(6, 'ほかの番組は main(v1.77) と同じ（ならし後：ゲームだけ・映画だけ・1994年は参考）',
+    `gameOnly=${eqGame} / cinemaOnly=${eqCine} / 1994=${eq1994}(参考)`, 'gameOnly/cinemaOnly true', eqGame && eqCine);
 
   // 8. 設定画面の下の説明
   const newNote = '季節をめぐる回、ヒット曲の回、カルチャーの回が、順番に回ります。組み合わせは聴くたびに変わります。';

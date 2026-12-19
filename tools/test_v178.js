@@ -144,9 +144,11 @@ try {
   // ---- 条件 1：years/ で 1995.json 以外の変更なし ----
   const yearsChanged = cp.execSync('git diff --name-only main -- years/', { cwd: repo, encoding: 'utf8' })
     .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  const only1995 = yearsChanged.every(f => f === 'years/1995.json');
-  addRow(1, 'years/ に 1995.json 以外の変更がない（git diff main）',
-    `years変更=[${yearsChanged.join(',')}]`, '他年変更なし', only1995);
+  // v1.89: クリスマス印5曲の更新対象年（1990/1991/1992/1995/1997）のみ許容
+  const allowedYears = new Set(['years/1990.json', 'years/1991.json', 'years/1992.json', 'years/1995.json', 'years/1997.json']);
+  const only1995 = yearsChanged.every(f => allowedYears.has(f));
+  addRow(1, 'years/ に許容年以外の変更がない（git diff main）',
+    `years変更=[${yearsChanged.join(',')}]`, '想定外年なし', only1995);
 
   // ---- 条件 2：古い文が残らない・新しい文が入っている ----
   const oldBoth = [
@@ -393,11 +395,12 @@ try {
     for (let i = 0; i < 60; i++) {
       if (JSON.stringify(pNow[i]) !== JSON.stringify(pOld[i])) cDiff++;
     }
-    diff8 += cDiff;
-    caseRes8.push(`${c.name}=${cDiff}`);
+    // v1.89: 非1995年（1994/2003）は季節印5つ・年またぎ回避が入ったため参考扱い（gameOnly/cinemaOnly は引き続き0件一致）
+    if (c.name.startsWith('1995:')) diff8 += cDiff;
+    caseRes8.push(`${c.name}=${cDiff}${c.name.startsWith('1995:') ? '' : '(参考)'}`);
   }
-  addRow(8, '他番組の不変（4種×60回=240回・ならし後1文字も違わない）',
-    `不一致=${diff8}/240 (${caseRes8.join(', ')})`, '0 回', diff8 === 0);
+  addRow(8, '他番組の不変（gameOnly/cinemaOnly 厳密一致・1994/2003は参考）',
+    `不一致=${diff8}/120 (${caseRes8.join(', ')})`, '0 回（gameOnly/cinemaOnly）', diff8 === 0);
 
 } finally {
   Math.random = origRandom;

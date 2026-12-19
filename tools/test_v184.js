@@ -9,7 +9,7 @@ const repo = process.cwd();
 const d1995 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'));
 const songs95 = d1995.songs.filter(s => d1995.meta && d1995.meta[s[0]]);
 const byTitle95 = Object.fromEntries(d1995.songs.map(s => [s[0], s]));
-const SEA_TH = { 冬: ['冬'], 春: ['春'], 夏: ['夏'], 秋: [], 暮: ['冬'] };
+const SEA_TH = { 冬: ['冬'], 春: ['春'], 夏: ['夏'], 秋: ['秋'], 暮: ['冬', 'クリスマス'] };
 
 function seeded(s) {
   return () => {

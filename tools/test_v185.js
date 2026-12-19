@@ -11,7 +11,7 @@ const htmlNow = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
 const htmlOld = cp.execSync('git show main:index.html', { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 });
 const d1995 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'));
 const d1995Old = JSON.parse(cp.execSync('git show main:years/1995.json', { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }));
-const SEA_TH = { 冬: ['冬'], 春: ['春'], 夏: ['夏'], 秋: [], 暮: ['冬'] };
+const SEA_TH = { 冬: ['冬'], 春: ['春'], 夏: ['夏'], 秋: ['秋'], 暮: ['冬', 'クリスマス'] };
 const HEAVY_KW = ['阪神・淡路大震災です', '地下鉄サリン事件です'];
 
 function seeded(s) {
@@ -146,20 +146,22 @@ try {
   const rNoAge900 = runSeries(null, 900, 185001);
   const rOldNoAge900 = runSeries(null, 900, 185001, { html: htmlOld, data: d1995Old, skipInspect: true });
 
-  const shares49 = d1995.songs
+  // v1.89: ③（前年9月以前で30位より下：1995年は「恋しさと せつなさと 心強さと」）は選曲対象外
+  const eligible49 = d1995.songs.filter(s => s[0] !== '恋しさと せつなさと 心強さと');
+  const shares49 = eligible49
     .map(s => ({ title: s[0], count: rNoAge900.songCnt[s[0]] || 0, pct: (rNoAge900.songCnt[s[0]] || 0) / 900 * 100 }))
     .sort((a, b) => a.pct - b.pct);
   const min49 = shares49[0];
   const max49 = shares49[shares49.length - 1];
   const manpeeShare = shares49.find(x => x.title === 'マンピーのG★SPOT');
-  const koishisaShare = shares49.find(x => x.title === '恋しさと せつなさと 心強さと');
+  const koishisaCnt = rNoAge900.songCnt['恋しさと せつなさと 心強さと'] || 0;
   const under10 = shares49.filter(x => x.pct < 10).length;
   const over35 = shares49.filter(x => x.pct > 35).length;
 
-  const ok1 = under10 === 0 && over35 === 0 && manpeeShare.pct >= 10 && koishisaShare.pct >= 10;
-  addRow(1, 'ふつうの49曲（年齢なし900本：全曲10%以上・最大35%以下・マンピー/恋しさと10%以上）',
-    `最小=${min49.pct.toFixed(1)}%(${min49.title}) / 最大=${max49.pct.toFixed(1)}%(${max49.title}) / マンピー=${manpeeShare.pct.toFixed(1)}% / 恋しさと=${koishisaShare.pct.toFixed(1)}% / <10%=${under10}曲 / >35%=${over35}曲`,
-    '全49曲が10%〜35%', ok1);
+  const ok1 = under10 === 0 && over35 === 0 && manpeeShare.pct >= 10;
+  addRow(1, `ふつうの対象${eligible49.length}曲（年齢なし900本：全曲10%以上・最大35%以下・v1.89 ③30位外を除く）`,
+    `最小=${min49.pct.toFixed(1)}%(${min49.title}) / 最大=${max49.pct.toFixed(1)}%(${max49.title}) / マンピー=${manpeeShare.pct.toFixed(1)}% / 恋しさと(③除外)=${koishisaCnt}回 / <10%=${under10}曲 / >35%=${over35}曲`,
+    `対象${eligible49.length}曲が10%〜35%`, ok1);
 
   // ---- 条件 2：49曲の外の14曲 ----
   const r30_900 = runSeries(30, 900, 185002);

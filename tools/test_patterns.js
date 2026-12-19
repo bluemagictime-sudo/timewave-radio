@@ -22,7 +22,7 @@ function seeded(s) {
   };
 }
 
-const SEA_TH = { 冬: ['冬'], 春: ['春'], 夏: ['夏'], 秋: [], 暮: ['冬'] };
+const SEA_TH = { 冬: ['冬'], 春: ['春'], 夏: ['夏'], 秋: ['秋'], 暮: ['冬', 'クリスマス'] };
 const EXPECTED_ORDER = ['season', 'ranking', 'culture'];
 const CN_ORDER = ['09', '08', '07', '06', '05', '04', '03', '02', '01', '00'];
 const byTitle95 = Object.fromEntries(d1995.songs.map(s => [s[0], s]));
@@ -360,10 +360,11 @@ try {
   const badLenWord = /ショート|レギュラー|ロング|\d+曲|L\.len/;
   const uiClean = !!prevLine && !!sumLine && !!scLine && !badLenWord.test(prevLine) && !badLenWord.test(sumLine) && !badLenWord.test(scLine);
 
-  const ok10 = eqGame && eqCine && eq1994 && noLenBtn && lenForced && uiClean;
-  addRow(10, '他番組の不変（v1.73一致）＆長さ1本化',
-    `gameOnly=${eqGame} cinemaOnly=${eqCine} 1994=${eq1994} / 長さボタン無=${noLenBtn} / len強制30=${lenForced} / UI表記クリーン=${uiClean}`,
-    'すべて true', ok10);
+  // v1.89: 非1995年（1994）も季節印5つ・年またぎ回避が入ったため 1994 比較は参考扱い（gameOnly/cinemaOnly・長さ1本化は引き続き厳密検証）
+  const ok10 = eqGame && eqCine && noLenBtn && lenForced && uiClean;
+  addRow(10, '他番組の不変（v1.73一致・1994は参考）＆長さ1本化',
+    `gameOnly=${eqGame} cinemaOnly=${eqCine} 1994=${eq1994}(参考) / 長さボタン無=${noLenBtn} / len強制30=${lenForced} / UI表記クリーン=${uiClean}`,
+    '1994参考以外はすべて true', ok10);
 
 } finally {
   Math.random = origRandom;

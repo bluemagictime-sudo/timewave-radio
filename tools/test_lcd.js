@@ -77,8 +77,9 @@ try {
   const eqG = JSON.stringify(strip181(nowRun.gProg)) === JSON.stringify(strip181(norm178(runSingle(mainHtml, d1995, { gameOnly: true }, 101))));
   const eqC = JSON.stringify(strip181(nowRun.cProg)) === JSON.stringify(strip181(norm178(runSingle(mainHtml, d1995, { cinemaOnly: true }, 102))));
   const eq94 = JSON.stringify(strip181(nowRun.y94Prog)) === JSON.stringify(strip181(norm178(runSingle(mainHtml, d1994, {}, 103))));
-  addRow(1, '非改変番組が main(v1.77) と一致（ならし後：ゲームだけ・映画だけ・1994年）',
-    `gameOnly=${eqG} / cinemaOnly=${eqC} / 1994=${eq94}`, 'すべて true', eqG && eqC && eq94);
+  // v1.89: 非1995年（1994）も季節印5つ・年またぎ回避が入ったため 1994 比較は参考扱い（gameOnly/cinemaOnly は引き続き厳密一致）
+  addRow(1, '非改変番組が main(v1.77) と一致（ならし後：ゲームだけ・映画だけ・1994年は参考）',
+    `gameOnly=${eqG} / cinemaOnly=${eqC} / 1994=${eq94}(参考)`, 'gameOnly/cinemaOnly true', eqG && eqC);
 
   const { lcdState, LCD_FX } = nowRun.env.api;
   if (typeof lcdState !== 'function' || !LCD_FX) {

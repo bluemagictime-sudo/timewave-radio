@@ -13,7 +13,7 @@ claude.ai のプロジェクトの Claude と Claude Duet は、同じリポジ�
 
 ## くわしい決まりの置き場所
 - 番組内 CM・提供クレジット・架空スポンサー SORA：**`docs/sora_setting.md`**（全6時代の表、1996〜99年は携帯電話／PHS が看板でおしゃれに酔って原点を忘れる時期、1996〜2002年は1年ごと、2002年創業50周年、cm_2000 は2003年〜）。
-- 新しい年の台本・声の確認リスト：`docs/checklist_new_content.md`。ほかの AI に渡す資料：`docs/for_ai/other_ai_brief.md`。
+- 新しい年の台本・声の確認リスト：`docs/checklist_new_content.md`。ほかの AI に渡す資料：`docs/for_ai/other_ai_brief.md`。NotebookLM に読み込ませる資料：`docs/for_ai/notebooklm/`（台本データは `tools/make_script_md.py` で作り直す）。
 - ゲームミュージック・セレクト：フルの曲があれば「フル1曲＋短い2曲」、なければ「短い3曲」（2026-12-19 決定、アプリは未対応。`docs/1996/song_select/README.md`）。1996年は5作品・10曲で短い3曲。
 - 1996年：`docs/1996/`（曲 `song_select/selected.json`、台本の表 `script_plan.md`、精査の記録 `script_review.md`）、指示書 `orders/v1.90_1996_script.md`・`orders/v1.91_first_program_hits.md`。
 

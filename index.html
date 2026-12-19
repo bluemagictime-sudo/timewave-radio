@@ -54,7 +54,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tpan.arrived .dst .tt,body.on .tuner.arr .dial{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.83</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.84</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="lcdl"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div><div class="lcdr"><div class="lcdcn" id="lcdcn" hidden role="img" aria-label=""><svg class="lcdsvg" id="lcdsvg" viewBox="0 0 62 44" aria-hidden="true"></svg></div><span class="lcdt" id="lcdt"></span></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -368,7 +368,7 @@ body:not(.ply) .lcdcn:not(.zfin) *{animation-play-state:paused}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.83";
+const APP_V="1.84";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -855,9 +855,11 @@ function buildPattern(opt={}){
   const ok=t=>(!t.includes("{r}")||hasR)&&(!t.includes("{tie}")||hasTie);const i=pickNRok("pt_music",PT.music,2,ok);return fillPT(PT.music[i>=0?i:1],s)};
  const NLK=D0.nlinks||{},lkM=t=>!!(t&&NLK[t]&&NLK[t][2]);
  const lkOkFor=(t,s)=>!lkM(t)||!!(s&&NLK[t]&&[].concat(NLK[t][0]).includes(s[0]));
- const cutQ=(q,x,nc)=>CUTN(pk((x[5]?[0,3]:[0,1,2,3]).filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q)))),x,nc||q);
+ const tmOk=s=>{if(!s)return "";const vs=voSet(D0);if(!vs.length)return s;return s.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>voFind(c,D0))?s:""};
+ const cutOk=(ids,x,nc)=>{const v=ids.filter(i=>tmOk(CUTN(i,x,nc)));return v.length?v:ids};
+ const cutQ=(q,x,nc)=>{const ids=(x[5]?[0,3]:[0,1,2,3]).filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q)));return CUTN(pk(cutOk(ids,x,nc||q)),x,nc||q)};
  const FSW={冬:/冬|年明け/,春:/春/,夏:/夏/,秋:/秋/,暮:/年の瀬|暮れ/},frOk=(f,sea)=>{const g=f.replace(/去年の[^、。]*/g,""),ws=Object.keys(FSW).filter(k=>FSW[k].test(g));return !ws.length||ws.includes(sea)||(sea==="暮"&&ws.includes("冬"))};
- const lead=(x,ser,sea,ctx="",br="")=>{const F0=(D0.fr||{})[x[0]],F=F0&&(pat!=="season"||frOk(F0,sea))?F0:"";
+ const lead=(x,ser,sea,ctx="",br="")=>{const F0=(D0.fr||{})[x[0]],F=F0&&(pat!=="season"||frOk(F0,sea))&&tmOk(F0)?F0:"";
   const seg=ctx.split(BRK).slice(-2).join(""),nc=ctx.slice(-260);
   if(ser){const s0=br||pk(LD.s);return s0+CUTN(pk([0,3]),x,nc+s0)}
   if(br){const f=F&&!(/一曲|曲です/.test(br)&&/一曲|曲です/.test(F))&&!ov(seg+br,F)&&Math.random()<.6?F:"",p=f||br;return p+cutQ(ctx.slice(-70)+p,x,nc+p)}
@@ -867,7 +869,7 @@ function buildPattern(opt={}){
   if(x[2]==="k")p=pk(LA.k);else if(sg==="pre"&&Math.random()<.25)p=pk(LA.pre);
   else if(r<.35)p=pkc(LD.n,seg);else if(pat==="season"&&r<.6)p=pkc(LD.sea[sea],seg);else if(r<.75)p=pkc(LD.t[tod()],seg);
   else{const a=LD.n.filter(s=>!/曲|聴|どうぞ|お届け|いきましょう/.test(s));p=pkc(a,seg);p+=pkc(LD.mood[x[3]],seg+p)}
-  const q=ctx.slice(-70)+p;const okC=[0,1,2,3].filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q)));
+  const q=ctx.slice(-70)+p;const okC=cutOk([0,1,2,3].filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q))),x,nc+p);
   return p+CUTN(pk(okC),x,nc+p)};
  const GAMET=/ゲーム機|ゲームボーイ|ファミコン|プレイステーション|セガサターン/,CINET=/映画|上映|劇場公開/;
  const noG=x=>!(D0.game&&GAMET.test(x.t))&&!(D0.cinema&&CINET.test(x.t));
@@ -967,24 +969,59 @@ function buildPattern(opt={}){
  const vok=t=>{const V=D0.voice;return !!(V&&V.map)&&t.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>V.map[yomi(c).trim()]!=null)};
  const COLD=["あの頃の空気を、もう一度。","あの頃の街へ、ダイヤルを合わせます。","もう一度、あの季節へ。"];
  const cold0=y+"年、"+(D0.era||"")+"。",hasCold=!!D0.era&&COLD.every(c=>vok(cold0+c)),cold=hasCold?cold0+pickNR("cold",COLD,1):"";
- const tmOk=s=>{if(!s)return "";const vs=voSet(D0);if(!vs.length)return s;return s.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>voFind(c,D0))?s:""};
  let tm0="";const pv=lastYear();
  if(pv&&pv!==y){tm0="前回の旅は、"+pv+"年でした。"+(y>pv?"今日は、時計の針を進めます。":"今日は、時計の針を巻き戻します。")}
  else if(pv===y)tm0=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
  const tm=tmOk(tm0),dropTm=tm?"":tm0;
  const makeOpenPre=s09=>{
   const hi=helloT(m,pat!=="season"),ptO=pickPT("open_"+pat,PT.open[pat]);
-  const ops=D0.open.filter(x=>lkOkFor(x,s09)),opSrc=ops.length?ops:D0.open;
+  const sadOp=new Set(Array.isArray(D0.openSad)?D0.openSad:[]),noSad=!(s09&&s09[3]==="c");
+  const ops=D0.open.filter((x,i)=>lkOkFor(x,s09)&&(!noSad||!sadOp.has(i)));
+  const opBase=D0.open.filter((x,i)=>!noSad||!sadOp.has(i));
+  const opSrc=ops.length?ops:(opBase.length?opBase:D0.open);
   let op=pickNRlow("op"+y,opSrc,4,hi+tm0+ptO);
   if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
   return hi+tm0+BRK+ptO+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm0+op):"")+BRK};
  const emitFinalGreeting=ctx=>{
   const nx=nextT(y,pv),ptC=pickPT("close_"+pat,PT.close[pat]),rcP=pat==="season"?RECAP:RECAP.slice(1);
   talk("ENDING","今日の旅、いかがでしたか。"+pickNRlow(pat==="season"?"recap":"recap_ns",rcP,2,ctx+nx)+(LV?pickNR("lout",LIVE.lout,1):"")+nx+ptC+(tod()==="late"?"":THANK)+byeT(m)+pickNR("sign",SIGN,1)+(cmKind?BRK+SPON_CLOSE:""),{bed:"theme"})};
- /* 春夏秋冬の季節コーナー（枠の曲 slotSong を必ず流す） */
+ /* v1.84 春夏秋冬の安全網：重い話題のあとに枠の曲が落ち着いていないとき、まだ流していない落ち着いた曲を選ぶ */
+ let seaPlan=[];
+ const chooseCalm=(sea,slotSong)=>{
+  const S0=SEA[sea],okTh=x=>x[5]?S0.th.includes(x[5]):true;
+  const otherS=seaPlan.filter(x=>x&&x!==slotSong);
+  const pUsed=new Set([...used,...otherS.map(x=>x[0])]);
+  const musA=out.filter(z=>z.type==="music"&&!z.song.gm&&!z.song.cm).map(z=>z.song);
+  const pArt=new Set([...musA.map(x=>x[1]),...otherS.map(x=>x[1])]);
+  const pWk=new Set([...musA,...otherS].map(x=>spWork(D0.meta[x[0]])).filter(Boolean));
+  const la=out.filter(z=>z.type==="music").map(z=>z.song[1]).pop();
+  const setSongs=new Set(SP_ORDER.flatMap(p=>(pset&&pset[p])||[]));
+  const all=D0.songs.filter(x=>x[3]==="c"&&!pUsed.has(x[0])&&okTh(x));
+  const inSea=x=>S0.r.includes(x[4])||x[4]===0||(x[5]&&S0.th.includes(x[5]))||(sea==="春"&&x[4]===2);
+  const nearSea=x=>spNear(x[4],sea,1);
+  const freeA=x=>!pArt.has(x[1]);
+  const freeAW=x=>freeA(x)&&!(spWork(D0.meta[x[0]])&&pWk.has(spWork(D0.meta[x[0]])));
+  const tiers=[
+   all.filter(x=>inSea(x)&&freeAW(x)),all.filter(x=>inSea(x)&&freeA(x)),
+   all.filter(x=>nearSea(x)&&freeAW(x)),all.filter(x=>nearSea(x)&&freeA(x)),
+   all.filter(x=>!x[5]&&freeAW(x)),all.filter(x=>!x[5]&&freeA(x)),
+   all.filter(x=>freeA(x)),all.filter(x=>x[1]!==la),all,
+   D0.songs.filter(x=>x[3]==="c"&&!used.has(x[0])&&okTh(x)&&x[1]!==la),
+   D0.songs.filter(x=>x[3]==="c"&&!used.has(x[0])&&okTh(x))];
+  let w=tiers.find(a=>a.length)||[];if(!w.length)return null;
+  const notInSet=w.filter(x=>!setSongs.has(x[0]));if(notInSet.length)w=notInSet;
+  const RS=RH("twrsong"),rcS=t=>RS.reduce((a,p,i)=>a+(Array.isArray(p)&&p.includes(t)?3-i:0),0);
+  const m0=Math.min(...w.map(x=>rcS(x[0])));w=w.filter(x=>rcS(x[0])===m0);
+  return pickOne(w)};
+ /* 春夏秋冬の季節コーナー（枠の曲 slotSong を流す。重いニュースのあと明るい曲になる場合は安全網で差し替え） */
  const seaCorner=(name,sea,slotSong,copt={})=>{
   const it=items(sea,slotSong);let pick=copt.k==="c"?it.c.slice(0,1).concat(it.n.slice(0,copt.n?1:0)):it.n.slice(0,1);
   if(!pick.length)pick=it.c.slice(0,1);
+  let playSong=slotSong;
+  if(pick.some(x=>x.m==="s")&&playSong[3]!=="c"){
+   const lightN=it.n.filter(x=>x.m!=="s");
+   if(lightN.length){pick=copt.k==="c"?it.c.slice(0,1).concat(lightN.slice(0,copt.n?1:0)):lightN.slice(0,1);if(!pick.length)pick=it.c.slice(0,1)}
+   else{const alt=chooseCalm(sea,playSong);if(alt){const si=seaPlan.indexOf(playSong);if(si>=0)seaPlan[si]=alt;playSong=alt}}}
   pick.sort((p,q)=>p.mo-q.mo);pick.forEach(x=>{usedT.add(x.t);lastMo=Math.max(lastMo,x.mo)});
   const ser=pick.some(x=>x.m==="s");
   const body=(copt.pre||"")+pick.map(x=>plain(x.t)+(x.af||"")).join(""),body2=pick.map(x=>x.to||"").join("");
@@ -993,12 +1030,13 @@ function buildPattern(opt={}){
   pick.forEach(x=>{t+=plain(x.t)});let br="";
   if(pick.length){const lastN=pick[pick.length-1],sgA=sg==="jhs"?"kid":sg,A2=sgA&&AA[sgA]&&AA[sgA][lastN.m],fmC=!!D0.fr&&lastN.k==="c"&&!lastN.af;
    t+=fmC?"":A2&&Math.random()<.6?pkc(A2,t):lastN.af||pkc(AF[lastN.m]||AF.c,t);br=lastN.to||""}
-  else{let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v)&&lkOkFor(v.t,slotSong))c=v}const v=c?c.t:tkNext(slotSong);t+=c?plain(v):v}
-  t+=BRK;const pre0=copt.pre||"",sp0=copt.spon||"",dr0=copt.dropTm||"",cmo=pick.map(x=>x.mo).filter(m=>m>0).pop()||0,tOpt=Object.assign({},copt.bed?{bed:copt.bed}:{},cmo?{mo:cmo}:{});let outT=(sp0?pre0+sp0+t.slice(pre0.length):t)+lead(slotSong,ser,sea,t,br);if(dr0)outT=outT.replace(dr0,"");talk(name,outT,tOpt);song("MUSIC",slotSong)};
+  else{let c=null;while(C0.length&&!c){const v=C0.shift();if(noG(v)&&lkOkFor(v.t,playSong))c=v}const v=c?c.t:tkNext(playSong);t+=c?plain(v):v}
+  t+=BRK;const pre0=copt.pre||"",sp0=copt.spon||"",dr0=copt.dropTm||"",cmo=pick.map(x=>x.mo).filter(m=>m>0).pop()||0,tOpt=Object.assign({},copt.bed?{bed:copt.bed}:{},cmo?{mo:cmo}:{});let outT=(sp0?pre0+sp0+t.slice(pre0.length):t)+lead(playSong,ser,sea,t,br);if(dr0)outT=outT.replace(dr0,"");talk(name,outT,tOpt);song("MUSIC",playSong)};
  const swapMatch=(arr,idxs,pred,targetIdx)=>{const j=idxs.find(i=>i!==targetIdx&&pred(arr[i]));if(j!=null){const tmp=arr[targetIdx];arr[targetIdx]=arr[j];arr[j]=tmp}};
  /* ---- パターン別組み立て ---- */
  if(pat==="season"){
   const S=patList.slice(); /* 0:冬, 1:春, 2:夏, 3:夏お便り, 4:夏あの頃, 5:秋, 6:暮, 7:暮end */
+  seaPlan=S;
   const akPool=(AG&&AG.anokoro&&AG.anokoro[sg])||[];
   if(akPool.length&&!akPool.some(o=>akMatch(o,S[4])))swapMatch(S,[2,3,4],s=>akPool.some(o=>akMatch(o,s)),4);
   if((D0.req||[]).length&&!D0.req.some(r=>r.s===S[3][0]))swapMatch(S,[2,3],s=>D0.req.some(r=>r.s===s[0]),3);
@@ -1824,20 +1862,27 @@ const SP_SLOTS={
 const spNear=(mo,sea,w)=>{if(!mo||!sea)return true;const r=SP_SEA[sea];return !!r&&r.some(m=>{const d=Math.abs(mo-m);return Math.min(d,12-d)<=w})};
 const spThOK=(s,sl)=>!s[5]||(!!sl.sea&&!!SEA[sl.sea]&&SEA[sl.sea].th.includes(s[5]));
 const spWork=m=>{const t=(m&&m.tie)||"";if(!/ドラマ|アニメ|映画/.test(t))return "";const x=t.match(/『([^』]+)』/);return x?x[1].trim():""};
+const spHeavySeas=d=>{const res=new Set();if(!d)return res;const ns=[].concat(d.news||[],(d.age&&d.age.news)||[]);for(const [k,v] of Object.entries(SEA)){if(ns.some(x=>x&&x.m==="s"&&v.r.includes(x.mo)))res.add(k)}return res};
 function planSet(songs,slots,mem){
  const prev=new Set((mem&&mem.prev)||[]),plays=(mem&&mem.plays)||{},rnd=(mem&&mem.rnd)||Math.random;
  const metaOf=s=>s.meta||(mem&&mem.meta&&mem.meta[s[0]])||(DATA&&DATA.meta&&DATA.meta[s[0]]);
+ const heavySeas=(mem&&mem.heavySeas)?new Set(mem.heavySeas):spHeavySeas((mem&&mem.data)||DATA);
+ const seaSlots=(slots&&slots.season)||[];
+ const isCalmSlot=(p,sl)=>!!(sl.end||(p==="season"&&sl.sea&&heavySeas.has(sl.sea)));
+ const freeSeaSlots=seaSlots.filter(sl=>!isCalmSlot("season",sl));
+ const isSeaOrphan=s=>{if(s[3]==="c")return false;const m=metaOf(s);if(!m||!Array.isArray(m.pat)||!m.pat.includes("season")||m.pat.some(q=>q!=="season"))return false;return !freeSeaSlots.some(sl=>spThOK(s,sl)&&spNear(s[4],sl.sea,0))};
  const usedN={},out={},stage={};
  for(const p of SP_ORDER){
   const prog=[],progS=new Set(),A=new Set(),W=new Set(),stg=[0,0,0,0,0,0];
   for(const sl of (slots[p]||[])){
    const free=s=>{const w=spWork(metaOf(s));return !A.has(s[1])&&!(w&&W.has(w))};
-   const strict=s=>{const m=metaOf(s);if(!m||!Array.isArray(m.pat)||!m.pat.includes(p))return false;return p==="season"&&sl.sea?spNear(s[4],sl.sea,0):true};
+   const needCalm=isCalmSlot(p,sl);
+   const strict=s=>{const m=metaOf(s);if(!m||!Array.isArray(m.pat)||!m.pat.includes(p))return false;if(p!=="season"||!sl.sea)return true;if(spNear(s[4],sl.sea,0))return true;if(!needCalm&&isSeaOrphan(s)){const hasAdj=freeSeaSlots.some(x=>spThOK(s,x)&&spNear(s[4],x.sea,1));return hasAdj?spNear(s[4],sl.sea,1):true}return false};
    const loose=s=>{const m=metaOf(s);if(!m)return false;if(p==="culture")return !!m.tie&&!/ノンタイアップ|確認できず/.test(m.tie);if(p==="ranking")return m.r>=1&&m.r<=60;return !sl.sea||spNear(s[4],sl.sea,1)};
    let pool=songs.filter(s=>spThOK(s,sl));if(!pool.length)pool=songs;
    const hasCalm=pool.some(s=>s[3]==="c");
    let base=pool.filter(s=>!progS.has(s[0]));if(!base.length)base=pool;
-   if(sl.end&&hasCalm){const cb=base.filter(s=>s[3]==="c");if(cb.length)base=cb}
+   if(needCalm&&hasCalm){const cb=base.filter(s=>s[3]==="c");if(cb.length)base=cb}
    const stages=[
     s=>strict(s)&&!usedN[s[0]]&&!prev.has(s[0])&&free(s),
     s=>strict(s)&&!usedN[s[0]]&&free(s),

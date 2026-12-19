@@ -1,6 +1,8 @@
 # ニュースのムード（data内の並び順）: b=明るい c=落ち着いた s=重い
 NEWS={1990:"cbbccbc",1991:"sscbccc",1992:"bcbbcbs",1993:"bbsccbb",1994:"cbbbbbs",1995:"sscbcbb",
  1996:"bcssbbs",1997:"csbbcss",1998:"bbbbbcs",1999:"bscbbcb",2000:"ccbbscb"}
+# 悲しい出来事に触れる年の口上（open の 0 始まりの番号。v1.84）
+OPEN_SAD={1995:[0,6]}
 # 落ち着いた曲（バラード・ミディアム）。それ以外は明るい曲扱い
 CALM=set("""Dear Friend|真夏の果実|壊れかけのRadio|サイレント・イヴ|水に挿した花|千流の雫|If We Hold On Together|愛しい人よGood Night...|PURE GOLD|JEALOUSYを眠らせて
 SAY YES|はじまりはいつも雨|あなたに会えてよかった|しゃぼん玉|Eyes to me|ALONE|Wednesday Moon|Good-bye My Loneliness

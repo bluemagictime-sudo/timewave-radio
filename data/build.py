@@ -5,7 +5,7 @@ H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
 YD=os.path.join(H,'..','years') if os.path.isdir(os.path.join(H,'..','years')) else os.path.join(H,'..','web','years')
 from y1990_94 import D as A
 from y1995_2000 import D as B
-from moods import NEWS,CALM
+from moods import NEWS,CALM,OPEN_SAD
 from months import NEWS_M,CULT_M,SONG_M,THEME
 from extra import SONGS as XS, NEWS as XN
 from letters import L as LETTERS
@@ -133,6 +133,7 @@ for y,d in sorted(A.items()):
     add_cinema(y,d)
     add_tlinks(y,d)
     add_meta(y,d)
+    if y in OPEN_SAD: d['openSad']=OPEN_SAD[y]
     json.dump(dict(year=y,**d),open(os.path.join(YD,f'{y}.json'),'w'),ensure_ascii=False)
     se={k:sum(1 for s in d['songs'] if s[4] in r) for k,r in [('冬',(1,2)),('春',(3,4,5)),('夏',(6,7,8)),('秋',(9,10)),('末',(11,12))]}
     print(y,se,'news by season',sorted(NEWS_M[y]))
@@ -149,6 +150,7 @@ for y,d in sorted(C.items()):
     add_age(y,o)
     add_tlinks(y,o)
     add_meta(y,o)
+    if y in OPEN_SAD: o['openSad']=OPEN_SAD[y]
     assert all(len(s)==6 and s[2] in "hgx" and s[3] in "bc" and 1<=s[4]<=12 for s in o['songs']),y
     assert all(x['m'] in "bcs" for x in o['news']),y
     json.dump(o,open(os.path.join(YD,f'{y}.json'),'w'),ensure_ascii=False)

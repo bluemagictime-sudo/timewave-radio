@@ -229,7 +229,8 @@ async function main() {
         c4Total++;
         const allT = pN[i].filter(p => p.type === 'talk').map(p => p.text).join('\n');
         if (['前回の旅は', '時計の針を進めます', '時計の針を巻き戻します', '前回に続いて、', '前回旅した'].some(w => allT.includes(w))) c4Trip++;
-        if (JSON.stringify(norm183(pN[i])) !== JSON.stringify(norm183(pO[i]))) c4Diff++;
+        // v1.84 で 1995年3パターン選曲・口上を意図的に変更したため、1995年は main(v1.83) との完全一致比較から除外（前回一言なし確認は全300回維持）
+        if (y !== 1995 && JSON.stringify(norm183(pN[i])) !== JSON.stringify(norm183(pO[i]))) c4Diff++;
       }
     }
     addRow(4, '記録がない（twrhist空・4年計300回でv1.81と完全一致）',

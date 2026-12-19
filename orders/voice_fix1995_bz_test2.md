@@ -30,13 +30,13 @@ Antigravity へ。この指示書（リポジトリの `orders/voice_fix1995_bz_
    git checkout -b gemini/voice-bz-test2
    ```
 
-## 作る（9文・約90クレジット・数分）
+## 作る（10文・約100クレジット・数分）
 
 1. ```
    node tools/make_voice_api.js materials/voice-fix1995/bz_test2.json materials/voice-fix1995/bz2 --max-credits 160
    ```
    - 「止めました：…」が出たら、その文を報告に写してください。401 や 403 のときはくり返さずに止めて報告してください。
-2. `materials/voice-fix1995/bz2/` に9個の mp3（`y5_569_f`〜`m` と `y5_097_phs`）と `map.json` ができたことを確かめます。
+2. `materials/voice-fix1995/bz2/` に10個の mp3（`y5_569_f`〜`m`、`y5_097_phs`、`y5_095_phs`）と `map.json` ができたことを確かめます。
 3. コミットして push します。
    ```
    git add materials/voice-fix1995/bz2

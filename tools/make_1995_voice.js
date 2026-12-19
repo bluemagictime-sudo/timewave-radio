@@ -10,7 +10,9 @@ const repo=process.cwd();const {makeEnv}=require(path.join(repo,'tools','app_har
 const {api}=makeEnv(repo);
 const NEW=new Set(['y5_073','y5_332','y5_605','y5_654','y5_179','y5_559','y5_744','y5_675']);
 // 2026-12-18：ディレクターが選んだ、ほかの文の声の一部をつないだ声（splice/）と、書き方を変えて作り直した声（v3/）。NEW より優先
-const PICK={y5_073:'splice/y5_073.mp3',y5_761:'splice/y5_761.mp3',y5_652:'v3/y5_652_kanji.mp3'};
+const PICK={y5_073:'splice/y5_073.mp3',y5_761:'splice/y5_761.mp3',y5_652:'v3/y5_652_kanji.mp3',
+  // 2026-12-19：英語の曲名を、よく聞こえた文の曲名から切り取ってつないだ声（splice2/、マサヤさんが聴いて選んだもの）
+  y5_093:'splice2/y5_093.mp3',y5_241:'splice2/y5_241.mp3',y5_749:'splice2/y5_749.mp3',y5_778:'splice2/y5_778.mp3',y5_720:'splice2/y5_720.mp3',y5_744:'splice2/y5_744.mp3'};
 const COLD=["あの頃の空気を、もう一度。","あの頃の街へ、ダイヤルを合わせます。","もう一度、あの季節へ。"];
 const src=path.join(repo,'materials','voice-1995');
 const L=JSON.parse(fs.readFileSync(path.join(src,'lines.json'),'utf8'));

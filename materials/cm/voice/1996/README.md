@@ -1,7 +1,7 @@
 # 1996年の SORA の CM の声（Yoshio）
 
 - せりふ（2026-12-19 決定、`docs/sora_setting.md` の v4 の表）：公衆電話に、並ばなくていい。家族に、取り次いでもらわなくていい。伝えたいときに、伝えたい声を。あの人に、すぐ届く。SORA。
-- `list.json`：同じ文を3通り（cm96_a・b・c）。読み上げは社名を「ソラ」と書いた `send`。声は Yoshio（ElevenLabs の `zmvAhNKVzy4NbAeUb6HA`、「Yoshio - Calm, Reassuring & Clear」。1990〜95年の CM と同じ声のはず。違って聞こえたら番号を差しかえる）。
+- `list.json`：同じ文を3通り（cm96_a・b・c）。読み上げは社名を「ソラ」と書いた `send`。声は Yoshio（ElevenLabs の `zmvAhNKVzy4NbAeUb6HA`、「Yoshio - Calm, Reassuring & Clear」）。**2026-12-19 に ElevenLabs の作業の履歴で確かめた**：いまの2000年代の CM（cm5_yoshio、「あの日、世界の声を聴きたくて…」）を作った声がこの番号。1990〜95年の CM（cm4）を試した4つの声の中にもこの番号がある。
 - 量：3文・180字、見込み約72クレジット。**作る前にマサヤさんの OK をもらう**。
 
 ## 作り方（PC で Antigravity が動かす）

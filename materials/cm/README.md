@@ -4,7 +4,7 @@
 
 - `music/cm_music_*.mp3`：CM の曲5本（ディレクターが Gemini の音楽生成で作ったもの。1950-60・1970・1980・1990-95・2000-2020）
 - `music/cm_music_1996.mp3`：1996年の CM の曲（2026-12-19、ディレクターが Gemini で作った。頼み文は `gemini_prompts_1996-2002.md` の1996年。約175秒、テンポは約110）
-- `voice/cm4_yoshio.mp3`・`cm5_yoshio.mp3`：CM のせりふ（ナレーター Yoshio、ElevenLabs の MCP、eleven_v4）。④は1990〜95年、⑤は2000年代
+- `voice/cm4_yoshio.mp3`・`cm5_yoshio.mp3`：CM のせりふ（ナレーター Yoshio、ElevenLabs の MCP、eleven_v4）。Yoshio の声の番号は `zmvAhNKVzy4NbAeUb6HA`（2026-12-19 に ElevenLabs の履歴で確かめた）。④は1990〜95年、⑤は2000年代
 - `voice/credit_mae_miki.mp3`・`credit_ato_miki.mp3`：提供クレジット（DJ＝Miki）。アプリ用の m4a は `voice/common/g5_001.m4a`・`g5_002.m4a`
 - `logo/logo_1995_32.flac`：1990〜95年のサウンドロゴ（32番：吹き上がる風＋90年代のシンセブラス、`tools/render_logo.py --wind 0.7 --len 3.1`）
 - `logo/logo_2000_56.flac`：2000年代のサウンドロゴ（56番：グランドピアノ、ラを A の和音で、`tools/render_grand.py --kind 56`）

@@ -34,7 +34,7 @@ const workOf = m => {
 };
 
 const d1995 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'));
-const d1996 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1996.json'), 'utf8'));
+const d1997 = JSON.parse(fs.readFileSync(path.join(repo, 'years', '1997.json'), 'utf8'));
 const songs1995 = d1995.songs.filter(s => d1995.meta && d1995.meta[s[0]]);
 const byTitle = Object.fromEntries(songs1995.map(s => [s[0], s]));
 
@@ -134,11 +134,11 @@ try {
   }
   addRow(7, '24曲だけの仮の一覧（30組）で段5が使われる', `完了=${sets24Ok ? 'OK' : 'NG'} / 段5=${stage5Total}枠`, '止まらず生成 かつ 段5>0', sets24Ok && stage5Total > 0);
 
-  // ---- テスト 8：meta のない年（1996年）では planGet が null ----
+  // ---- テスト 8：meta のない年（1997年）では planGet が null ----
   store.clear();
-  api.setData(d1996);
-  const g1996 = SP.planGet(1996);
-  addRow(8, 'meta のない年（1996年）の planGet', String(g1996), 'null', g1996 === null);
+  api.setData(d1997);
+  const g1997 = SP.planGet(1997);
+  addRow(8, 'meta のない年（1997年）の planGet', String(g1997), 'null', g1997 === null);
 
   // ---- テスト 9：planUse を3パターン分呼ぶと次の planGet で新しい組＋prev に前の組の曲 ----
   store.clear();

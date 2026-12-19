@@ -115,6 +115,8 @@ def add_fm(y,o):
     miss=[n for n in f['let'] if n not in {l['name'] for l in ls}];assert not miss,(y,'let',miss)
     for l in ls:
         if l['name'] in f['let']:l['re'],l['to']=f['let'][l['name']]
+import links as _links, fm1996 as _f96 # v1.90 1996年の台本（data/fm1996.py）
+_f96.wire(B,NEWS,NEWS_M,CULT_M,SONG_M,THEME,CALM,XS,XN,LETTERS,FM,GAMES,CINEMA,_links,AGE)
 A.update(B)
 for y,d in sorted(A.items()):
     d=dict(d)

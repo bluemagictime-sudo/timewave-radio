@@ -133,8 +133,8 @@ try {
   ];
   const yearsChanged = cp.execSync('git diff --name-only main -- years/', { cwd: repo, encoding: 'utf8' })
     .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  // v1.89: クリスマス印5曲の更新対象年（1990/1991/1992/1995/1997）のみ許容
-  const allowedYears = new Set(['years/1990.json', 'years/1991.json', 'years/1992.json', 'years/1995.json', 'years/1997.json']);
+  // v1.89/v1.90: クリスマス印5曲（1990/1991/1992/1995/1997）＋1996年台本更新を許容
+  const allowedYears = new Set(['years/1990.json', 'years/1991.json', 'years/1992.json', 'years/1995.json', 'years/1996.json', 'years/1997.json']);
   const only1995 = yearsChanged.every(f => allowedYears.has(f));
   const ok1 = oldRemain.length === 0 && newChecks.every(Boolean) && only1995;
   addRow(1, 'データの文（旧4種=0・新文あり・years/は許容年以外の変更なし）',

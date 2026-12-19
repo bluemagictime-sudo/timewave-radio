@@ -54,7 +54,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tpan.arrived .dst .tt,body.on .tuner.arr .dial{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.86</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.87</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="lcdl"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div><div class="lcdr"><div class="lcdcn" id="lcdcn" hidden role="img" aria-label=""><svg class="lcdsvg" id="lcdsvg" viewBox="0 0 62 44" aria-hidden="true"></svg></div><span class="lcdt" id="lcdt"></span></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -368,7 +368,7 @@ body:not(.ply) .lcdcn:not(.zfin) *{animation-play-state:paused}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.86";
+const APP_V="1.87";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -512,6 +512,19 @@ const YOMI=[["MUSIC FOR THE PEOPLE", "ミュージック・フォー・ザ・ピ
 /* 1文字・2文字の曲名（浜崎あゆみ「A」「M」、CHAGE&ASKA「if」）は、文の頭に来たときだけ読み替える */
 const YOMI1={"A。":"エー。","M。":"エム。","if。":"イフ。","you。":"ユー。"};
 const yomi=t=>{t=t.split("（笑）").join("");const k=t.trim();if(YOMI1[k])return YOMI1[k];for(const [a,b] of YOMI)t=t.split(a).join(b);return t.split("&").join("アンド").replace(/[〜【】]/g,"、")};
+/* v1.87 画面（字幕・台本表示）用の書きかえ表：読み上げ用のカナ表記を、文まるごとで漢字・英字へ直す（読み上げ・声引き当てには使わない） */
+const DISP={
+ "タイムウェーブ・レディオ、DJの、あいざわ まことです。":"TIME WAVE RADIO、DJの、藍沢 真琴です。",
+ "タイムウェーブ・レディオ、DJの、あいざわ まことです！":"TIME WAVE RADIO、DJの、藍沢 真琴です！",
+ "タイムウェーブ・レディオ、あいざわ まことです。":"TIME WAVE RADIO、藍沢 真琴です。",
+ "お相手は、あいざわ まことでした。":"お相手は、藍沢 真琴でした。",
+ "あいざわ まことでした！":"藍沢 真琴でした！",
+ "時を旅するラジオ、タイムウェーブ・レディオでした。":"時を旅するラジオ、TIME WAVE RADIOでした。",
+ "この時間は、タイムウェーブ・レディオを、お送りしました。":"この時間は、TIME WAVE RADIOを、お送りしました。",
+ "この番組は、『ソラ』の提供でお送りします。":"この番組は、『SORA』の提供でお送りします。",
+ "この番組は、『ソラ』の提供でお送りしました。":"この番組は、『SORA』の提供でお送りしました。"
+};
+const disp=t=>{if(!t)return "";if(Object.prototype.hasOwnProperty.call(DISP,t))return DISP[t];return t.split(/(?<=[。！？])/).map(s=>Object.prototype.hasOwnProperty.call(DISP,s)?DISP[s]:s).join("")};
 /* ---- 季節順の番組構成 ----
    冬（1〜2月）→ 春（3〜5月）→ 夏（6〜8月）→ 秋（9〜11月）→ 年の瀬（12月）→ エンディング
    各コーナーは、その季節の出来事を月の順に話し、その季節によく聴かれていた曲につなぐ */
@@ -1801,20 +1814,20 @@ function gapAfter(i){const base={classic:400,night:650,bright:280}[em()],prev=ch
 function advance(my){if(my!==token||!playing)return;speak.retried=false;const gap=gapAfter(chunk);chunk++;setFill(chunk/chunks.length);setTimeout(()=>{if(my===token&&playing)speak()},gap)}
 /* v1.55 字幕の見せ方：ゲームコーナーは一文字ずつ（声の長さに合わせて速さを直す）、映画コーナーは文ごとにふわっと */
 let twT=null,twS="";
-function capSet(t){const c=$("cap");clearTimeout(twT);twS="";c.classList.remove("fi");
+function capSet(t){t=disp(t);const c=$("cap");clearTimeout(twT);twS="";c.classList.remove("fi");
  if(document.body.classList.contains("cinema")&&t){void c.offsetWidth;c.classList.add("fi")}
  if(!document.body.classList.contains("game")||!t||matchMedia("(prefers-reduced-motion:reduce)").matches){c.textContent=t;return}
  let i=0;twS=t;const step=()=>{if(twS!==t)return;if(i>0&&c.textContent!==t.slice(0,i))return;i++;c.textContent=t.slice(0,i);
   if(i<t.length){const d=vo&&!vo.paused&&vo.duration>0&&isFinite(vo.duration)?Math.min(160,Math.max(40,vo.duration*900/t.length)):95;twT=setTimeout(step,d)}
   else{const m=document.createElement("span");m.className="tw";m.textContent="▼";c.appendChild(m)}};step()}
 /* v1.57 字幕の出方：通常＝文節ごとに左からスッと／お便り＝丸ゴシックで下からふわっと（ラジオネームの文は電球色）／あの頃＝ピントが合うように。ゲーム・映画は capSet（映画のPR） */
-function capFx(t){const c=$("cap"),B=document.body.classList,k=B.contains("game")||B.contains("cinema")?"":B.contains("letter")?"warm":B.contains("anokoro")?"focus":"slide";
+function capFx(t){t=disp(t);const c=$("cap"),B=document.body.classList,k=B.contains("game")||B.contains("cinema")?"":B.contains("letter")?"warm":B.contains("anokoro")?"focus":"slide";
  c.classList.remove("fx-slide","fx-warm","fx-focus","rn");if(!k||!t)return;c.textContent="";
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){c.textContent=t;return}
  void c.offsetWidth;c.classList.add("fx-"+k);if(k==="warm"&&/^ラジオネーム/.test(t))c.classList.add("rn");
  const ps=k==="focus"?[t]:(t.match(/[^、。！？]+[、。！？]*/g)||[t]),st=k==="warm"?.4:.28;
  ps.forEach((p,i)=>{const e=document.createElement("span");e.className="ch";e.style.animationDelay=(i*st).toFixed(2)+"s";e.textContent=p;c.appendChild(e)})}
-function speak(){const my=token;capSet(chunks[chunk]||"");capFx(chunks[chunk]||"");
+function speak(){const my=token,ct=disp(chunks[chunk]||"");capSet(ct);capFx(ct);
  if(chunk>=chunks.length){start(idx+1);return}
  const hit=voFind(chunks[chunk]);
  if(hit!=null&&!speak.noVoice){playVoice(hit,my,()=>advance(my),()=>{speak.noVoice=true;speak();speak.noVoice=false});return}
@@ -1880,7 +1893,7 @@ if(sy)sy.onvoiceschanged=()=>{};
 function script(){if(!DATA)return;const pr=document.body.classList.contains("on")?prog:(prog.length?prog:(prog=build()));let h="",last="";
  pr.forEach((p,i)=>{if(p.c!==last){h+="<h3>"+esc(p.c)+"</h3>";last=p.c}
   const cur=document.body.classList.contains("on")&&i===idx?" cur":"";
-  h+=p.type==="jingle"?`<p class="m">（${isCmKind(p.kind)?"CM":"ジングル"}）</p>`:p.type==="music"?`<p class="m${cur}">♪ ${esc(p.song[0])} ／ ${esc(p.song[1])}（曲）</p>`:`<p class="${cur}">${esc(p.text.split(BRK).join(""))}</p>`});
+  h+=p.type==="jingle"?`<p class="m">（${isCmKind(p.kind)?"CM":"ジングル"}）</p>`:p.type==="music"?`<p class="m${cur}">♪ ${esc(p.song[0])} ／ ${esc(p.song[1])}（曲）</p>`:`<p class="${cur}">${esc(p.text.split(BRK).map(disp).join(""))}</p>`});
  $("sc").innerHTML="<h2 style=\"font-size:20px;margin:0\">台本（"+DATA.year+"年）</h2>"+h}
 function withData(f){const y=+$("year").value;if(!AV.includes(y))return;if(DATA&&DATA.year===y){f();return}$("msg").textContent="台本を読み込み中…";load(y).then(d=>{DATA=d;$("msg").textContent="";f()}).catch(()=>{$("msg").textContent="台本を読み込めませんでした。通信状態を確認してください。"})}
 function toggleSc(b){const o=$("sc").classList.toggle("open");if(o){withData(script);$("sc").scrollIntoView({behavior:"smooth"})}

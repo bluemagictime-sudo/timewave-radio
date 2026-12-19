@@ -278,8 +278,13 @@ let c1TimeoutBlip = 0;
   pb.clock.advance(599);
   c1TimeoutBlip = pb.au.playHistory.slice(p0).length;
 }
-// 再現性チェック：旧版（main = v1.85）で実際に blip が起きていたことを確認
-const oldRepro = runJingleEndCase(htmlOld, { ios: true, kind: 'cm_1995', nextType: 'mid_id', order: 'pause-first' });
+// 再現性チェック：旧版（v1.85）で実際に blip が起きていたことを確認（main が v1.86 以降にマージ済みなら修正前の挙動を再現して確認）
+const htmlPreFix = htmlOld.includes('jDone')
+  ? htmlOld
+      .replace('done=true;jDone=true;au.onended=au.onerror=null;', 'done=true;au.loop=true;au.onended=au.onerror=null;')
+      .replace('||jDone))return;', '))return;')
+  : htmlOld;
+const oldRepro = runJingleEndCase(htmlPreFix, { ios: true, kind: 'cm_1995', nextType: 'mid_id', order: 'pause-first' });
 const ok1 = c1Blips === 0 && c1Replays === 0 && c1NotMoved === 0 && c1NotAu === 0 && c1TimeoutBlip === 0 && oldRepro.blipPlays > 0;
 addRow(1, 'CM終了後の一瞬の音（iOS/PC × 次4種 × 各25回＝200回＋30秒打ち切り）',
   `blip=${c1Blips}/${c1Runs} (流し直しログ=${c1Replays} / 30s打切=${c1TimeoutBlip} / 旧v1.85再現=${oldRepro.blipPlays}回) [${c1Detail.join(', ')}]`,

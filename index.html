@@ -54,7 +54,7 @@ input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--needl
 .tarr{font-size:14px;margin-top:6px;min-height:1.5em;opacity:.9}
 body.on .tpan.arrived .cur,body.on .tpan.arrived .lst,body.on .tpan.arrived .tmeter,body.on .tpan.arrived .dst .tt,body.on .tuner.arr .dial{display:none}
 </style>
-<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.89</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
+<header class="head"><h1 class="logo">TIME WAVE RADIO</h1><span class="sub">JAPAN · YOUR TIME MACHINE ／ 試作版 v<span id="appv">1.90</span></span><!-- 版を上げたら、この表記・下の APP_V・version.json の3か所を同じ番号にする --></header>
 <section class="tuner" aria-label="年代チューナー">
   <div class="lcd"><div class="lcdl"><div class="freq"><span id="yr">1995</span><small>年</small></div><div class="prev" id="prev"></div></div><div class="lcdr"><div class="lcdcn" id="lcdcn" hidden role="img" aria-label=""><svg class="lcdsvg" id="lcdsvg" viewBox="0 0 62 44" aria-hidden="true"></svg></div><span class="lcdt" id="lcdt"></span></div></div>
   <div class="tpan" id="tpan" aria-label="行き先表示">
@@ -369,7 +369,7 @@ body:not(.ply) .lcdcn:not(.zfin) *{animation-play-state:paused}
 
 <script>
 /* 新しい版の確認：GitHub Pages やホーム画面のアプリが古い画面を覚えていても、version.json（毎回取り直す）の版が違えば、URLを変えて開き直す */
-const APP_V="1.89";
+const APP_V="1.90";
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_V)return;
  const k="twrvreload";if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.replace(location.pathname+"?v="+j.v)}).catch(()=>{});
 
@@ -381,7 +381,7 @@ const shortOn=()=>st.short==="1";
 const LOGS=[];const lg=m=>{const d=new Date();LOGS.unshift(String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+"."+String(d.getMilliseconds()).padStart(3,"0").slice(0,1)+" "+m);if(LOGS.length>80)LOGS.pop();const e=document.getElementById("log");if(e&&e.style.display!=="none")e.textContent=LOGS.join("\n")};
 try{Object.assign(st,JSON.parse(localStorage.getItem("twr")||"{}"))}catch(e){}st.len="30";st.mood="classic";st.pick="hits";if(!["auto","season","ranking","culture"].includes(st.pat))st.pat="auto"; /* v1.74 番組の長さはいつもレギュラー / v1.83 DJの雰囲気・選曲方針は固定 / v1.89 番組の形 */
 const L={len:{15:"ショート5曲",30:"レギュラー8曲",60:"ロング11曲・全曲フル"},mood:{auto:"おまかせ",classic:"王道FM・懐かしい雰囲気",night:"深夜の落ち着いたFM",bright:"明るくテンポの良いFM"},pick:{hits:"年間ヒット曲を中心に",hidden:"隠れた名曲も混ぜる",mix:"ジャンルを幅広くミックス"},pat:{auto:"おまかせ",season:"春夏秋冬",ranking:"ランキング",culture:"カルチャー"}};
-const PAT_Y=[1995];
+const PAT_Y=[1995,1996],fmtYears=a=>a.join("・")+"年";
 
 /* ---- 台本データは years/年.json（年ごとに読み込み）。本番はAIが生成 ---- */
 /* 時間帯：朝5-10時 / 昼10-17時 / 夜17-23時 / 深夜23-5時（聴いている端末の時刻） */
@@ -458,7 +458,7 @@ const SIGN=["時を旅するラジオ、タイムウェーブ・レディオで�
 const byeT=m=>"また次の時代で、お会いしましょう。"+BYEW[tod()]+(m==="bright"?"あいざわ まことでした！":"お相手は、あいざわ まことでした。");
 /* ---- リスナーの年齢（v1.21）：設定の「いまの年齢」から、選んだ年に何歳だったかを計算し5段階に分ける ----
    pre=生まれる前 / small=0〜6歳 / kid=7〜12歳 / teen=13〜18歳 / adult=19歳以上。年齢データ（years/年.json の age）がある年だけ番組が変わる */
-const AGE_Y=[1995];
+const AGE_Y=[1995,1996];
 const ageAt=y=>{const a=parseInt(st.age,10);if(!(a>=1&&a<=110))return null;return y-(new Date().getFullYear()-a)};
 const stageOf=n=>n==null?null:n<0?"pre":n<=6?"small":n<=12?"kid":n<=15?"jhs":n<=18?"teen":"adult"; /* v1.36 13〜15歳は「中学生」：子ども枠の曲・ニュースを使う */
 const ageDesc=n=>n<0?"まだ生まれていません（"+(-n)+"年後に誕生）":n===0?"0歳（生まれた年）":n+"歳"+({small:"（小学校に入る前）",kid:"（小学生）",jhs:"（中学生）",teen:"（高校生）",adult:""}[stageOf(n)]);
@@ -609,8 +609,8 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  /* v1.63 話題と曲の結びつき（年データの nlinks：話題 → [曲名か候補の配列, つなぎ, 1]）。3つ目が1の話題（曲・主題歌・ドラマ・アニメ・映画の歌に触れる話題）は、
     すぐあとに必ずその曲を流す（音楽の話題より先。前の曲と同じアーティストでも流す）。その曲がもう流れた・お便りで使うときは、その話題を使わない */
  let LKP=null;const NLK=D0.nlinks||{},lkM=t=>!!(t&&NLK[t]&&NLK[t][2]);
- const lkS=(t,calm)=>{const v=t&&NLK[t];if(!v)return null;const c=[].concat(v[0]).map(findS).filter(s=>s&&!used.has(s[0])&&(!calm||s[3]==="c")&&(!s[5]||(SEA[curSea]&&SEA[curSea].th.includes(s[5]))));if(!c.length)return null;
-  const la=out.filter(x=>x.type==="music").map(x=>x.song[1]).pop(),c2=c.filter(s=>s[1]!==la),c3=c2.length?c2:c,m0=Math.min(...c3.map(s=>rcS(s[0])));return pickOne(c3.filter(s=>rcS(s[0])===m0))}; /* v1.72 最近流れていない曲を先に */
+ const lkS=(t,calm,allowHot)=>{const v=t&&NLK[t];if(!v)return null;const c=[].concat(v[0]).map(findS).filter(s=>s&&!used.has(s[0])&&(!calm||s[3]==="c")&&(!s[5]||(SEA[curSea]&&SEA[curSea].th.includes(s[5])))&&(allowHot||rcS(s[0])<2));if(!c.length)return null;
+  const la=out.filter(x=>x.type==="music").map(x=>x.song[1]).pop(),c2=c.filter(s=>s[1]!==la),c3=c2.length?c2:c,m0=Math.min(...c3.map(s=>rcS(s[0])));return pickOne(c3.filter(s=>rcS(s[0])===m0))}; /* v1.72 最近流れていない曲を先に / v1.90 B-5 前の2番組に流れた曲を外す */
  const lkNG=t=>lkM(t)&&!lkS(t);
  /* 曲選び：季節に合う曲 → 選曲方針の系統を優先 → ムード（重いニュースの後は落ち着いた曲） */
  const choose=(sea,want,loose)=>{const S=SEA[sea];
@@ -679,8 +679,10 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  const tkNext=()=>{for(let n=0;n<TK.length;n++){const v=TK[tk++%TK.length];if(!lkNG(v))return v}return TK[tk++%TK.length]}; /* v1.63 曲に触れるトークで、その曲が流せないものは飛ばす */
  /* お便り：1番組に1通。その季節のコーナーで紹介し、内容に合う雰囲気の曲へ */
  const toSea=mo=>mo<=2?"冬":mo<=5?"春":mo<=8?"夏":mo<=11?"秋":"暮";
- const LS=(D.letters||[]).filter(x=>toSea(x.mo)!=="冬");const LSA=(AG&&AG.letters[sg]||[]).filter(x=>toSea(x.mo)!=="冬");/* v1.34 リクエストのお便り（年データの req）：選ばれにくい曲から逆算したお便り。半分の番組で、最近読んだものを避けて選ぶ。その曲はお便りまで取っておく */
- const RQ=(D0.req||[]).filter(x=>toSea(x.mo)!=="冬");
+ const letOk=x=>(!x.s||rcS(x.s)<2)&&!lkNG(x.t);
+ const LS0=(D.letters||[]).filter(x=>toSea(x.mo)!=="冬"),LS=LS0.filter(letOk).length?LS0.filter(letOk):LS0;
+ const LSA0=(AG&&AG.letters[sg]||[]).filter(x=>toSea(x.mo)!=="冬"),LSA=LSA0.filter(letOk).length?LSA0.filter(letOk):LSA0;/* v1.34 リクエストのお便り（年データの req）：選ばれにくい曲から逆算したお便り。半分の番組で、最近読んだものを避けて選ぶ。その曲はお便りまで取っておく */
+ const RQ0=(D0.req||[]).filter(x=>toSea(x.mo)!=="冬"),RQ=RQ0.filter(letOk).length?RQ0.filter(letOk):RQ0;
  /* v1.47 お便りコーナー（レギュラー・ロング）：1回で2通。お便りは季節の話が多いので、2通は同じ季節から選び、その季節のコーナーのあとに置く。
     1通目は半分の番組でリクエストのお便り（最近読んだものは避ける）、ほかは年齢のお便り7割・季節のお便り。2通目は同じ季節の残りから（1通目がリクエストなら、なるべくふつうのお便り） */
  const LETS=[];
@@ -733,7 +735,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
   const pre0=opt.pre||"",sp0=opt.spon||"",dr0=opt.dropTm||"",addSp=s=>{const r=sp0?pre0+sp0+s.slice(pre0.length):s;return dr0?r.replace(dr0,""):r};
   const cmo=pick.map(x=>x.mo).filter(m=>m>0).pop()||0,tOpt=Object.assign({},opt.bed?{bed:opt.bed}:{},cmo?{mo:cmo}:{});
   /* v1.33 音楽の話題：その季節に話題があれば、曲紹介の代わりに話題と曲（その年以外の曲もある）。重い出来事のあとは入れない */
-  if(lkM(LT)){const s=lkS(LT,ser);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,addSp(t+b+CUTN(pk([0,3]),s,t.slice(-260)+b)),tOpt);song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
+  if(lkM(LT)){const s=lkS(LT,ser)||lkS(LT,ser,true);if(s){const b=lkB||NLK[LT][1]||"";if(LT===LKP)LKP=null;talk(name,addSp(t+b+CUTN(pk([0,3]),s,t.slice(-260)+b)),tOpt);song("MUSIC",s);return}} /* v1.63 重い出来事のあとは落ち着いた曲のときだけ */
   const MO=MTS.get(sea);
   if(MO&&!MO.done&&!ser){const s=findS(MO.s[0])||MO.s;if(okS(s)){MO.done=true;const mt=/話題/.test(opt.pre||"")?MO.t.replace(/^ここで、音楽の話題です。/,""):MO.t; /* v1.53「〇〇の話題をもうひとつ」のあとは「音楽の話題です」を言わない */talk(name,addSp(t+mt+CUTN(pk([0,3]),s,mt)),tOpt);song("MUSIC",s);return}}
   /* v1.32 ニュース・カルチャーとつながりのある曲（年データの nlinks）：重い出来事のあとは使わない。毎回同じにならないよう6割だけ */
@@ -749,7 +751,7 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  if(GON&&GM.letters&&GM.letters.length&&(opt.gameOnly||Math.random()<.4)){GLET=pickOne(GM.letters)} /* v1.47 ゲームのお便りはゲームコーナーの中で（季節のお便りはお便りコーナーで） */
  /* v1.59 ゲームコーナーの話題：GM.talks に、ニュース・カルチャーから外したゲームの話題（GAMET）を足す。
     選んだゲームの紹介と同じもの（ゲーム名・ゲーム機・おもちゃ売り場）を話す話題は使わない（ダブり防止） */
- const GKW=/クロノ・トリガー|聖剣伝説|ロマンシング|バーチャファイター|テイルズ|ドラゴンクエスト|スーパーマリオ|ヨッシー|バーチャルボーイ|プレイステーション|セガサターン|ゲームボーイ|おもちゃ売り場/g;
+ const GKW=/クロノ・トリガー|聖剣伝説|ロマンシング|バーチャファイター|テイルズ|ドラゴンクエスト|スーパーマリオ|ヨッシー|バーチャルボーイ|プレイステーション|セガサターン|ゲームボーイポケット|ゲームボーイ|おもちゃ売り場|ナイツ|ポポロクロイス|ペルソナ|サクラ大戦|ワイルドアームズ|ポケットモンスター|NINTENDO64|バイオハザード/g;
  const GTALK=sel=>{const all=[...new Set((GM.talks||[]).concat(D.news.concat(D.culture).filter(x=>GAMET.test(x.t)).map(x=>x.t)))];
   const hit=new Set(sel.flatMap(g=>(g.t+g.g).match(GKW)||[]));return all.filter(t=>!(t.match(GKW)||[]).some(w=>hit.has(w)))};
  function gameSel(){curSea=L3?"夏":"秋";const nm=GM.name;let h={};try{h=JSON.parse(localStorage.getItem("twrgame")||"{}")}catch(e){}const rec=Array.isArray(h[y])?h[y]:[];
@@ -815,10 +817,13 @@ function build(opt={}){gOnly=!!opt.gameOnly||!!opt.cinemaOnly;
  if(L10)corner("夏のカルチャー","夏",{k:"c",greet:false,pre:"話題を、もうひとつ。"});
  if(LSEA==="夏")letterCorner();
  /* コーナー「あの頃のあなた」（年齢を入れたとき・ショート以外）：秋のコーナーの前に、その年の年齢に合わせた話と、話につながる曲を1曲（v1.32） */
- function anokoro(){const A=AG.anokoro[sg].map(o=>({...o,c:o.s.filter(e=>okS(findS(e[0])))}));
+ function anokoro(){const isLk=o=>!!o.lock;
+  const A=AG.anokoro[sg].map(o=>({...o,c:o.s.filter(e=>okS(findS(e[0]))&&(!isLk(o)||rcS(e[0])<2)),cAll:o.s.filter(e=>okS(findS(e[0])))}));
   const i=pickNRok("ak"+y+sg,A,3,o=>o.c.length>0);let tp,s,intro="";
   if(i>=0){tp=A[i];const e=tp.c[pickNRok("aks"+y+sg+i,tp.c,1,()=>true)];s=findS(e[0]);intro=e[1]}
-  else{const AK=/主題歌|オープニング|エンディング|ドラマ|コマーシャル|歌っ|歌う|歌が|デビュー曲/,A2=A.filter(o=>!AK.test(o.t));tp=pickOne(A2.length?A2:A);curSea="夏";s=choose("夏",null,true)} /* v1.63 曲が決まっている話題（主題歌など）は、その曲が流せないときは選ばない */ /* つながる曲が全部使われていたら、ふだんの選曲で */
+  else{const AK=/主題歌|オープニング|エンディング|ドラマ|コマーシャル|歌っ|歌う|歌が|デビュー曲/,A2=A.filter(o=>!isLk(o)&&!AK.test(o.t));
+   if(A2.length){tp=pickOne(A2);curSea="夏";s=choose("夏",null,true)}
+   else{const i2=pickNRok("ak"+y+sg,A,3,o=>o.cAll.length>0);if(i2>=0){tp=A[i2];const e=tp.cAll[pickNRok("aks"+y+sg+i2,tp.cAll,1,()=>true)];s=findS(e[0]);intro=e[1]}else{tp=pickOne(A);curSea="夏";s=choose("夏",null,true)}}} /* v1.63 曲が決まっている話題（主題歌など）は、その曲が流せないときは選ばない / v1.90 B-5 */
   if(!intro)intro=pk(["あの頃を思い出しながら、どうぞ。","あの頃の景色と一緒に、この一曲を。","そんな毎日のそばに、この曲がありました。"]);
   talk("あの頃のあなた",tp.t /* v1.52 コーナー名はジングルのタイトルコールで言うので、すぐ中身から */.split("{age}").join(ag)+BRK+intro+CUTN(pk([0,3]),s,tp.t+intro),{bed:"anokoro"});
   song("MUSIC",s,1)}
@@ -857,7 +862,8 @@ function buildPattern(opt={}){
  const pat=planNext(y),pset=planGet(y,pat);
  const byT=new Map(D0.songs.map(s=>[s[0],s]));
  const patList=(pset&&pset[pat]||[]).map(t=>byT.get(t)).filter(Boolean);
- const RH=k=>{let h={};try{h=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}return Array.isArray(h[y])?h[y]:[]},RT=RH("twrtopic");
+ const RH=k=>{let h={};try{h=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}return Array.isArray(h[y])?h[y]:[]},RS=RH("twrsong"),RT=RH("twrtopic"),RSA=recentSongsAll();
+ const rcS=t=>Math.max(RS.reduce((a,p,i)=>a+(Array.isArray(p)&&p.includes(t)?3-i:0),0),RSA.reduce((a,p,i)=>a+(p&&Array.isArray(p.s)&&p.s.includes(t)?3-i:0),0));
  const rcT=t=>RT.reduce((a,p,i)=>a+(Array.isArray(p)&&p.includes(t)?3-i:0),0);
  const usedT=new Set(),usedLet=[],usedAA=new Set(),usedLead=new Set(),usedPrevY=new Set();let usedWak=false;
  const stripWak=s=>{if(!s||!/^わかります、それ[。！]\s*/.test(s))return s;if(usedWak)return s.replace(/^わかります、それ[。！]\s*/,"");usedWak=true;return s};
@@ -876,7 +882,7 @@ function buildPattern(opt={}){
  const pickPTMusic=s=>{const mm=D0.meta[s[0]]||{},tc=tieClean(s),hasTie=!!tc&&!/ノンタイアップ|確認できず/.test(tc),hasR=mm.r>0;
   const ok=t=>(!t.includes("{r}")||hasR)&&(!t.includes("{tie}")||hasTie);const i=pickNRok("pt_music",PT.music,2,ok);return fillPT(PT.music[i>=0?i:1],s)};
  const NLK=D0.nlinks||{},lkM=t=>!!(t&&NLK[t]&&NLK[t][2]);
- const lkOkFor=(t,s)=>!lkM(t)||!!(s&&NLK[t]&&[].concat(NLK[t][0]).includes(s[0]));
+ const lkOkFor=(t,s)=>!lkM(t)||!!(s&&NLK[t]&&[].concat(NLK[t][0]).includes(s[0])&&rcS(s[0])<2);
  /* v1.85 49曲の外の曲（子ども枠・つながり専用・音楽の話題）を探す・番組内制約（歌手1回・季節限定曲・重複なし）を確かめる */
  let curPlan=[],strongUsed=false;
  const findS=t=>byT.get(t)||(D0.age&&D0.age.songs&&D0.age.songs.find(s=>s[0]===t))||(D0.lsongs||[]).find(s=>s[0]===t);
@@ -892,7 +898,7 @@ function buildPattern(opt={}){
   const pArt=new Set([...musA.map(x=>x[1]),...otherS.map(x=>x[1])]);
   return !pArt.has(s[1])};
  const replaceSlot=(slotSong,nextSong)=>{const i=curPlan.indexOf(slotSong);if(i>=0)curPlan[i]=nextSong};
- const lkExtraFor=(t,slotSong,sea,calm)=>{const v=t&&NLK[t];if(!v)return null;const c=[].concat(v[0]).map(findS).filter(s=>okExtra(s,slotSong,sea)&&(!calm||s[3]==="c"));return c.length?pickOne(c):null};
+ const lkExtraFor=(t,slotSong,sea,calm)=>{const v=t&&NLK[t];if(!v)return null;const c=[].concat(v[0]).map(findS).filter(s=>okExtra(s,slotSong,sea)&&(!calm||s[3]==="c")&&(!lkM(t)||rcS(s[0])<2));return c.length?pickOne(c):null};
  const tmOk=s=>{if(!s)return "";const vs=voSet(D0);if(!vs.length)return s;return s.split(/(?<=[。！])/).filter(x=>x.trim()).every(c=>voFind(c,D0))?s:""};
  const cutOk=(ids,x,nc)=>{const v=ids.filter(i=>tmOk(CUTN(i,x,nc)));return v.length?v:ids};
  const cutQ=(q,x,nc)=>{const ids=(x[5]?[0,3]:[0,1,2,3]).filter(i=>!(i===1&&/曲/.test(q))&&!(i===2&&/聴|どうぞ|お届け|いきましょう/.test(q)));return CUTN(pk(cutOk(ids,x,nc||q)),x,nc||q)};
@@ -918,8 +924,8 @@ function buildPattern(opt={}){
  const tkNext=s=>{for(let n=0;n<TK.length;n++){const v=TK[tk++%TK.length];if(lkOkFor(v,s))return v}return TK[tk++%TK.length]};
  const C0=shuf(D0.culture.filter(x=>!x.mo)).sort((p,q)=>rcT(p.t)-rcT(q.t));
  let lastMo=0;
- const items=(sea,slotSong)=>{const r=SEA[sea].r;
-  const canUse=x=>lkOkFor(x.t,slotSong)||(!strongUsed&&!!lkExtraFor(x.t,slotSong,sea,x.m==="s"));
+ const items=(sea,slotSong,lockSong)=>{const r=SEA[sea].r;
+  const canUse=x=>lkOkFor(x.t,slotSong)||(!lockSong&&!strongUsed&&!!lkExtraFor(x.t,slotSong,sea,x.m==="s"));
   const n=NEWS.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)&&canUse(x)).map(x=>({...x,k:"n"}));
   const c=D0.culture.filter(x=>r.includes(x.mo)&&x.mo>=lastMo&&!usedT.has(x.t)&&noG(x)&&canUse(x)).map(x=>({...x,k:"c",m:"b"}));
   const ns=shuf(n).sort((p,q)=>rcT(p.t)-rcT(q.t));if(KIDS)ns.sort((p,q)=>rk(p)-rk(q));
@@ -935,7 +941,9 @@ function buildPattern(opt={}){
  /* お便り（1通＋枠の曲。お便りがない年は PT.noletter＋枠の曲） */
  const emitLetter=slotSong=>{
   const reqM=(D0.req||[]).filter(r=>r.s===slotSong[0]);
-  const baseL=[...((AG&&AG.letters&&AG.letters[sg])||[]),...(D0.letters||[])].filter(L=>lkOkFor(L.t,slotSong)&&(!L.s||L.s===slotSong[0]||okExtra(findS(L.s),slotSong,curSea)));
+  const baseLAll=[...((AG&&AG.letters&&AG.letters[sg])||[]),...(D0.letters||[])];
+  const baseL0=baseLAll.filter(L=>lkOkFor(L.t,slotSong)&&(!L.s||(rcS(L.s)<2&&(L.s===slotSong[0]||okExtra(findS(L.s),slotSong,curSea)))));
+  const baseL=baseL0.length?baseL0:baseLAll.filter(L=>lkOkFor(L.t,slotSong)&&(!L.s||L.s===slotSong[0]||okExtra(findS(L.s),slotSong,curSea)));
   const pool=reqM.length&&(!baseL.length||Math.random()<.5)?reqM:baseL;
   if(!pool.length){jingle("corner");const nt=pickPT("noletter",PT.noletter);talk("MUSIC",nt+CUTN(pk([0,3]),slotSong,nt));song("MUSIC",slotSong);return}
   let c=pool.filter(L=>L.w===slotSong[3]);if(!c.length||(Math.min(...c.map(L=>rcT(L.name)))>=3&&pool.some(L=>rcT(L.name)<3)))c=pool;
@@ -950,23 +958,26 @@ function buildPattern(opt={}){
  /* あの頃のあなた（年齢あり＋データありなら専用ジングル＆画面、なければ PT.noage＋枠の曲。v1.85 作品名つき話題の印 lock と 49曲外の曲に対応） */
  const AK_RE=/主題歌|オープニング|エンディング|ドラマ|コマーシャル|歌っ|歌う|歌が|デビュー曲/;
  const akMatch=(o,s)=>o.s&&o.s.find(e=>e[0]===s[0]);
- const akExtraCands=(o,slotSong)=>o&&o.s&&o.s.length&&o.s.every(e=>!byT.has(e[0]))?o.s.map(e=>({e,s:findS(e[0])})).filter(x=>okExtra(x.s,slotSong,curSea)):[];
+ const akMatchOk=(o,s)=>!!akMatch(o,s)&&(!o.lock||rcS(s[0])<2);
+ const akExtraCands=(o,slotSong,allowHot)=>o&&o.s&&o.s.length&&o.s.every(e=>!byT.has(e[0]))?o.s.map(e=>({e,s:findS(e[0])})).filter(x=>okExtra(x.s,slotSong,curSea)&&(allowHot||!o.lock||rcS(x.s[0])<2)):[];
  const emitAnokoro=slotSong=>{
   const akPool=(AG&&AG.anokoro&&AG.anokoro[sg])||[];
   if(!akPool.length){jingle("corner");const na=pickPT("noage",PT.noage);talk("MUSIC",na+CUTN(pk([0,3]),slotSong,na));song("MUSIC",slotSong);return}
   const freshAK=arr=>{const m0=Math.min(...arr.map(o=>rcT(o.t)));return arr.filter(o=>rcT(o.t)===m0)};
   const hasLock=akPool.some(o=>o.lock),isLocked=o=>hasLock?!!o.lock:AK_RE.test(o.t);
-  const hitFresh=akPool.filter(o=>!!akMatch(o,slotSong)&&rcT(o.t)<3);
+  const hitFresh=akPool.filter(o=>akMatchOk(o,slotSong)&&rcT(o.t)<3);
   const hasHit=hitFresh.length>0;
+  const A2=akPool.filter(o=>!isLocked(o));
   const extraCandsPool=akPool.filter(o=>akExtraCands(o,slotSong).length>0);
   const extraFresh=extraCandsPool.filter(o=>rcT(o.t)<3);
-  const wantExtra=extraFresh.length>0&&Math.random()<extraFresh.length/akPool.length;
+  const extraAllPool=extraCandsPool.length?extraCandsPool:akPool.filter(o=>akExtraCands(o,slotSong,true).length>0);
+  const wantExtra=(extraFresh.length>0&&Math.random()<extraFresh.length/akPool.length)||(!hasHit&&!A2.length&&extraAllPool.length>0);
   let tp,playSong=slotSong,intro="";
   if(wantExtra){
-   const eSrc=freshAK(extraFresh);
+   const eSrc=freshAK(extraFresh.length?extraFresh:extraAllPool);
    const ei=pickNRok("ak"+y+sg,akPool,Math.min(3,Math.max(0,akPool.length-1)),o=>eSrc.includes(o));
    tp=ei>=0?akPool[ei]:pickOne(eSrc);
-   const cands=akExtraCands(tp,slotSong);
+   let cands=akExtraCands(tp,slotSong);if(!cands.length)cands=akExtraCands(tp,slotSong,true);
    const ci=pickNRok("aks"+y+sg+akPool.indexOf(tp),cands,Math.max(1,cands.length-1),()=>true);
    const picked=cands[ci>=0?ci:0];
    playSong=picked.s;intro=picked.e[1]||"";
@@ -976,7 +987,7 @@ function buildPattern(opt={}){
    const hitIdx=pickNRok("ak"+y+sg,akPool,3,o=>hSrc.includes(o));
    tp=hitIdx>=0?akPool[hitIdx]:pickOne(hSrc);intro=(akMatch(tp,slotSong)||[])[1]||"";
   }else{
-   const A2=akPool.filter(o=>!isLocked(o));const src=freshAK(A2.length?A2:akPool);
+   const src=freshAK(A2.length?A2:akPool);
    const j=pickNRok("ak"+y+sg,akPool,3,o=>src.includes(o));tp=j>=0?akPool[j]:pickOne(src);
   }
   usedT.add(tp.t);
@@ -988,7 +999,7 @@ function buildPattern(opt={}){
   for(let i=i0;i<out.length;i++)out[i].ak=1};
  /* ゲーム・映画コーナーの選択と出力（同じ組でなるべくかぶらせない） */
  const GM=D0.game,CM=D0.cinema;
- const GKW=/クロノ・トリガー|聖剣伝説|ロマンシング|バーチャファイター|テイルズ|ドラゴンクエスト|スーパーマリオ|ヨッシー|バーチャルボーイ|プレイステーション|セガサターン|ゲームボーイ|おもちゃ売り場/g;
+ const GKW=/クロノ・トリガー|聖剣伝説|ロマンシング|バーチャファイター|テイルズ|ドラゴンクエスト|スーパーマリオ|ヨッシー|バーチャルボーイ|プレイステーション|セガサターン|ゲームボーイポケット|ゲームボーイ|おもちゃ売り場|ナイツ|ポポロクロイス|ペルソナ|サクラ大戦|ワイルドアームズ|ポケットモンスター|NINTENDO64|バイオハザード/g;
  const GTALK=sel=>{const all=[...new Set((GM.talks||[]).concat(D0.news.concat(D0.culture).filter(x=>GAMET.test(x.t)).map(x=>x.t)))];
   const hit=new Set(sel.flatMap(g=>(g.t+g.g).match(GKW)||[]));return all.filter(t=>!(t.match(GKW)||[]).some(w=>hit.has(w)))};
  const pickGames=()=>{if(!GM||!GM.games||!GM.games.length)return null;
@@ -1015,7 +1026,8 @@ function buildPattern(opt={}){
   for(let i=i0;i<out.length;i++)out[i].gm=1};
  const pickFilm=()=>{if(!CM||!CM.films||!CM.films.length)return null;
   const sfRec=getSetRec().f;let h={};try{h=JSON.parse(localStorage.getItem("twrcine")||"{}")}catch(e){}const rec=Array.isArray(h[y])?h[y]:[];
-  let pool=CM.films.filter(f=>!used.has(f.tr[0]));if(!pool.length)pool=CM.films.slice();
+  const planT=new Set(curPlan.filter(Boolean).map(s=>s[0]));
+  let pool=CM.films.filter(f=>!used.has(f.tr[0])&&!planT.has(f.tr[0]));if(!pool.length)pool=CM.films.filter(f=>!used.has(f.tr[0]));if(!pool.length)pool=CM.films.slice();
   const pSet=pool.filter(f=>!sfRec.includes(f.f));if(pSet.length)pool=pSet;
   const p2=pool.filter(f=>!rec.slice(0,2).includes(f.f));if(p2.length)pool=p2;
   const wt=f=>(f.w||1)*(KIDS&&f.kids?3:1);let r=Math.random()*pool.reduce((a,f)=>a+wt(f),0),k=0;for(;k<pool.length-1;k++){r-=wt(pool[k]);if(r<0)break}
@@ -1042,15 +1054,18 @@ function buildPattern(opt={}){
  if(pv&&pv!==y){tm0="前回の旅は、"+pv+"年でした。"+(y>pv?"今日は、時計の針を進めます。":"今日は、時計の針を巻き戻します。")}
  else if(pv===y)tm0=(hasCold?"前回に続いて、今日もこの年を旅します。":"前回に続いて、もう一度"+y+"年へ。")+"今日はどんな一年に出会えるでしょうか。";
  const tm=tmOk(tm0),dropTm=tm?"":tm0;
+ let openLocked=false;
  const makeOpenPre=s09=>{
   const hi=helloT(m,pat!=="season"),ptO=pickPT("open_"+pat,PT.open[pat]);
   const sadOp=new Set(Array.isArray(D0.openSad)?D0.openSad:[]),noSad=!(s09&&s09[3]==="c");
   const ops=D0.open.filter((x,i)=>lkOkFor(x,s09)&&(!noSad||!sadOp.has(i)));
   const opBase=D0.open.filter((x,i)=>!noSad||!sadOp.has(i));
-  const opSrc=ops.length?ops:(opBase.length?opBase:D0.open);
+  const opBaseFree=opBase.filter(x=>!lkM(x));
+  const opSrc=ops.length?ops:(opBaseFree.length?opBaseFree:(opBase.length?opBase:D0.open));
   const minOpOv=Math.min(...opSrc.map(x=>ov(x,hi+tm0+ptO)));
   const opIdx=pickNRok("op"+y,D0.open,4,x=>opSrc.includes(x)&&ov(x,hi+tm0+ptO)===minOpOv);
   let op=D0.open[opIdx>=0?opIdx:D0.open.indexOf(opSrc[0])];
+  openLocked=lkM(op);
   if(hasCold||pv===y){const ss=op.split(/(?<=[。！])/);const i=ss.findIndex(x=>x.includes(y+"年"));if(i>=0&&ss.length>1){ss.splice(i,1);op=ss.join("")}}
   return hi+tm0+BRK+ptO+BRK+op+(AG?ageLine(y,ag):"")+(LV?pickNRlow("lin",LIVE.lin,1,hi+tm0+op):"")+BRK};
  const emitFinalGreeting=ctx=>{
@@ -1085,17 +1100,16 @@ function buildPattern(opt={}){
    D0.songs.filter(x=>x[3]==="c"&&!used.has(x[0])&&okTh(x))];
   let w=tiers.find(a=>a.length)||[];if(!w.length)return null;
   const notInSet=w.filter(x=>!setSongs.has(x[0]));if(notInSet.length)w=notInSet;
-  const RS=RH("twrsong"),RSA=recentSongsAll(),rcS=t=>Math.max(RS.reduce((a,p,i)=>a+(Array.isArray(p)&&p.includes(t)?3-i:0),0),RSA.reduce((a,p,i)=>a+(p&&Array.isArray(p.s)&&p.s.includes(t)?3-i:0),0));
   const m0=Math.min(...w.map(x=>rcS(x[0])));w=w.filter(x=>rcS(x[0])===m0);
   return pickOne(w)};
  /* 春夏秋冬の季節コーナー（枠の曲 slotSong を流す。重いニュースのあと明るい曲になる場合は安全網、v1.85 結びついた曲の差し替えに対応） */
  const seaCorner=(name,sea,slotSong,copt={})=>{
-  const it=items(sea,slotSong);
+  const it=items(sea,slotSong,!!copt.lockSong);
   const cFresh=it.c.filter(x=>rcT(x.t)<3);
   let pick=copt.k==="c"?(cFresh.length?cFresh.slice(0,1).concat(it.n.slice(0,copt.n?1:0)):it.n.slice(0,copt.n?1:0)):it.n.slice(0,1);
   if(!pick.length&&!(copt.k==="c"&&it.c.length&&rcT(it.c[0].t)>=3))pick=it.c.slice(0,1);
   let playSong=slotSong;
-  if(pick.length>1&&pick.some(x=>x.m==="s"))pick=pick.filter(x=>!lkM(x.t)||lkOkFor(x.t,playSong)||!!lkExtraFor(x.t,playSong,sea,true));
+  if(pick.length>1&&pick.some(x=>x.m==="s"))pick=pick.filter(x=>!lkM(x.t)||lkOkFor(x.t,playSong)||(!copt.lockSong&&!!lkExtraFor(x.t,playSong,sea,true)));
   if(pick.some(x=>x.m==="s")&&playSong[3]!=="c"){
    const lightN=it.n.filter(x=>x.m!=="s");
    if(lightN.length){pick=copt.k==="c"?it.c.slice(0,1).concat(lightN.slice(0,copt.n?1:0)):lightN.slice(0,1);if(!pick.length)pick=it.c.slice(0,1)}
@@ -1104,10 +1118,10 @@ function buildPattern(opt={}){
   const ser=pick.some(x=>x.m==="s");
   let lkBr=null;
   const strongX=pick.filter(x=>lkM(x.t)).pop();
-  if(strongX&&!lkOkFor(strongX.t,playSong)){
+  if(!copt.lockSong&&strongX&&!lkOkFor(strongX.t,playSong)){
    const ls=lkExtraFor(strongX.t,playSong,sea,ser);
    if(ls){replaceSlot(playSong,ls);playSong=ls;strongUsed=true;lkBr=NLK[strongX.t][1]||""}
-  }else if(!ser&&!strongUsed&&pick.length){
+  }else if(!copt.lockSong&&!ser&&!strongUsed&&pick.length){
    const lastT=pick[pick.length-1].t,NL=!lkM(lastT)&&NLK[lastT];
    if(NL&&Math.random()<.3){const ls=lkExtraFor(lastT,playSong,sea,false);if(ls){replaceSlot(playSong,ls);playSong=ls;lkBr=NL[1]||""}}
   }
@@ -1129,11 +1143,12 @@ function buildPattern(opt={}){
   const S=patList.slice(); /* 0:冬, 1:春, 2:夏, 3:夏お便り, 4:夏あの頃, 5:秋, 6:暮, 7:暮end */
   curPlan=S;
   const akPool=(AG&&AG.anokoro&&AG.anokoro[sg])||[];
-  if(akPool.length&&!akPool.some(o=>akMatch(o,S[4])))swapMatch(S,[2,3,4],s=>akPool.some(o=>akMatch(o,s)),4);
+  if(akPool.length&&!akPool.some(o=>akMatchOk(o,S[4])))swapMatch(S,[2,3,4],s=>akPool.some(o=>akMatchOk(o,s)),4);
   if((D0.req||[]).length&&!D0.req.some(r=>r.s===S[3][0]))swapMatch(S,[2,3],s=>D0.req.some(r=>r.s===s[0]),3);
   /* 09 オープニング（冬） */
   setSec("09","冬");if(hasCold)talk("TIME WAVE RADIO",cold,{noBed:true});jingle("station_id");
-  seaCorner("OPENING","冬",S[0],{pre:makeOpenPre(S[0]),dropTm,spon:cmKind?SPON_OPEN+BRK:"",greet:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
+  const pre09=makeOpenPre(S[0]);
+  seaCorner("OPENING","冬",S[0],{pre:pre09,lockSong:openLocked,dropTm,spon:cmKind?SPON_OPEN+BRK:"",greet:true,bed:JSTYLE==="theme"&&jOn?"opening":undefined});
   /* 08 春の話題 */
   setSec("08","春");jingle("corner");seaCorner("春のニュース","春",S[1]);
   /* 07 夏の話題 */
@@ -1176,7 +1191,7 @@ function buildPattern(opt={}){
   const takeRem=pred=>{const i=rem.findIndex(pred);return i>=0?rem.splice(i,1)[0]:null};
   const s08=takeRem(s=>mtMap.has(s[0])),s05=takeRem(s=>mtMap.has(s[0]));
   const akPool=(AG&&AG.anokoro&&AG.anokoro[sg])||[];
-  const s06=akPool.length?takeRem(s=>akPool.some(o=>akMatch(o,s))):null;
+  const s06=akPool.length?takeRem(s=>akPool.some(o=>akMatchOk(o,s))):null;
   const s07=(D0.req||[]).length?takeRem(s=>D0.req.some(r=>r.s===s[0])):null;
   const fill=v=>v||rem.shift();
   const r09=fill(null),r08=fill(s08),r07=fill(s07),r06=fill(s06),r05=fill(s05);
@@ -1226,7 +1241,7 @@ function buildPattern(opt={}){
   const endSong=patList[6],rem=patList.slice(0,6); /* 6曲: 09,08,07,06,05,02 */
   const takeRem=pred=>{const i=rem.findIndex(pred);return i>=0?rem.splice(i,1)[0]:null};
   const akPool=(AG&&AG.anokoro&&AG.anokoro[sg])||[];
-  const s06=akPool.length?takeRem(s=>akPool.some(o=>akMatch(o,s))):null;
+  const s06=akPool.length?takeRem(s=>akPool.some(o=>akMatchOk(o,s))):null;
   const s07=(D0.req||[]).length?takeRem(s=>D0.req.some(r=>r.s===s[0])):null;
   const fill=v=>v||rem.shift();
   const c09=fill(null),c08=fill(null),c07=fill(s07),c06=fill(s06),c05=fill(null),c02=fill(null);
@@ -1282,7 +1297,7 @@ function buildPattern(opt={}){
 /* ---- 設定画面 ---- */
 function patPaint(y){const hasPat=(DATA&&DATA.year===y)?!!DATA.meta:PAT_Y.includes(y);
  document.querySelectorAll('.seg[data-k="pat"] button').forEach(b=>b.disabled=!hasPat);
- if($("patnote"))$("patnote").textContent=hasPat?(st.pat==="auto"?"春夏秋冬 → ランキング → カルチャー の順に回ります。":"選んだ形（"+L.pat[st.pat]+"）で番組を作ります。"):"この年は季節の構成で番組を作ります（番組の形を選べるのは、いまは1995年だけです）。"}
+ if($("patnote"))$("patnote").textContent=hasPat?(st.pat==="auto"?"春夏秋冬 → ランキング → カルチャー の順に回ります。":"選んだ形（"+L.pat[st.pat]+"）で番組を作ります。"):"この年は季節の構成で番組を作ります（番組の形を選べるのは、いまは"+fmtYears(PAT_Y)+"です）。"}
 function paint(){
  document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st[g.dataset.k])));
  const y=+$("year").value;$("yr").textContent=y;tpanUpd(y);
@@ -1291,7 +1306,7 @@ function paint(){
   const sv=svc();ch.push([sv===SP?(spTok?"Spotify":"Spotify 未ログイン"):sv.name,sv===SP?(spTok?"ok":"ng"):""]);
   S.replaceChildren(...ch.map(([x,c])=>{const e=document.createElement("span");e.textContent=x;if(c)e.className=c;return e}));const b=document.createElement("b");b.textContent="変える ›";S.append(b)}
  patPaint(y);
- {const a=ageAt(y);$("agenote").textContent=a==null?"空欄なら、年齢に関係なく番組を作ります。":y+"年のあなたは、"+ageDesc(a)+"。"+(AGE_Y.includes(y)?"その年齢に合わせた曲・話題・コーナーでお届けします。":"（年齢に合わせた番組は、いまは1995年だけです）")}
+ {const a=ageAt(y),hasAge=(DATA&&DATA.year===y)?!!DATA.age:AGE_Y.includes(y);$("agenote").textContent=a==null?"空欄なら、年齢に関係なく番組を作ります。":y+"年のあなたは、"+ageDesc(a)+"。"+(hasAge?"その年齢に合わせた曲・話題・コーナーでお届けします。":"（年齢に合わせた番組は、いまは"+fmtYears(AGE_Y)+"です）")}
  const ok=AV.includes(y);$("go").disabled=!ok;$("scb").disabled=!ok;$("shuf").disabled=!ok;$("go").textContent=ok?"放送開始":y+"年は準備中（いまは1990〜2005年）";if(ok)load(y).catch(()=>{});$("again").textContent="別の"+y+"年をもう一度";
  dial();spPaint();try{localStorage.setItem("twr",JSON.stringify(st))}catch(e){}}
 const onAir=()=>document.body.classList.contains("on");
@@ -1942,8 +1957,8 @@ function script(){if(!DATA)return;const pr=document.body.classList.contains("on"
 function withData(f){const y=+$("year").value;if(!AV.includes(y))return;if(DATA&&DATA.year===y){f();return}$("msg").textContent="台本を読み込み中…";load(y).then(d=>{DATA=d;$("msg").textContent="";f()}).catch(()=>{$("msg").textContent="台本を読み込めませんでした。通信状態を確認してください。"})}
 function toggleSc(b){const o=$("sc").classList.toggle("open");if(o){withData(script);$("sc").scrollIntoView({behavior:"smooth"})}
  $("scb").textContent=$("sc").classList.contains("open")?"台本を閉じる":"台本を読む";$("scb2").textContent=$("sc").classList.contains("open")?"台本を閉じる":"台本を全部読む"}
-$("gtry").addEventListener("click",()=>withData(()=>{if(!DATA.game){$("msg").textContent=DATA.year+"年のゲームコーナーは、まだありません（いまは1995年だけ）";return}prog=build({gameOnly:true});lg("ゲームコーナーだけ試聴");$("go").click()}));
-$("ctry").addEventListener("click",()=>withData(()=>{if(!DATA.cinema){$("msg").textContent=DATA.year+"年の映画コーナーは、まだありません（いまは1995年だけ）";return}prog=build({cinemaOnly:true});lg("映画コーナーだけ試聴");$("go").click()})); /* v1.55 */ /* v1.39 止める位置を確かめる用。お試しモードでも1ループ流す */
+$("gtry").addEventListener("click",()=>withData(()=>{if(!DATA.game){$("msg").textContent=DATA.year+"年のゲームコーナーは、まだありません（いまは"+fmtYears(AGE_Y)+"です）";return}prog=build({gameOnly:true});lg("ゲームコーナーだけ試聴");$("go").click()}));
+$("ctry").addEventListener("click",()=>withData(()=>{if(!DATA.cinema){$("msg").textContent=DATA.year+"年の映画コーナーは、まだありません（いまは"+fmtYears(AGE_Y)+"です）";return}prog=build({cinemaOnly:true});lg("映画コーナーだけ試聴");$("go").click()})); /* v1.55 */ /* v1.39 止める位置を確かめる用。お試しモードでも1ループ流す */
 $("scb").addEventListener("click",toggleSc);$("shuf").addEventListener("click",()=>withData(()=>{prog=build();if(!$("sc").classList.contains("open"))toggleSc();else script()}));$("scb2").addEventListener("click",toggleSc);
 let capOn=true;try{capOn=localStorage.getItem("twrcap")!=="0"}catch(e){}
 function capPaint(){$("cap").classList.toggle("off",!capOn);$("capt").textContent="字幕："+(capOn?"オン":"オフ")}
@@ -2024,7 +2039,8 @@ function planSet(songs,slots,mem){
    const needCalm=isCalmSlot(p,sl);
    const strict=s=>{const m=metaOf(s);if(!m||!Array.isArray(m.pat)||!m.pat.includes(p))return false;if(p!=="season"||!sl.sea)return true;if(spNear(s[4],sl.sea,0))return true;if(!needCalm&&isSeaOrphan(s)){const hasAdj=freeSeaSlots.some(x=>spThOK(s,x)&&spNear(s[4],x.sea,1));return hasAdj?spNear(s[4],sl.sea,1):true}return false};
    const loose=s=>{const m=metaOf(s);if(!m)return false;if(p==="culture")return !!m.tie&&!/ノンタイアップ|確認できず/.test(m.tie);if(p==="ranking")return m.r>=1&&m.r<=60;return !sl.sea||spNear(s[4],sl.sea,1)};
-   let pool=songs.filter(s=>spThOK(s,sl)&&spRelSlotOK(s,p,sl,c2Cnt,c3Cnt,yr,metaOf));
+   const thOK=s=>spThOK(s,sl)||(p==="ranking"&&!!metaOf(s)&&metaOf(s).r>=1&&metaOf(s).r<=10&&Array.isArray(metaOf(s).pat)&&metaOf(s).pat.includes("ranking"));
+   let pool=songs.filter(s=>thOK(s)&&spRelSlotOK(s,p,sl,c2Cnt,c3Cnt,yr,metaOf));
    if(!pool.length)pool=songs.filter(s=>spRelSlotOK(s,p,sl,c2Cnt,c3Cnt,yr,metaOf));
    if(!pool.length)pool=songs;
    const hasCalm=pool.some(s=>s[3]==="c");

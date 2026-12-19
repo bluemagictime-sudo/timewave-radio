@@ -1,0 +1,516 @@
+{
+ "year": 1996,
+ "note": "1996年のランキングの58曲（docs/1996/song_select/selected.json から tools/make_1996_meta.py で作った）。pat：季節の印の曲は season だけ、空も飛べるはずは ranking だけ、タイアップのない曲は culture なし。",
+ "songs": {
+  "名もなき詩": {
+   "rank": 1,
+   "tie": "ドラマ『ピュア』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "DEPARTURES": {
+   "rank": 2,
+   "tie": "JR東日本「JR Ski Ski」CM",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "LA・LA・LA LOVE SONG": {
+   "rank": 3,
+   "tie": "ドラマ『ロングバケーション』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "チェリー": {
+   "rank": 4,
+   "tie": "ノンタイアップ（2019年NTT東日本CMでカバー起用）",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "花 -Mémento-Mori-": {
+   "rank": 5,
+   "tie": "ノンタイアップ",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "空も飛べるはず": {
+   "rank": 6,
+   "tie": "ドラマ『白線流し』主題歌",
+   "pat": [
+    "ranking"
+   ],
+   "rel": "1994-04"
+  },
+  "愛の言霊": {
+   "rank": 7,
+   "tie": "ドラマ『透明人間』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "I'm proud": {
+   "rank": 8,
+   "tie": "TBC CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ミエナイチカラ": {
+   "rank": 11,
+   "tie": "アニメ『地獄先生ぬ～べ～』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Real Thing Shakes": {
+   "rank": 12,
+   "tie": "ドラマ『俺たちに気をつけろ。』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "あなたに逢いたくて": {
+   "rank": 14,
+   "tie": "Canon「PIXEL」CF",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "アジアの純真": {
+   "rank": 15,
+   "tie": "キリン「天然育ち」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "これが私の生きる道": {
+   "rank": 16,
+   "tie": "資生堂『ティセラ』CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ALICE": {
+   "rank": 17,
+   "tie": "森永「ICE BOX」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "そばかす": {
+   "rank": 18,
+   "tie": "アニメ『るろうに剣心』オープニング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "マイ フレンド": {
+   "rank": 19,
+   "tie": "アニメ『SLAM DUNK』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "TO LOVE YOU MORE": {
+   "rank": 20,
+   "tie": "ドラマ『恋人よ』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ],
+   "rel": "1995-10"
+  },
+  "いいわけ": {
+   "rank": 21,
+   "tie": "ドラマ『Age,35 恋しくて』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Another Orion": {
+   "rank": 22,
+   "tie": "ドラマ『硝子のかけらたち』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "恋心": {
+   "rank": 23,
+   "tie": "三貴「カメリアダイヤモンド」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "熱くなれ": {
+   "rank": 24,
+   "tie": "NHKアトランタ五輪放送テーマ",
+   "pat": [
+    "season"
+   ]
+  },
+  "田園": {
+   "rank": 25,
+   "tie": "ドラマ『コーチ』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Swallowtail Butterfly": {
+   "rank": 26,
+   "tie": "映画『スワロウテイル』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "save your dream": {
+   "rank": 27,
+   "tie": "ロッテ「紗々」CF",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "渚": {
+   "rank": 29,
+   "tie": "グリコ「ポッキー」CM",
+   "pat": [
+    "season"
+   ]
+  },
+  "YELLOW YELLOW HAPPY": {
+   "rank": 30,
+   "tie": "『ウリナリ!!』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "BELOVED": {
+   "rank": 31,
+   "tie": "ドラマ『ひと夏のプロポーズ』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "心を開いて": {
+   "rank": 32,
+   "tie": "大塚製薬「ポカリスエット」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "マシンガンをぶっ放せ": {
+   "rank": 33,
+   "tie": "ノンタイアップ",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "ミッドナイト・シャッフル": {
+   "rank": 34,
+   "tie": "ドラマ『銀狼怪奇ファイル』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "FRIENDSHIP": {
+   "rank": 35,
+   "tie": "ドラマ『竜馬におまかせ!』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ガッツだぜ!!": {
+   "rank": 36,
+   "tie": "『新品部隊』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ],
+   "rel": "1995-12"
+  },
+  "JAM": {
+   "rank": 39,
+   "tie": "『ポップジャム』エンディング／カップリング「Tactics」はアニメ『るろうに剣心』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "グロリアス": {
+   "rank": 40,
+   "tie": "ヴィクトリア TV-CF",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Can't Stop Fallin' in Love": {
+   "rank": 41,
+   "tie": "JR東日本「JR Ski Ski」CM",
+   "pat": [
+    "season"
+   ]
+  },
+  "Is this love": {
+   "rank": 43,
+   "tie": "当時のタイアップ確認できず",
+   "pat": [
+    "season",
+    "ranking"
+   ]
+  },
+  "Body & Soul": {
+   "rank": 45,
+   "tie": "日清シスコ「シスコーン」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "バンザイ 〜好きでよかった〜": {
+   "rank": 46,
+   "tie": "ドラマ『勝利の女神』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Forever Love": {
+   "rank": 47,
+   "tie": "映画『X』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "イージュー★ライダー": {
+   "rank": 48,
+   "tie": "日産「ウイングロード」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "FREEDOM": {
+   "rank": 57,
+   "tie": "KDDI CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "MADE IN JAPAN": {
+   "rank": 63,
+   "tie": "春の高校バレーイメージソング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "夢で逢えたら": {
+   "rank": 67,
+   "tie": "ライオン「クリスタ」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Now and Then 〜失われた時を求めて〜": {
+   "rank": 69,
+   "tie": "ドラマ『ナチュラル 愛のゆくえ』オープニング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "I Need to Be in Love": {
+   "rank": 71,
+   "tie": "ドラマ『未成年』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ],
+   "rel": "1995-11"
+  },
+  "今夜はHearty Party": {
+   "rank": 74,
+   "tie": "ケンタッキー クリスマスCM",
+   "pat": [
+    "season"
+   ],
+   "rel": "1995-11"
+  },
+  "ゲレンデがとけるほど恋したい": {
+   "rank": 77,
+   "tie": "映画『ゲレンデがとけるほど恋したい!』主題歌／アルペンCM",
+   "pat": [
+    "season"
+   ],
+   "rel": "1995-12"
+  },
+  "クラシック": {
+   "rank": 78,
+   "tie": "日清「野菜スープヌードル」CM",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "君を忘れない": {
+   "rank": 79,
+   "tie": "ドラマ『みにくいアヒルの子』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "まちぶせ": {
+   "rank": 81,
+   "tie": "『TVおじゃマンボウ』エンディング（荒井由実時代の曲の再発売）",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "太陽は罪な奴": {
+   "rank": 82,
+   "tie": "キリンラガービール キャンペーンソング",
+   "pat": [
+    "season"
+   ]
+  },
+  "旅人よ 〜The Longest Journey": {
+   "rank": 85,
+   "tie": "『進め!電波少年』猿岩石応援ソング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "夢見る少女じゃいられない": {
+   "rank": 86,
+   "tie": "ドラマ『Vの炎』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ],
+   "rel": "1995-11"
+  },
+  "PRIDE": {
+   "rank": 87,
+   "tie": "ドラマ『ドク』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ひとりじゃない": {
+   "rank": 90,
+   "tie": "アニメ『ドラゴンボールGT』エンディング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "Now You're Not Here": {
+   "rank": 91,
+   "tie": "ドラマ『真昼の月』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "TAKE ME HIGHER": {
+   "rank": 92,
+   "tie": "特撮『ウルトラマンティガ』オープニング",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  },
+  "ごめんね…": {
+   "rank": 95,
+   "tie": "『火曜サスペンス劇場』主題歌",
+   "pat": [
+    "season",
+    "ranking",
+    "culture"
+   ]
+  }
+ }
+}

@@ -195,10 +195,11 @@ try {
     envY.api.st.pat = 'auto';
     envY.api.st.age = '';
     envY.ctx.__H = 19;
-    envY.api.setData(loadYear(y));
+    const dy = loadYear(y);
+    envY.api.setData(dy);
     for (let i = 0; i < 200; i++) {
       const prog = envY.api.build();
-      const isPatYear = y === 1995;
+      const isPatYear = !!dy.meta;
       const pat = isPatYear ? getPat(prog) : 'season';
       for (const m of regMusic(prog)) {
         const th = m.song[5];
@@ -207,7 +208,10 @@ try {
           if (pat !== 'season' || m.sea !== '暮') c2XmasBad++;
           else c2XmasOk++;
         } else {
-          if (pat !== 'season' || !SEA_TH5[m.sea] || !SEA_TH5[m.sea].includes(th)) c2OtherBad++;
+          // v1.90 B-6: 年間10位以内かつ pat に ranking を含む季節の曲はランキング番組でも可
+          const mm = dy.meta && dy.meta[m.song[0]];
+          const isB6 = pat === 'ranking' && !!mm && mm.r >= 1 && mm.r <= 10 && Array.isArray(mm.pat) && mm.pat.includes('ranking');
+          if (!isB6 && (pat !== 'season' || !SEA_TH5[m.sea] || !SEA_TH5[m.sea].includes(th))) c2OtherBad++;
         }
       }
     }
@@ -336,7 +340,7 @@ try {
   const under10 = cat1Shares.filter(x => x.pct < 10);
   const appvM = htmlNow.match(/id="appv">([^<]+)</);
   const appVM = htmlNow.match(/const APP_V="([^"]+)";/);
-  const verOk = !!(appvM && appvM[1] === '1.89' && appVM && appVM[1] === '1.89' && versionJson.v === '1.89');
+  const verOk = !!(appvM && appVM && appvM[1] === appVM[1] && appvM[1] === versionJson.v && parseFloat(versionJson.v) >= 1.89);
 
   const ok5 = c5DupArt === 0 && c5DupSong === 0 && c5CountBad === 0 && c5HeavyBright === 0 &&
     c5Braces === 0 && c5VoiceMiss === 0 && under10.length === 0 && verOk;

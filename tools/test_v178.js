@@ -13,6 +13,7 @@ const raw1995Now = fs.readFileSync(path.join(repo, 'years', '1995.json'), 'utf8'
 const d1995Now = JSON.parse(raw1995Now);
 const d1995Old = JSON.parse(cp.execSync('git show main:years/1995.json', { cwd: repo, encoding: 'utf8' }));
 const voice1995 = JSON.parse(fs.readFileSync(path.join(repo, 'voice', '1995.json'), 'utf8'));
+const voiceCommon = JSON.parse(fs.readFileSync(path.join(repo, 'voice', 'common.json'), 'utf8'));
 const texts178 = JSON.parse(fs.readFileSync(path.join(repo, 'orders', 'v1.78_texts.json'), 'utf8'));
 delete texts178._note;
 
@@ -144,8 +145,8 @@ try {
   // ---- 条件 1：years/ で 1995.json 以外の変更なし ----
   const yearsChanged = cp.execSync('git diff --name-only main -- years/', { cwd: repo, encoding: 'utf8' })
     .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  // v1.89: クリスマス印5曲の更新対象年（1990/1991/1992/1995/1997）のみ許容
-  const allowedYears = new Set(['years/1990.json', 'years/1991.json', 'years/1992.json', 'years/1995.json', 'years/1997.json']);
+  // v1.89/v1.90: クリスマス印5曲（1990/1991/1992/1995/1997）＋1996年台本更新を許容
+  const allowedYears = new Set(['years/1990.json', 'years/1991.json', 'years/1992.json', 'years/1995.json', 'years/1996.json', 'years/1997.json']);
   const only1995 = yearsChanged.every(f => allowedYears.has(f));
   addRow(1, 'years/ に許容年以外の変更がない（git diff main）',
     `years変更=[${yearsChanged.join(',')}]`, '想定外年なし', only1995);
@@ -336,7 +337,8 @@ try {
     s === '明日の新聞の一面も、きっとこの話題ですよね。' ||
     s === 'いやあ、明るいニュースは、やっぱりうれしいですね。' ||
     s === '今、街のあちこちで、この話題が聞こえてきます。' ||
-    // v1.88 A: 朝・昼つなぎ（実運用では tmOk で声なし回避・test_v188 で声100%確認）と common.json 収録済み春曲紹介
+    // v1.88 A / v1.90: 朝・昼つなぎや voice/common.json 収録済み汎用文（乱数ずれで新規出現したもの。test_v188 で1995年声100%確認）
+    !!(voiceCommon.map && voiceCommon.map[envNow.api.yomi(s).trim()]) ||
     /^\d+月といえば、もうひとつ。$/.test(s) ||
     s === '週末の映画館には、長い列ができていました。' ||
     s === '新しい季節の始まりに、背中を押してくれる一曲です。' ||

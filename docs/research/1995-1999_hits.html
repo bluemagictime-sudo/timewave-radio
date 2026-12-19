@@ -1,0 +1,6086 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>1995〜1999年ヒット曲リスト</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eceef1;
+        --surface: #ffffff;
+        --surface-2: #f4f6f8;
+        --ink: #16181d;
+        --ink-2: #4b515c;
+        --ink-3: #7c838f;
+        --line: #d9dde3;
+        --accent: #0e7c86;
+        --accent-soft: #e0f0f1;
+        --green: #1db954;
+        --green-ink: #0b3d1e;
+        --shadow: 0 1px 2px rgba(20, 24, 32, .06), 0 8px 24px rgba(20, 24, 32, .06);
+      }
+      [data-year="1996"] { --accent: #c23a6d; --accent-soft: #fbe7ef; }
+      [data-year="1997"] { --accent: #6d4fc2; --accent-soft: #ece6fb; }
+      [data-year="1998"] { --accent: #c2410c; --accent-soft: #fdeadd; }
+      [data-year="1999"] { --accent: #1d4ed8; --accent-soft: #e3ebfd; }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1116;
+          --surface: #1a1d24;
+          --surface-2: #22262f;
+          --ink: #f2f3f6;
+          --ink-2: #b9bfca;
+          --ink-3: #868e9c;
+          --line: #2c313c;
+          --accent: #3ec6d4;
+          --accent-soft: #14333a;
+          --green-ink: #062b15;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+        }
+        [data-year="1996"] { --accent: #f06ba0; --accent-soft: #3d1a29; }
+        [data-year="1997"] { --accent: #b79aff; --accent-soft: #2b2145; }
+        [data-year="1998"] { --accent: #fb923c; --accent-soft: #3d2412; }
+        [data-year="1999"] { --accent: #7aa5ff; --accent-soft: #1c2a4d; }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, summary { min-height: 2.25rem; font: inherit; }
+      a { color: inherit; }
+      .wrap { max-width: 1020px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 28px 0 20px; }
+      .hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 20px; }
+      .hero-year {
+        font-family: "Zen Kaku Gothic New", sans-serif;
+        font-weight: 900;
+        font-size: clamp(56px, 13vw, 104px);
+        line-height: 1;
+        letter-spacing: .01em;
+        color: var(--accent);
+      }
+      .hero-year small { font-size: .38em; margin-left: .06em; }
+      .hero-sub { padding-bottom: 10px; color: var(--ink-2); font-size: 14px; max-width: 34em; }
+      .hero-sub strong { color: var(--ink); }
+      .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 16px; }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 14px; font-size: 13px; color: var(--ink-2);
+      }
+      .stat b { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 20px; color: var(--ink); margin-right: 2px; }
+      .playlist-cta {
+        display: inline-flex; align-items: center; gap: 10px;
+        background: var(--green); color: #fff; text-decoration: none;
+        font-weight: 700; font-size: 16px;
+        padding: 13px 22px; border-radius: 999px;
+        box-shadow: var(--shadow);
+      }
+      .playlist-cta:active { transform: translateY(1px); }
+      .playlist-cta svg { flex: none; }
+      .playlist-note { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+
+      /* ---------- controls ---------- */
+      .controls {
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        padding: 10px 0 10px; margin: 0 -16px; padding-left: 16px; padding-right: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .year-switch {
+        display: inline-flex; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+      }
+      .year-switch button {
+        border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+        font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 17px;
+        padding: 6px 14px; border-radius: 999px; min-height: 40px;
+      }
+      .year-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+      .search-box { position: relative; flex: 1 1 200px; min-width: 160px; }
+      .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+      .search-box input {
+        width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface); color: var(--ink); font: inherit; font-size: 15px;
+        padding: 8px 38px 8px 38px; outline: none;
+      }
+      .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .search-clear {
+        position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+        width: 36px; height: 36px; min-height: 36px; border: 0; border-radius: 50%;
+        background: transparent; color: var(--ink-3); cursor: pointer; font-size: 16px;
+        display: none; align-items: center; justify-content: center;
+      }
+      .search-box.has-text .search-clear { display: inline-flex; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 5px 14px; font-size: 13.5px; font-weight: 500;
+        cursor: pointer; min-height: 36px;
+      }
+      .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .tieup-select {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 5px 10px; font-size: 13.5px; min-height: 36px; cursor: pointer;
+      }
+      .result-line { font-size: 13px; color: var(--ink-3); margin: 14px 2px 0; min-height: 1.2em; }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 34px; }
+      .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 6px; }
+      .sec-head h2 {
+        font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900;
+        font-size: 24px; margin: 0; letter-spacing: .02em;
+      }
+      .sec-count {
+        font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900;
+        color: var(--accent); font-size: 17px;
+      }
+      .sec-note { color: var(--ink-3); font-size: 13px; margin: 0 0 14px; }
+
+      .song-list { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+      .song {
+        display: grid; grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 4px 14px; align-items: center;
+        padding: 11px 16px 11px 8px; border-top: 1px solid var(--line);
+      }
+      .song:first-child { border-top: 0; }
+      .rank {
+        font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900;
+        font-size: 19px; text-align: center; color: var(--ink-3);
+      }
+      .song.top .rank { color: var(--accent); font-size: 23px; }
+      .song-main { min-width: 0; }
+      .song-title {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-weight: 700; font-size: 15.5px; text-decoration: none; line-height: 1.45;
+        padding: 2px 0;
+      }
+      .song-title:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+      .play-dot {
+        flex: none; width: 22px; height: 22px; border-radius: 50%;
+        background: var(--green); display: inline-flex; align-items: center; justify-content: center;
+      }
+      .artist { color: var(--ink-2); font-size: 13.5px; }
+      .tieup { color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+      .tag {
+        display: inline-block; font-size: 11px; font-weight: 700; line-height: 1;
+        padding: 3px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 1px;
+        background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+      }
+      .tag.none { background: var(--surface-2); color: var(--ink-3); }
+
+      .unavail-list { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+      .unavail {
+        display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 14px; align-items: baseline;
+        padding: 9px 16px 9px 8px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px;
+      }
+      .unavail:first-child { border-top: 0; }
+      .unavail .rank { font-size: 16px; }
+
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 16px 18px; box-shadow: var(--shadow);
+      }
+      .card h3 { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 900; font-size: 17px; margin: 0; line-height: 1.4; }
+      .card .meta { color: var(--accent); font-size: 12.5px; font-weight: 700; margin: 3px 0 10px; }
+      .card ul { margin: 0; padding: 0; list-style: none; }
+      .card li { padding: 5px 0; border-top: 1px dashed var(--line); font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+      .card li:first-child { border-top: 0; padding-top: 0; }
+      .card a, .excluded a, footer a { color: var(--accent); font-weight: 700; text-decoration: none; }
+      .card a:hover, .excluded a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+      details.excluded { margin-top: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
+      details.excluded summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--ink-2); padding: 8px 0; }
+      details.excluded ul { margin: 4px 0 14px; padding-left: 1.2em; color: var(--ink-2); font-size: 13.5px; }
+      details.excluded li { margin: 5px 0; }
+
+      .empty {
+        text-align: center; padding: 56px 16px; color: var(--ink-2);
+        background: var(--surface); border: 1px dashed var(--line); border-radius: 16px; margin-top: 34px;
+      }
+      .empty button {
+        margin-top: 14px; border: 1px solid var(--line); background: var(--surface-2);
+        color: var(--ink); border-radius: 999px; padding: 8px 20px; cursor: pointer; font-weight: 700;
+      }
+
+      footer { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 18px; color: var(--ink-3); font-size: 12.5px; }
+      footer h2 { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+      footer ul { margin: 0; padding-left: 1.2em; }
+      footer li { margin: 3px 0; overflow-wrap: anywhere; }
+
+      @media (max-width: 640px) {
+        .song { grid-template-columns: 40px minmax(0, 1fr); padding: 11px 14px 11px 4px; }
+        .song .tieup { grid-column: 2; }
+        .rank { font-size: 17px; }
+        .song.top .rank { font-size: 20px; }
+        .unavail { grid-template-columns: 40px minmax(0, 1fr); padding-left: 4px; }
+        .hero { padding-top: 20px; }
+        .playlist-cta { width: 100%; justify-content: center; }
+      }
+      @media print {
+        .controls, .playlist-cta, .search-box { display: none; }
+        body { background: #fff; }
+      }
+    </style>
+  </head>
+  <body data-year="1995">
+    <div class="wrap">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="hero-year" id="heroYear">1995<small>年</small></div>
+          <p class="hero-sub" id="heroSub"></p>
+        </div>
+        <div class="stats" id="stats"></div>
+        <a class="playlist-cta" id="playlistCta" href="#" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 8.2v7.6L16.4 12z" fill="#fff"/></svg>
+          <span id="playlistLabel"></span>
+        </a>
+        <span class="playlist-note">プレイリストには普通の曲だけが入っています（アニメ曲・ゲーム曲・映画曲は含みません）。曲名をタップするとSpotifyで開きます。</span>
+      </header>
+
+      <div class="controls">
+        <div class="controls-row">
+          <div class="year-switch" role="group" aria-label="年の切り替え">
+            <button type="button" data-year-btn="1995" aria-pressed="true">1995年</button>
+            <button type="button" data-year-btn="1996" aria-pressed="false">1996年</button>
+            <button type="button" data-year-btn="1997" aria-pressed="false">1997年</button>
+            <button type="button" data-year-btn="1998" aria-pressed="false">1998年</button>
+            <button type="button" data-year-btn="1999" aria-pressed="false">1999年</button>
+          </div>
+          <div class="search-box" id="searchBox">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+            <input type="search" id="searchInput" placeholder="曲名・アーティスト・タイアップで検索" aria-label="曲名・アーティスト・タイアップで検索" />
+            <button type="button" class="search-clear" id="searchClear" aria-label="検索をクリア">✕</button>
+          </div>
+        </div>
+        <div class="chips" id="categoryChips" role="group" aria-label="カテゴリの絞り込み">
+          <button type="button" class="chip" data-cat="all" aria-pressed="true">すべて</button>
+          <button type="button" class="chip" data-cat="songs" aria-pressed="false">普通の曲</button>
+          <button type="button" class="chip" data-cat="unavailable" aria-pressed="false">聞けなかった曲</button>
+          <button type="button" class="chip" data-cat="anime" aria-pressed="false">アニメ曲</button>
+          <button type="button" class="chip" data-cat="games" aria-pressed="false">ゲーム曲</button>
+          <button type="button" class="chip" data-cat="films" aria-pressed="false">映画曲</button>
+          <select class="tieup-select" id="tieupSelect" aria-label="タイアップの種類で絞り込み">
+            <option value="all">タイアップ：すべて</option>
+            <option value="ドラマ">ドラマ</option>
+            <option value="アニメ">アニメ</option>
+            <option value="映画">映画</option>
+            <option value="CM">CM</option>
+            <option value="ノンタイアップ">ノンタイアップ</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="result-line" id="resultLine" aria-live="polite"></p>
+      <main id="main"></main>
+
+      <footer id="footer"></footer>
+    </div>
+
+    <script>
+      var DATA = {
+ "1995": {
+  "year": "1995",
+  "playlist": "https://open.spotify.com/playlist/49ryWSkJYNSJIuvY1UkpSv",
+  "songs": [
+   {
+    "rank": 1,
+    "title": "LOVE LOVE LOVE",
+    "url": "https://open.spotify.com/track/0kI1eqATzXs5ztZ0nJtQMa",
+    "artist": "DREAMS COME TRUE",
+    "tieup": "ドラマ『愛していると言ってくれ』主題歌"
+   },
+   {
+    "rank": 2,
+    "title": "WOW WAR TONIGHT 〜時には起こせよムーヴメント",
+    "url": "https://open.spotify.com/track/19oxKZQilcf3pGhduW6TPg",
+    "artist": "H Jungle With t",
+    "tieup": "『HEY!HEY!HEY! MUSIC CHAMP』テーマ（TWO MILLION MIX表記）"
+   },
+   {
+    "rank": 3,
+    "title": "HELLO",
+    "url": "https://open.spotify.com/track/5O1VtFNxDZe7fgJozYlhyw",
+    "artist": "福山雅治",
+    "tieup": "ドラマ『最高の片想い』主題歌"
+   },
+   {
+    "rank": 4,
+    "title": "Tomorrow never knows",
+    "url": "https://open.spotify.com/track/42JrgapwGBuPHG9YKjR6dj",
+    "artist": "Mr.Children",
+    "tieup": "ドラマ『若者のすべて』主題歌"
+   },
+   {
+    "rank": 5,
+    "title": "シーソーゲーム 〜勇敢な恋の歌〜",
+    "url": "https://open.spotify.com/track/20VGCJzkwHCgchhy5JwKq1",
+    "artist": "Mr.Children",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 6,
+    "title": "Hello, Again 〜昔からある場所〜",
+    "url": "https://open.spotify.com/track/4QXpGTmnWwftsbcSVhBeAm",
+    "artist": "MY LITTLE LOVER",
+    "tieup": "ドラマ『終らない夏』主題歌"
+   },
+   {
+    "rank": 7,
+    "title": "奇跡の地球",
+    "url": "https://open.spotify.com/track/34FrFPPusGVFsZf3DvDBXz",
+    "artist": "桑田佳祐＆Mr.Children",
+    "tieup": "Act Against AIDS 1995 キャンペーンソング"
+   },
+   {
+    "rank": 8,
+    "title": "TOMORROW",
+    "url": "https://open.spotify.com/track/0PKIGkCfVl6D8gi7oapby4",
+    "artist": "岡本真夜",
+    "tieup": "ドラマ『セカンド・チャンス』主題歌"
+   },
+   {
+    "rank": 9,
+    "title": "ロビンソン",
+    "url": "https://open.spotify.com/track/0sVnyL71jTOuMt9TZ59bws",
+    "artist": "スピッツ",
+    "tieup": "『今田耕司のシブヤ系うらりんご』エンディング"
+   },
+   {
+    "rank": 10,
+    "title": "LOVE PHANTOM",
+    "url": "https://open.spotify.com/track/6rcPP3eWwKcUrIEWb1bR5S",
+    "artist": "B'z",
+    "tieup": "『X-ファイル』第1シーズン主題歌"
+   },
+   {
+    "rank": 11,
+    "title": "CRAZY GONNA CRAZY",
+    "url": "https://open.spotify.com/track/7b2wrCDdKqAetVaC6ryLWi",
+    "artist": "trf",
+    "tieup": "ドラマ『我慢できない!』主題歌"
+   },
+   {
+    "rank": 12,
+    "title": " 〜Theme of es〜",
+    "url": "https://open.spotify.com/track/4PBYxs4Eh65wJ69rBnhqt2",
+    "artist": "Mr.Children",
+    "tieup": "映画『 Mr.Children in FILM』主題歌"
+   },
+   {
+    "rank": 13,
+    "title": "ねがい",
+    "url": "https://open.spotify.com/track/1DCPNjIaSxNkOORVUOQ2to",
+    "artist": "B'z",
+    "tieup": "『J-ROCK ARTIST COUNT DOWN 50』エンディング"
+   },
+   {
+    "rank": 14,
+    "title": "love me, I love you",
+    "url": "https://open.spotify.com/track/0vtqJbVtX5wvfXtTxzbrng",
+    "artist": "B'z",
+    "tieup": "ドラマ『外科医柊又三郎』主題歌"
+   },
+   {
+    "rank": 15,
+    "title": "masquerade",
+    "url": "https://open.spotify.com/track/5uBwa8mH81GdK3Q96oClmO",
+    "artist": "trf",
+    "tieup": "三貴『カメリアダイヤモンド』CM"
+   },
+   {
+    "rank": 16,
+    "title": "KNOCKIN' ON YOUR DOOR",
+    "url": "https://open.spotify.com/track/0pX3vxxUZcM9kPLZCZ5R3i",
+    "artist": "L⇔R",
+    "tieup": "ドラマ『僕らに愛を!』主題歌"
+   },
+   {
+    "rank": 17,
+    "title": "ら・ら・ら",
+    "url": "https://open.spotify.com/track/1SE71BfSiTa8vv5c8LKIYH",
+    "artist": "大黒摩季",
+    "tieup": "ドラマ『味いちもんめ』主題歌"
+   },
+   {
+    "rank": 18,
+    "title": "MOTEL",
+    "url": "https://open.spotify.com/track/4LTM1Ib8WdAHbUy05Blh5q",
+    "artist": "B'z",
+    "tieup": "三貴『ブティックJOY』CM"
+   },
+   {
+    "rank": 19,
+    "title": "ズルい女",
+    "url": "https://open.spotify.com/track/1bOd6GsU7fidp4DUB0z5Oq",
+    "artist": "シャ乱Q",
+    "tieup": "『今田耕司のシブヤ系うらりんご』エンディング"
+   },
+   {
+    "rank": 20,
+    "title": "GOING GOING HOME",
+    "url": "https://open.spotify.com/track/13e6vFWRVS2cwn7oRnPBY6",
+    "artist": "H Jungle with t",
+    "tieup": "『HEY!HEY!HEY! MUSIC CHAMP』テーマ"
+   },
+   {
+    "rank": 21,
+    "title": "everybody goes",
+    "url": "https://open.spotify.com/track/4NcNU7G1IzNUN968rijaGB",
+    "artist": "Mr.Children",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 24,
+    "title": "シングルベッド",
+    "url": "https://open.spotify.com/track/7M3oRWV8h3ssMjNP24jJCF",
+    "artist": "シャ乱Q",
+    "tieup": "アニメ『D・N・A²』エンディング"
+   },
+   {
+    "rank": 25,
+    "title": "あなただけを 〜Summer Heartbreak〜",
+    "url": "https://open.spotify.com/track/4lm6b3hJLWhtzs1N0dDUYA",
+    "artist": "サザンオールスターズ",
+    "tieup": "ドラマ『いつかまた逢える』主題歌"
+   },
+   {
+    "rank": 26,
+    "title": "サンキュ.",
+    "url": "https://open.spotify.com/track/3sEOygE6ktlkZAKIAMNmfr",
+    "artist": "DREAMS COME TRUE",
+    "tieup": "日本テレビ『それって日テレ?』キャンペーン"
+   },
+   {
+    "rank": 27,
+    "title": "Overnight Sensation",
+    "url": "https://open.spotify.com/track/32WULHEdWkwd5VYL6DELTd",
+    "artist": "trf",
+    "tieup": "ホンダ『Live-Dio』CM"
+   },
+   {
+    "rank": 28,
+    "title": "旅人のうた",
+    "url": "https://open.spotify.com/track/5tbrCyV9bRW6ZP1WWjIPw7",
+    "artist": "中島みゆき",
+    "tieup": "ドラマ『家なき子2』主題歌"
+   },
+   {
+    "rank": 29,
+    "title": "碧いうさぎ",
+    "url": "https://open.spotify.com/track/6jzYJy7XuvaoHpWlC9tJJv",
+    "artist": "酒井法子",
+    "tieup": "ドラマ『星の金貨』主題歌"
+   },
+   {
+    "rank": 30,
+    "title": "涙がキラリ☆",
+    "url": "https://open.spotify.com/track/02kBYC3M7ss43dr7i8ADyT",
+    "artist": "スピッツ",
+    "tieup": "『COUNT DOWN TV』オープニング"
+   },
+   {
+    "rank": 31,
+    "title": "ゆずれない願い",
+    "url": "https://open.spotify.com/track/7H0AY4DIsZi9uhzaxXPTNg",
+    "artist": "田村直美",
+    "tieup": "アニメ『魔法騎士レイアース』オープニング"
+   },
+   {
+    "rank": 32,
+    "title": "Man & Woman",
+    "url": "https://open.spotify.com/track/6Fq6iFSbDHflhwj2GwAX74",
+    "artist": "MY LITTLE LOVER",
+    "tieup": "当時のタイアップ確認できず"
+   },
+   {
+    "rank": 33,
+    "title": "DA.YO.NE",
+    "url": "https://open.spotify.com/track/0nBOGZXoGWD5Ngi1X7UMIB",
+    "artist": "EAST END×YURI",
+    "tieup": "アサヒ飲料『さわやかぶどう』CM（アレンジ版）"
+   },
+   {
+    "rank": 34,
+    "title": "POISON",
+    "url": "https://open.spotify.com/track/4Gur8MH3dWEOq5PiOq2Pqf",
+    "artist": "布袋寅泰",
+    "tieup": "三貴『ブティックJOY』CM"
+   },
+   {
+    "rank": 36,
+    "title": "Feel Like dance",
+    "url": "https://open.spotify.com/track/4hBSyUmiZvlbuPSy3lUeVJ",
+    "artist": "globe",
+    "tieup": "ドラマ『ひとりにしないで』主題歌"
+   },
+   {
+    "rank": 37,
+    "title": "Message",
+    "url": "https://open.spotify.com/track/3jbSS5wgqPXNhDSHGlCafG",
+    "artist": "福山雅治",
+    "tieup": "映画『BIRTHDAY PRESENT』主題歌"
+   },
+   {
+    "rank": 38,
+    "title": "いちばん近くにいてね",
+    "url": "https://open.spotify.com/track/28pQ7K3mQC3HilowVUhHBV",
+    "artist": "大黒摩季",
+    "tieup": "明治『アメリカンチップス』CM"
+   },
+   {
+    "rank": 39,
+    "title": "All I Want for Christmas Is You（恋人たちのクリスマス）",
+    "url": "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
+    "artist": "マライア・キャリー",
+    "tieup": "ドラマ『29歳のクリスマス』主題歌"
+   },
+   {
+    "rank": 40,
+    "title": "晴天を誉めるなら夕暮れを待て",
+    "url": "https://open.spotify.com/track/7vnFVkXuErN2nzfoDkLjWy",
+    "artist": "ASKA",
+    "tieup": "当時のタイアップ確認できず"
+   },
+   {
+    "rank": 41,
+    "title": "めぐり逢い",
+    "url": "https://open.spotify.com/track/4qhPy4OIBl1GKR2iNDU4fq",
+    "artist": "CHAGE and ASKA",
+    "tieup": "ドラマ『妹よ』主題歌"
+   },
+   {
+    "rank": 43,
+    "title": "空を見なよ",
+    "url": "https://open.spotify.com/track/5cuUOTmcm4IAR6Xp90HPPc",
+    "artist": "シャ乱Q",
+    "tieup": "『劇空間プロ野球』テーマ"
+   },
+   {
+    "rank": 44,
+    "title": "あなたを感じていたい",
+    "url": "https://open.spotify.com/track/4ySfHhrWdFjnHWFGOhQEOq",
+    "artist": "ZARD",
+    "tieup": "NTTドコモ・ポケベル『パルフィーV』CM"
+   },
+   {
+    "rank": 46,
+    "title": "恋の罠しかけましょ",
+    "url": "https://open.spotify.com/track/51dIXcYbSGLqWpNM4tV0mT",
+    "artist": "FUNK THE PEANUTS",
+    "tieup": "タイアップなし"
+   },
+   {
+    "rank": 47,
+    "title": "Joy to the love",
+    "url": "https://open.spotify.com/track/506pllT92rxKsQ1kK0PEU6",
+    "artist": "globe",
+    "tieup": "トヨタ『サイノス』CM"
+   },
+   {
+    "rank": 48,
+    "title": "愛が見えない",
+    "url": "https://open.spotify.com/track/7kNC1R1e8ingUKeZBYIMVI",
+    "artist": "ZARD",
+    "tieup": "『SEA BREEZE』CM"
+   },
+   {
+    "rank": 49,
+    "title": "春よ、来い",
+    "url": "https://open.spotify.com/track/7BgNhufmVuEQjRo86YrsJR",
+    "artist": "松任谷由実",
+    "tieup": "NHK連続テレビ小説『春よ、来い』主題歌"
+   },
+   {
+    "rank": 50,
+    "title": "Over Drive",
+    "url": "https://open.spotify.com/track/34GSVqN6ZisP7dBIB20xPm",
+    "artist": "JUDY AND MARY",
+    "tieup": "トヨタ『カローラツーリングワゴン』CM"
+   },
+   {
+    "rank": 51,
+    "title": "Just believe in love",
+    "url": "https://open.spotify.com/track/68fY46HbmsKgWeD8cYkNlq",
+    "artist": "ZARD",
+    "tieup": "ドラマ『揺れる想い』主題歌"
+   },
+   {
+    "rank": 53,
+    "title": "Secret Night",
+    "url": "https://open.spotify.com/track/2q7B1TsRRHiEUCTILTAm5g",
+    "artist": "WANDS",
+    "tieup": "『CDTVサタデー』エンディング ※SpotifyはWANDS第5期の再録版"
+   },
+   {
+    "rank": 54,
+    "title": "もっと もっと…",
+    "url": "https://open.spotify.com/track/7u8NS68vgwo06IgRK3tOx3",
+    "artist": "篠原涼子",
+    "tieup": "マンダムCM"
+   },
+   {
+    "rank": 58,
+    "title": "Something There",
+    "url": "https://open.spotify.com/track/5ckVTF3vsjCtD6E8P7fezX",
+    "artist": "CHAGE and ASKA",
+    "tieup": "映画『ストリートファイター』エンディング／JAL CM"
+   },
+   {
+    "rank": 59,
+    "title": "SO.YA.NA.",
+    "url": "https://open.spotify.com/track/67gYgfUsPuCZZVDCC02BbF",
+    "artist": "WEST END×YUKI",
+    "tieup": "ノンタイアップ（関西弁ラップ）"
+   },
+   {
+    "rank": 60,
+    "title": "息子",
+    "url": "https://open.spotify.com/track/7fkrHXzYz4qECVbnk82ipB",
+    "artist": "奥田民生",
+    "tieup": "コカ・コーラCM ※Spotifyはライブ版"
+   },
+   {
+    "rank": 61,
+    "title": "サヨナラは今もこの胸にいます",
+    "url": "https://open.spotify.com/track/0b2EFXCZpXAgUFFhYZSr0k",
+    "artist": "ZARD",
+    "tieup": "映画『白鳥麗子でございます!』主題歌"
+   },
+   {
+    "rank": 62,
+    "title": "スリル",
+    "url": "https://open.spotify.com/track/7IDgnIdtEqMfj4dNfG64rA",
+    "artist": "布袋寅泰",
+    "tieup": "『CDTV』オープニング"
+   },
+   {
+    "rank": 64,
+    "title": "Lady Generation",
+    "url": "https://open.spotify.com/track/05SpUZxSQlxvGOaq3le0A1",
+    "artist": "篠原涼子",
+    "tieup": "ファミリーマートCM"
+   },
+   {
+    "rank": 66,
+    "title": "未来のために",
+    "url": "https://open.spotify.com/track/5upWQlcIK4tlm5Zk66qseK",
+    "artist": "DEEN",
+    "tieup": "『劇空間プロ野球』イメージソング"
+   },
+   {
+    "rank": 67,
+    "title": "白いカイト",
+    "url": "https://open.spotify.com/track/44b6xAryr35RSB9nqTkGlr",
+    "artist": "MY LITTLE LOVER",
+    "tieup": "タイレノールCM"
+   },
+   {
+    "rank": 68,
+    "title": "Teenage dream",
+    "url": "https://open.spotify.com/track/0dbwer1yrdYTXLuaOTHBt3",
+    "artist": "DEEN",
+    "tieup": "『CDTV』オープニング"
+   },
+   {
+    "rank": 69,
+    "title": "祭りのあと",
+    "url": "https://open.spotify.com/track/18cdzu4vwgLKNH89aDaejK",
+    "artist": "桑田佳祐",
+    "tieup": "ドラマ『静かなるドン』主題歌／キリンCM"
+   },
+   {
+    "rank": 71,
+    "title": "マンピーのG★SPOT",
+    "url": "https://open.spotify.com/track/71eARne1HTlvqgcBvge03z",
+    "artist": "サザンオールスターズ",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 72,
+    "title": "Brand New Tomorrow",
+    "url": "https://open.spotify.com/track/3laXAaSFJ3TZlmaMqF4jIU",
+    "artist": "trf",
+    "tieup": "ドラマ『クリスマスキス』主題歌"
+   },
+   {
+    "rank": 73,
+    "title": "My Babe 君が眠るまで",
+    "url": "https://open.spotify.com/track/1OFIV4M1LslvAXhKv0fDf7",
+    "artist": "シャ乱Q",
+    "tieup": "『NEWSモーニングJAM』エンディング（1996年年間50位にもランクイン）"
+   },
+   {
+    "rank": 74,
+    "title": "魂を抱いてくれ",
+    "url": "https://open.spotify.com/track/5JqQVqkNF54F0XCRn5CFjj",
+    "artist": "氷室京介",
+    "tieup": "ドラマ『風の刑事・東京発!』主題歌"
+   },
+   {
+    "rank": 75,
+    "title": "愛のために",
+    "url": "https://open.spotify.com/track/4FcASwuOUEAfzgMEB8GJAD",
+    "artist": "奥田民生",
+    "tieup": "『HEY!HEY!HEY!』エンディング"
+   },
+   {
+    "rank": 76,
+    "title": "Longing 〜跡切れたMelody〜",
+    "url": "https://open.spotify.com/track/3pubMJpGHZYHkegTGgnRg6",
+    "artist": "X JAPAN",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 77,
+    "title": "HERO",
+    "url": "https://open.spotify.com/track/1koCn63a4gt2Fl0X3G2WLQ",
+    "artist": "中山美穂",
+    "tieup": "ドラマ『For You』主題歌"
+   },
+   {
+    "rank": 78,
+    "title": "SWEET PAIN",
+    "url": "https://open.spotify.com/track/3ic06w33AlQkNoLcqeTtwb",
+    "artist": "globe",
+    "tieup": "TDK CM（1996年年間65位にもランクイン）"
+   },
+   {
+    "rank": 79,
+    "title": "幸せをつかみたい",
+    "url": "https://open.spotify.com/track/0vCZhLwX157QnqwsvAoZWN",
+    "artist": "広瀬香美",
+    "tieup": "アルペンCM"
+   },
+   {
+    "rank": 80,
+    "title": "ゆずれない夏",
+    "url": "https://open.spotify.com/track/1g0lehDP4Gur6dLBCjoYgY",
+    "artist": "TUBE",
+    "tieup": "『CDTV』エンディング"
+   },
+   {
+    "rank": 82,
+    "title": "二人は恋人",
+    "url": "https://open.spotify.com/track/1ZxHKbwz0RjDwYkyCh2AYU",
+    "artist": "森高千里",
+    "tieup": "ドラマ『恋も2度目なら』オープニング"
+   },
+   {
+    "rank": 85,
+    "title": "逢いたくてしかたない",
+    "url": "https://open.spotify.com/track/07rDlWJ0BHTenilcLvOrg7",
+    "artist": "郷ひろみ",
+    "tieup": "朝日生命CM"
+   },
+   {
+    "rank": 86,
+    "title": "I BELIEVE",
+    "url": "https://open.spotify.com/track/5Rcjx7eYxAOSAOHM8Tqd3A",
+    "artist": "華原朋美",
+    "tieup": "ミナミCM（1996年年間38位にもランクイン）"
+   },
+   {
+    "rank": 87,
+    "title": "恋しさと せつなさと 心強さと",
+    "url": "https://open.spotify.com/track/2gnw7ushUAnh0sfil88sL3",
+    "artist": "篠原涼子",
+    "tieup": "映画『ストリートファイターII MOVIE』主題歌"
+   },
+   {
+    "rank": 89,
+    "title": "CANDY GIRL",
+    "url": "https://open.spotify.com/track/6Ic8iRBr9rOaaRq9NbMO4Z",
+    "artist": "hitomi",
+    "tieup": "コダックCM"
+   },
+   {
+    "rank": 90,
+    "title": "ROMANCE",
+    "url": "https://open.spotify.com/track/0yAdCzLqEDEE04Yk54j3JZ",
+    "artist": "DREAMS COME TRUE",
+    "tieup": "ドラマ『長男の嫁2』主題歌"
+   },
+   {
+    "rank": 91,
+    "title": "コーヒー",
+    "url": "https://open.spotify.com/track/0oOU2CSBuVV8TQ6iCYXdQA",
+    "artist": "奥田民生",
+    "tieup": "『ポップジャム』エンディング ※Spotifyはライブ版"
+   },
+   {
+    "rank": 92,
+    "title": "強い気持ち・強い愛",
+    "url": "https://open.spotify.com/track/1xT3OuFvcgKtbnJdYciGUM",
+    "artist": "小沢健二",
+    "tieup": "ドラマ『部屋においでよ』主題歌"
+   },
+   {
+    "rank": 94,
+    "title": "輝いた季節に旅立とう",
+    "url": "https://open.spotify.com/track/1KekVX2pc3AsE2EqE5ODja",
+    "artist": "松田聖子",
+    "tieup": "たかの友梨イメージソング"
+   },
+   {
+    "rank": 95,
+    "title": "HELLO, IT'S ME",
+    "url": "https://open.spotify.com/track/1wac612c9ojS8Gno8m2ZmB",
+    "artist": "L⇔R",
+    "tieup": "映画『四姉妹物語』主題歌"
+   },
+   {
+    "rank": 96,
+    "title": "Ice rain",
+    "url": "https://open.spotify.com/track/7f6RRS53OBkviezIM47n0d",
+    "artist": "工藤静香",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 97,
+    "title": "みれん",
+    "url": "https://open.spotify.com/track/1CIGOWmBLkjDiHD52APGyA",
+    "artist": "藤あや子",
+    "tieup": "ノンタイアップ（演歌）"
+   },
+   {
+    "rank": 98,
+    "title": "あの夏を探して",
+    "url": "https://open.spotify.com/track/5B9utO3QkkhPOjQHWCXDti",
+    "artist": "TUBE",
+    "tieup": "ドラマ『100億の男』主題歌"
+   },
+   {
+    "rank": 99,
+    "title": "MUSIC FOR THE PEOPLE",
+    "url": "https://open.spotify.com/track/7DQhncQLl95yMOZpzKUqTv",
+    "artist": "V6",
+    "tieup": "ドラマ『Vの炎』オープニング／春の高校バレー"
+   },
+   {
+    "rank": 100,
+    "title": "愛すること",
+    "url": "https://open.spotify.com/track/7poX7t13jwM0bgm4p6JcUE",
+    "artist": "辛島美登里",
+    "tieup": "ドラマ『ラスト・ラブ』主題歌"
+   }
+  ],
+  "unavailable": [
+   {
+    "rank": 22,
+    "text": "「突然」FIELD OF VIEW（ポカリスエットCM）"
+   },
+   {
+    "rank": 23,
+    "text": "「MAICCA〜まいっか」EAST END×YURI（ドラマ『さんかくはぁと』主題歌）"
+   },
+   {
+    "rank": 35,
+    "text": "「君がいたから」FIELD OF VIEW（ドラマ『輝く季節の中で』主題歌）"
+   },
+   {
+    "rank": 42,
+    "text": "「カローラIIにのって」小沢健二（トヨタ『カローラII』CM）"
+   },
+   {
+    "rank": 45,
+    "text": "「TRY ME 〜私を信じて〜」安室奈美恵 with SUPER MONKEY'S"
+   },
+   {
+    "rank": 52,
+    "text": "「たぶんオーライ」SMAP（『夢がMORIMORI』テーマ）"
+   },
+   {
+    "rank": 55,
+    "text": "「しようよ」SMAP（オロナミンC CM）"
+   },
+   {
+    "rank": 56,
+    "text": "「太陽のSEASON」安室奈美恵（ロッテ「クレープアイス」CM）"
+   },
+   {
+    "rank": 57,
+    "text": "「KANSHAして」SMAP（NTT「テレチョイス」CM）"
+   },
+   {
+    "rank": 63,
+    "text": "「どんないいこと」SMAP（カルビー「ポテトチップス」CM）"
+   },
+   {
+    "rank": 65,
+    "text": "「Stop the music」安室奈美恵（ドラマ『湘南リバプール学院』オープニング）"
+   },
+   {
+    "rank": 70,
+    "text": "「Body Feels EXIT」安室奈美恵（ドラマ『Missデビル』主題歌（1996年年間83位にもランクイン））"
+   },
+   {
+    "rank": 81,
+    "text": "「Only You」内田有紀（ロッテリアCM）"
+   },
+   {
+    "rank": 83,
+    "text": "「煌めく瞬間に捕われて」MANISH（アニメ『SLAM DUNK』エンディング）"
+   },
+   {
+    "rank": 84,
+    "text": "「いい感じ やな感じ」EAST END×YURI（資生堂「ティセラ」CM）"
+   },
+   {
+    "rank": 88,
+    "text": "「うわさのキッス」TOKIO（アニメ『キテレツ大百科』エンディング）"
+   },
+   {
+    "rank": 93,
+    "text": "「俺たちに明日はある」SMAP（ドラマ『人生は上々だ』主題歌（1996年年間73位にもランクイン））"
+   }
+  ],
+  "anime": [
+  {
+   "rank": 1,
+   "title": "残酷な天使のテーゼ",
+   "url": "https://open.spotify.com/track/23phSRwoMy48rwFpmuAP8q",
+   "artist": "高橋洋子",
+   "tieup": "アニメ『新世紀エヴァンゲリオン』 OP"
+  },
+  {
+   "rank": 2,
+   "title": "ムーンライト伝説",
+   "url": "https://open.spotify.com/track/3fbEsr4mfsFbKYOBU074Fy",
+   "artist": "DALI",
+   "tieup": "アニメ『美少女戦士セーラームーンSuperS』 OP ※サントラ収録版（ヴァリアス・アーティスト表記、DALI歌唱）"
+  },
+  {
+   "rank": 3,
+   "title": "乙女のポリシー",
+   "url": "https://open.spotify.com/track/3IQVO65WURdPKdQhUlusDi",
+   "artist": "石田よう子",
+   "tieup": "アニメ『美少女戦士セーラームーンSuperS』 ED ※サントラ収録版（ヴァリアス・アーティスト表記、石田よう子歌唱）"
+  },
+  {
+   "rank": 4,
+   "title": "君が好きだと叫びたい",
+   "url": "https://open.spotify.com/track/2wCAvM1a0mif1rXaXzgAJU",
+   "artist": "BAAD",
+   "tieup": "アニメ『SLAM DUNK』 OP"
+  },
+  {
+   "rank": 5,
+   "title": "あなただけ見つめてる",
+   "url": "https://open.spotify.com/track/0e4jGLY8dwOnhniy2Hdtzc",
+   "artist": "大黒摩季",
+   "tieup": "アニメ『SLAM DUNK』 ED"
+  },
+  {
+   "rank": 6,
+   "title": "おどるポンポコリン",
+   "url": "https://open.spotify.com/track/3e5u2LOu6wlUTjMpUICCP3",
+   "artist": "B.B.クイーンズ",
+   "tieup": "アニメ『ちびまる子ちゃん』 OP"
+  },
+  {
+   "rank": 7,
+   "title": "走れ正直者",
+   "url": "https://open.spotify.com/track/4L4qXzyhsZkpWVGcQhYMTZ",
+   "artist": "西城秀樹",
+   "tieup": "アニメ『ちびまる子ちゃん』 ED"
+  },
+  {
+   "rank": 8,
+   "title": "うれしい予感",
+   "url": "https://open.spotify.com/track/1q7nKN4Wk4es12GY8aPz5W",
+   "artist": "渡辺満里奈",
+   "tieup": "アニメ『ちびまる子ちゃん』 OP2"
+  },
+  {
+   "rank": 9,
+   "title": "ドラえもんのうた",
+   "url": "https://open.spotify.com/track/49W84v791JUEFXRyav0ZHJ",
+   "artist": "山野さと子",
+   "tieup": "アニメ『ドラえもん』 OP"
+  },
+  {
+   "rank": 10,
+   "title": "微笑みの爆弾",
+   "url": "https://open.spotify.com/track/29De8PTKQ3j7WRSbgHw7yy",
+   "artist": "馬渡松子",
+   "tieup": "アニメ『幽☆遊☆白書』 OP"
+  },
+  {
+   "rank": 11,
+   "title": "アンバランスなKissをして",
+   "url": "https://open.spotify.com/track/2GOqhC3aHkYQj8MaKJOdRu",
+   "artist": "高橋ひろ",
+   "tieup": "アニメ『幽☆遊☆白書』 ED"
+  },
+  {
+   "rank": 12,
+   "title": "僕達は天使だった",
+   "url": "https://open.spotify.com/track/2TK6LotqeloX6REz7cH3Fr",
+   "artist": "影山ヒロノブ",
+   "tieup": "アニメ『ドラゴンボールZ』 ED"
+  },
+  {
+   "rank": 13,
+   "title": "JUST COMMUNICATION",
+   "url": "https://open.spotify.com/track/5ivbm4oJtoxxR782EGVCK5",
+   "artist": "TWO-MIX",
+   "tieup": "アニメ『新機動戦記ガンダムW』 OP"
+  },
+  {
+   "rank": 14,
+   "title": "RHYTHM EMOTION",
+   "url": "https://open.spotify.com/track/6RBMAmE0Fw0HuzwkVMxkeY",
+   "artist": "TWO-MIX",
+   "tieup": "アニメ『新機動戦記ガンダムW』 OP2"
+  },
+  {
+   "rank": 15,
+   "title": "Get along",
+   "url": "https://open.spotify.com/track/4fm6OG0rP6lg0BMwEVYQPf",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『スレイヤーズ』 OP"
+  },
+  {
+   "rank": 16,
+   "title": "Kujikenaikara!",
+   "url": "https://open.spotify.com/track/52nlsMWFoejp7sMUmQ60tg",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『スレイヤーズ』 ED"
+  },
+  {
+   "rank": 17,
+   "title": "ゆずれない願い",
+   "url": "https://open.spotify.com/track/7H0AY4DIsZi9uhzaxXPTNg",
+   "artist": "田村直美",
+   "tieup": "アニメ『魔法騎士レイアース』 OP"
+  },
+  {
+   "rank": 18,
+   "title": "光と影を抱きしめたまま",
+   "url": "https://open.spotify.com/track/3RdAqDZA14lQbkz8uODExi",
+   "artist": "田村直美",
+   "tieup": "アニメ『魔法騎士レイアース』 OP2 ※Complete ver"
+  },
+  {
+   "rank": 19,
+   "title": "いとおしい人のために",
+   "url": "https://open.spotify.com/track/3ox8aLcTppZcXw0vD0kytx",
+   "artist": "佐藤朱美",
+   "tieup": "アニメ『ふしぎ遊戯』 OP"
+  },
+  {
+   "rank": 20,
+   "title": "Seventh Moon",
+   "url": "https://open.spotify.com/track/1FpdONVO2Bzrm2uHkCTBeg",
+   "artist": "Fire Bomber",
+   "tieup": "アニメ『マクロス7』 OP"
+  },
+  {
+   "rank": 21,
+   "title": "MY FRIENDS",
+   "url": "https://open.spotify.com/track/0iBCu2lGCXbCdjIZwjD5Rs",
+   "artist": "Fire Bomber",
+   "tieup": "アニメ『マクロス7』 ED"
+  },
+  {
+   "rank": 22,
+   "title": "What's Up Guys?",
+   "url": "https://open.spotify.com/track/34xuz1PAgl5dSSeeiMxDyA",
+   "artist": "古本新之輔",
+   "tieup": "アニメ『爆れつハンター』 OP ※林原めぐみ名義（古本新之輔とのデュエット）"
+  },
+  {
+   "rank": 23,
+   "title": "MASK",
+   "url": "https://open.spotify.com/track/7g8TmPeR0nxYq1od71druf",
+   "artist": "奥井雅美",
+   "tieup": "アニメ『爆れつハンター』 ED"
+  },
+  {
+   "rank": 24,
+   "title": "Good-bye Tears",
+   "url": "https://open.spotify.com/track/2QPJoQD0YUvLMZBYZrAJxm",
+   "artist": "高橋由美子",
+   "tieup": "アニメ『覇王大系リューナイト』 OP"
+  },
+  {
+   "rank": 25,
+   "title": "CARNIVAL・BABEL",
+   "url": "https://open.spotify.com/track/1k1DV0JCvbneZ6nhOvmZ4z",
+   "artist": "TAKADA BAND",
+   "tieup": "アニメ『BLUE SEED』 OP"
+  },
+  {
+   "rank": 26,
+   "title": "Touch and Go!!",
+   "url": "https://open.spotify.com/track/4trov951TMtrN9yO6mTg4z",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『BLUE SEED』 ED"
+  },
+  {
+   "rank": 27,
+   "title": "Blurry Eyes",
+   "url": "https://open.spotify.com/track/4vWp6itxmwGH9Igtu4lmrX",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "アニメ『D・N・A²』 OP"
+  },
+  {
+   "rank": 28,
+   "title": "ら・ら・ら",
+   "url": "https://open.spotify.com/track/1SE71BfSiTa8vv5c8LKIYH",
+   "artist": "大黒摩季",
+   "tieup": "アニメ『D・N・A²』 ED"
+  },
+  {
+   "rank": 29,
+   "title": "FLYING IN THE SKY",
+   "url": "https://open.spotify.com/track/1oguCLNN9J7NDGKDgN2Kb5",
+   "artist": "鵜島仁文",
+   "tieup": "アニメ『機動武闘伝Gガンダム』 OP"
+  },
+  {
+   "rank": 30,
+   "title": "Trust You Forever",
+   "url": "https://open.spotify.com/track/3t8PSeAQ00ayIy3FnxOX4w",
+   "artist": "鵜島仁文",
+   "tieup": "アニメ『機動武闘伝Gガンダム』 OP2"
+  }
+ ],
+  "games": [
+   {
+    "title": "クロノ・トリガー",
+    "meta": "年間2位・約200万本／光田康典",
+    "items": [
+     "[クロノ・トリガー](https://open.spotify.com/track/4G2rcPlPLaKI5ZSTA05bG2)",
+     "[風の憧憬](https://open.spotify.com/track/5FRJEAMIv1bKEC6QFocGG0)",
+     "[カエルのテーマ](https://open.spotify.com/track/0AOKPMa0lo868ARPmB6VIx)",
+     "[魔王決戦](https://open.spotify.com/track/2FzbPeyYPGSU0VsIgvOo5N)"
+    ]
+   },
+   {
+    "title": "ロマンシング サ・ガ3",
+    "meta": "年間7位・約107万本／伊藤賢治",
+    "items": [
+     "[四魔貴族バトル1](https://open.spotify.com/track/5O6IWApLaqqkyCLougW3Yx)",
+     "[四魔貴族バトル2](https://open.spotify.com/track/4MjJoplRhabfxpvLSuZk6a)",
+     "[ラストバトル](https://open.spotify.com/track/0DOHUzJnzJW27CC2NlbtNc)"
+    ]
+   },
+   {
+    "title": "バーチャファイター2",
+    "meta": "年間8位・約94万本／セガサターン版",
+    "items": [
+     "[Virtua Fighter2 Official Sound（アルバム）](https://open.spotify.com/album/5bK3EcN8nCZTb5Yicoq7Kb) — SARAH、JACKY、KAGE等のステージ曲収録"
+    ]
+   },
+   {
+    "title": "聖剣伝説3",
+    "meta": "年間9位・約85万本／菊田裕樹",
+    "items": [
+     "[Where Angel Fear To Tread](https://open.spotify.com/track/4jXMZ4poR0NEcTX0xPMWxq)",
+     "[Meridian Child](https://open.spotify.com/track/0qtiHPUSbBnwvg9ohVcJOc)",
+     "[Nuclear Fusion](https://open.spotify.com/track/25Vaa31o4weUqbrjH0zhv6)",
+     "[聖剣伝説3 Original Soundtrack（アルバム）](https://open.spotify.com/album/4DXhiX2r7bvAR10SqxiAuP)"
+    ]
+   },
+   {
+    "title": "鉄拳",
+    "meta": "年間11位・約76万本／PlayStation版",
+    "items": [
+     "[マリンスタジアム](https://open.spotify.com/track/0wFJhAfsA40JG1XS90Jrom)",
+     "[京都](https://open.spotify.com/track/445MB4aKg9MnrYg17ogTmc)"
+    ]
+   },
+   {
+    "title": "アークザラッド",
+    "meta": "年間25位・約46万本／補足",
+    "items": [
+     "[アークザラッド サウンドトラック コンプリート（アルバム）](https://open.spotify.com/album/2jTkssfOlwoTCf9D5Q6ICe)",
+     "[精霊](https://open.spotify.com/track/1xJYw24caZWVouB0tp1Hf8)"
+    ]
+   }
+  ],
+  "films": [
+   {
+    "title": "ダイ・ハード3",
+    "meta": "全体1位・48.0億円",
+    "items": [
+     "[Summer in the City／The Lovin' Spoonful](https://open.spotify.com/track/7yso4IDOXI6yLI3n3VnQP4)"
+    ]
+   },
+   {
+    "title": "フォレスト・ガンプ／一期一会",
+    "meta": "3位・38.7億円",
+    "items": [
+     "[Suite from Forrest Gump／アラン・シルヴェストリ](https://open.spotify.com/track/435vx38BVoUIqSG1VfoJOh)"
+    ]
+   },
+   {
+    "title": "耳をすませば",
+    "meta": "邦画1位・18.5億円",
+    "items": [
+     "[Take Me Home, Country Roads／オリビア・ニュートン＝ジョン](https://open.spotify.com/track/4S4FV6hownGK8Ye2y0voIa)、同時上映『On Your Mark』より[On Your Mark／CHAGE and ASKA](https://open.spotify.com/track/7ebykVQsXaI52H0Zz2LruE)。本名陽子「カントリー・ロード」はサントラ収録版[（野見祐二名義）](https://open.spotify.com/track/2kVW2Vx8Y7cnKLt3N2WEWq)があるが本人名義かは断定できず"
+    ]
+   },
+   {
+    "title": "マスク",
+    "meta": "8位・18.0億円",
+    "items": [
+     "[Hey Pachuco!／Royal Crown Revue](https://open.spotify.com/track/1dayf4PINvf9PwbwR8SsiO)"
+    ]
+   },
+   {
+    "title": "学校の怪談",
+    "meta": "邦画4位・15.0億円",
+    "items": [
+     "[蒼い夏／吉田拓郎](https://open.spotify.com/track/1T18LbzC4iYrCEzQa4KtKa)（主題歌「Splash」Dual Dreamは本人音源未確認）"
+    ]
+   },
+   {
+    "title": "ドラえもん のび太の創世日記",
+    "meta": "邦画5位・13.0億円",
+    "items": [
+     "[さよならに さよなら／海援隊](https://open.spotify.com/track/484QMEcJmYvoV0QmJfSJaw)"
+    ]
+   },
+   {
+    "title": "家なき子",
+    "meta": "邦画7位タイ・10.5億円",
+    "items": [
+     "[空と君のあいだに／中島みゆき](https://open.spotify.com/track/29NdfvdZu1eymPW07pmpAd)"
+    ]
+   },
+   {
+    "title": "Love Letter",
+    "meta": "代表作として補足",
+    "items": [
+     "[A Winter Story／REMEDIOS](https://open.spotify.com/track/6QxmVtyz6Usr77M2mrWNca)、[ガールフレンド／the pillows](https://open.spotify.com/track/0iiFWxzFsOB1gtCPPXwW46)"
+    ]
+   },
+   {
+    "title": "劇場版スレイヤーズ",
+    "meta": "代表アニメとして補足",
+    "items": [
+     "[MIDNIGHT BLUE／林原めぐみ](https://open.spotify.com/track/75XMJRMt1KZMMMoyJwguon)"
+    ]
+   }
+  ],
+  "animeExcluded": [
+  "「FLY ME TO THE MOON」CLAIRE（新世紀エヴァンゲリオン ED）: 2020年版のみで当時の原曲を確認できず",
+  "「私たちになりたくて」藤谷美和子（美少女戦士セーラームーンSuperS ED2）: カラオケのみ",
+  "「WE GOTTA POWER」影山ヒロノブ（ドラゴンボールZ OP）: 2005年再録版のみ",
+  "「世界が終るまでは…」WANDS（SLAM DUNK ED2）: 第5期WANDSの再録版のみで当時の原曲なし",
+  "「煌めく瞬間に捕われて」MANISH（SLAM DUNK ED3）: メロディ版のみ",
+  "「君色思い」SMAP（赤ずきんチャチャ OP）: オルゴール版のみ",
+  "「夢見る愛天使」FURIL（愛天使伝説ウェディングピーチ OP）: 原曲なし",
+  "「時を越えて」松浦有希（怪盗セイント・テール OP）: 原曲なし",
+  "「空へ…」笠原弘子（ロミオの青い空 OP）: ライブ版とカラオケのみ",
+  "「鬼神童子ZENKI」影山ヒロノブ（鬼神童子ZENKI OP）: 原曲なし",
+  "「風吹いてる」尾崎紀世彦（ストリートファイターII V OP）: 原曲なし",
+  "「WINDING ROAD」奥井雅美（魔法陣グルグル OP）: 原曲なし（同名の別曲のみ）",
+  "「空の名前」森口博子（NINKU-忍空- ED）: 本人原曲を確認できず",
+  "「君の中の永遠」井上武英（機動武闘伝Gガンダム ED）: 原曲なし",
+  "「ヒ・ロ・イ・ン」少年ナイフ（ご近所物語 OP）: 原曲なし",
+  "「俺は人気者」野原しんのすけ（クレヨンしんちゃん OP）: 原曲なし",
+  "「ILLUSION」INFINITY／「ゆらゆら」沢田聖子（神秘の世界エルハザード OP/ED）: 原曲なし",
+  "「ラッキーマンの歌」八代亜紀（とっても!ラッキーマン OP）: 原曲なし",
+  "「恋愛の才能」諏訪部順一（天地無用! OP）: 原曲なし",
+  "「勇気の翼」影山ヒロノブ（空想科学世界ガリバーボーイ OP）: 原曲なし",
+  "「素敵な君」田中有紀美（あずきちゃん OP）: 原曲なし",
+  "「Bonobonoする」GAKU-MC（ぼのぼの OP）: カバーのみ",
+  "「マイ フレンド」ZARD（SLAM DUNK ED4）: 原曲は聞けるが使用開始が1996年1月のため1995年枠から除外",
+  "次点（原曲は聞けるが30曲の枠外）: 「輝きは君の中に」鈴木結女、「ときめきの導火線」今野友加里、「シャイニン・オン 君が哀しい」LOOK、「恋するたびに傷つきやすく…」Flower、「青い空はポケットさ」大杉久美子も原曲が聞けることを確認済みだが、30曲の枠の都合で次点とした。"
+ ],
+  "gameExcluded": [
+   "ドラゴンクエストVI 幻の大地（年間1位・約244万本）:「序曲のマーチ」「敢然と立ち向かう」等の公式原曲・交響組曲版はSpotifyで確認できず",
+   "スーパーマリオ ヨッシーアイランド（年間3位・約166万本）:「アスレチック」等、任天堂作品のためNintendo Music中心",
+   "スーパードンキーコング2（年間4位・約127万本）:「とげとげタルめいろ」等、同上"
+  ],
+  "filmExcluded": [
+   "スピード（2位・45.0億円）: ビリー・アイドル「Speed」本人音源は未確認",
+   "ゴジラvsスペースゴジラ（邦画2位）: DATE OF BIRTH「ECHOES OF LOVE」本人音源未確認",
+   "ドラゴンボールZ 復活のフュージョン!!: 影山ヒロノブ「最強のフュージョン」はカラオケ版のみ確認",
+   "マディソン郡の橋、ウォーターワールド、アポロ13、セーラームーンS、クレヨンしんちゃん 雲黒斎の野望: サントラ収録版らしい音源はあるがアーティスト表記が「ヴァリアス・アーティスト」等で断定できず"
+  ],
+  "notes": {
+   "chart": "順位はオリコン公式の年間チャート（集計期間1994年11月21日〜1995年11月19日）と一致確認済みです。",
+   "game": "売上はVGChartzの1995年日本年間チャート（推計）基準。",
+   "anime": "その年に放送されていたテレビアニメのオープニング／エンディング主題歌から、作品の人気・曲の知名度で選んだ30曲。映画主題歌は除く。順番は順位ではありません。",
+   "film": "興行成績は1995年の配給収入基準。"
+  },
+  "sources": [
+   "年間TOP100：オリコン公式年間チャート（集計期間1994年11月21日〜1995年11月19日）と一致確認済み（2026年12月16日）",
+   "年間TOP50: https://ja.wikipedia.org/wiki/1995%E5%B9%B4%E3%81%AE%E9%9F%B3%E6%A5%BD",
+   "1995年日本ゲーム年間売上（推計）: http://www.vgchartz.com/yearly/1995/Japan/",
+   "Spotify配信有無は接続アカウントで各曲を検索し、再生可能表示を確認（2026-12-16）",
+   "出典: 年間100位とタイアップは https://nostaly.net/ （オリコン年間ランキングまとめ）、Spotify配信有無は接続アカウントで各曲を検索し再生可能表示を確認",
+   "出典: https://ja.wikipedia.org/wiki/1995%E5%B9%B4%E3%81%AE%E6%98%A0%E7%94%BB ほか、Spotify配信有無は接続アカウントで確認（2026-12-16）"
+  ]
+ },
+ "1996": {
+  "year": "1996",
+  "playlist": "https://open.spotify.com/playlist/3xddmr3xmkuF6gE6XVPQnN",
+  "songs": [
+   {
+    "rank": 1,
+    "title": "名もなき詩",
+    "url": "https://open.spotify.com/track/5hrS405iyU1OLU4BFwGWGY",
+    "artist": "Mr.Children",
+    "tieup": "ドラマ『ピュア』主題歌"
+   },
+   {
+    "rank": 2,
+    "title": "DEPARTURES",
+    "url": "https://open.spotify.com/track/1NF6koRrvqGD77tHfLQh8N",
+    "artist": "globe",
+    "tieup": "JR東日本「JR Ski Ski」CM"
+   },
+   {
+    "rank": 3,
+    "title": "LA・LA・LA LOVE SONG",
+    "url": "https://open.spotify.com/track/2NFKSwzaNKXAqBqlXgeTEo",
+    "artist": "久保田利伸",
+    "tieup": "ドラマ『ロングバケーション』主題歌"
+   },
+   {
+    "rank": 4,
+    "title": "チェリー",
+    "url": "https://open.spotify.com/track/1ihCiJaXRl4f6Sy4LJov5z",
+    "artist": "スピッツ",
+    "tieup": "ノンタイアップ（2019年NTT東日本CMでカバー起用）"
+   },
+   {
+    "rank": 5,
+    "title": "花 -Mémento-Mori-",
+    "url": "https://open.spotify.com/track/4N0uZD6Oi44yLZOn08GUAN",
+    "artist": "Mr.Children",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 6,
+    "title": "空も飛べるはず",
+    "url": "https://open.spotify.com/track/3P2aSkjcbUYbcYr13EFE8n",
+    "artist": "スピッツ",
+    "tieup": "ドラマ『白線流し』主題歌"
+   },
+   {
+    "rank": 7,
+    "title": "愛の言霊",
+    "url": "https://open.spotify.com/track/1uvnoVenDErcF120HP7dQ5",
+    "artist": "サザンオールスターズ",
+    "tieup": "ドラマ『透明人間』主題歌"
+   },
+   {
+    "rank": 8,
+    "title": "I'm proud",
+    "url": "https://open.spotify.com/track/5nqxwVnuNX39NzJDov7PFX",
+    "artist": "華原朋美",
+    "tieup": "TBC CM"
+   },
+   {
+    "rank": 11,
+    "title": "ミエナイチカラ",
+    "url": "https://open.spotify.com/track/1B7JdytwORQ3snphFEbPW1",
+    "artist": "B'z",
+    "tieup": "アニメ『地獄先生ぬ～べ～』エンディング"
+   },
+   {
+    "rank": 12,
+    "title": "Real Thing Shakes",
+    "url": "https://open.spotify.com/track/7p2JtNfebLA8rkR11yNmLh",
+    "artist": "B'z",
+    "tieup": "ドラマ『俺たちに気をつけろ。』主題歌"
+   },
+   {
+    "rank": 14,
+    "title": "あなたに逢いたくて",
+    "url": "https://open.spotify.com/track/5XRyz5xa6nl5g5FzOCd6WV",
+    "artist": "松田聖子",
+    "tieup": "Canon「PIXEL」CF"
+   },
+   {
+    "rank": 15,
+    "title": "アジアの純真",
+    "url": "https://open.spotify.com/track/6eN20qYKGWJH7mj4wqZI5P",
+    "artist": "PUFFY",
+    "tieup": "キリン「天然育ち」CM"
+   },
+   {
+    "rank": 16,
+    "title": "これが私の生きる道",
+    "url": "https://open.spotify.com/track/0LlveSS4FMUFxYJSu26KNR",
+    "artist": "PUFFY",
+    "tieup": "資生堂『ティセラ』CM"
+   },
+   {
+    "rank": 17,
+    "title": "ALICE",
+    "url": "https://open.spotify.com/track/1yc35a1luZLWdt7XCquOp9",
+    "artist": "MY LITTLE LOVER",
+    "tieup": "森永「ICE BOX」CM"
+   },
+   {
+    "rank": 18,
+    "title": "そばかす",
+    "url": "https://open.spotify.com/track/5cdFxxGV3b3gcGuXTpPWXt",
+    "artist": "JUDY AND MARY",
+    "tieup": "アニメ『るろうに剣心』オープニング"
+   },
+   {
+    "rank": 19,
+    "title": "マイ フレンド",
+    "url": "https://open.spotify.com/track/4mt3qRk1HWnk4kyvjbp8Jk",
+    "artist": "ZARD",
+    "tieup": "アニメ『SLAM DUNK』エンディング"
+   },
+   {
+    "rank": 20,
+    "title": "TO LOVE YOU MORE",
+    "url": "https://open.spotify.com/track/0UEqov6I69uqwBG6J2wMwC",
+    "artist": "セリーヌ・ディオン",
+    "tieup": "ドラマ『恋人よ』主題歌"
+   },
+   {
+    "rank": 21,
+    "title": "いいわけ",
+    "url": "https://open.spotify.com/track/0WslHz0nNPgbzTYYG50v24",
+    "artist": "シャ乱Q",
+    "tieup": "ドラマ『Age,35 恋しくて』主題歌"
+   },
+   {
+    "rank": 22,
+    "title": "Another Orion",
+    "url": "https://open.spotify.com/track/6pXIM1YN3RHwJpmZKAZdLN",
+    "artist": "藤井フミヤ",
+    "tieup": "ドラマ『硝子のかけらたち』主題歌"
+   },
+   {
+    "rank": 23,
+    "title": "恋心",
+    "url": "https://open.spotify.com/track/5uahx7d4O9N8Si9TFTuIMj",
+    "artist": "相川七瀬",
+    "tieup": "三貴「カメリアダイヤモンド」CM"
+   },
+   {
+    "rank": 24,
+    "title": "熱くなれ",
+    "url": "https://open.spotify.com/track/4I5Fu2jmSWXVR4Z08AqsME",
+    "artist": "大黒摩季",
+    "tieup": "NHKアトランタ五輪放送テーマ"
+   },
+   {
+    "rank": 25,
+    "title": "田園",
+    "url": "https://open.spotify.com/track/0b2PHexDZWgFbvRRswrfRk",
+    "artist": "玉置浩二",
+    "tieup": "ドラマ『コーチ』主題歌"
+   },
+   {
+    "rank": 26,
+    "title": "Swallowtail Butterfly",
+    "url": "https://open.spotify.com/track/7Mt2nP2EmZxlyGTZWaxnDg",
+    "artist": "YEN TOWN BAND",
+    "tieup": "映画『スワロウテイル』主題歌"
+   },
+   {
+    "rank": 27,
+    "title": "save your dream",
+    "url": "https://open.spotify.com/track/4tnQYLDoqZYCTNujFhsyzU",
+    "artist": "華原朋美",
+    "tieup": "ロッテ「紗々」CF"
+   },
+   {
+    "rank": 29,
+    "title": "渚",
+    "url": "https://open.spotify.com/track/24jtZbj9rh5RWoLGeibPuz",
+    "artist": "スピッツ",
+    "tieup": "グリコ「ポッキー」CM"
+   },
+   {
+    "rank": 30,
+    "title": "YELLOW YELLOW HAPPY",
+    "url": "https://open.spotify.com/track/6KHHy5mdDmxbPxE3T4mE1Z",
+    "artist": "ポケットビスケッツ",
+    "tieup": "『ウリナリ!!』エンディング"
+   },
+   {
+    "rank": 31,
+    "title": "BELOVED",
+    "url": "https://open.spotify.com/track/4nQj7NVYGNvPdHQ3AG8kSn",
+    "artist": "GLAY",
+    "tieup": "ドラマ『ひと夏のプロポーズ』主題歌"
+   },
+   {
+    "rank": 32,
+    "title": "心を開いて",
+    "url": "https://open.spotify.com/track/5KOGSQIg6Il74PbAsrB0zU",
+    "artist": "ZARD",
+    "tieup": "大塚製薬「ポカリスエット」CM"
+   },
+   {
+    "rank": 33,
+    "title": "マシンガンをぶっ放せ",
+    "url": "https://open.spotify.com/track/6zD9qiRqtxTRQnaJxtZpmO",
+    "artist": "Mr.Children",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 34,
+    "title": "ミッドナイト・シャッフル",
+    "url": "https://open.spotify.com/track/4ppBXy2lOvnWpU550VLvJs",
+    "artist": "近藤真彦",
+    "tieup": "ドラマ『銀狼怪奇ファイル』主題歌"
+   },
+   {
+    "rank": 35,
+    "title": "FRIENDSHIP",
+    "url": "https://open.spotify.com/track/0mNnK7dRqfHyZyoCMHGMLU",
+    "artist": "H Jungle With t",
+    "tieup": "ドラマ『竜馬におまかせ!』主題歌"
+   },
+   {
+    "rank": 36,
+    "title": "ガッツだぜ!!",
+    "url": "https://open.spotify.com/track/6cmMao3yvpoaYVqutyqS5V",
+    "artist": "ウルフルズ",
+    "tieup": "『新品部隊』エンディング"
+   },
+   {
+    "rank": 38,
+    "title": "I BELIEVE",
+    "url": "https://open.spotify.com/track/5Rcjx7eYxAOSAOHM8Tqd3A",
+    "artist": "華原朋美",
+    "tieup": "ミナミ CM"
+   },
+   {
+    "rank": 39,
+    "title": "JAM",
+    "url": "https://open.spotify.com/track/3re0DUUcXeh7x64cC142lo",
+    "artist": "THE YELLOW MONKEY",
+    "tieup": "『ポップジャム』エンディング／カップリング「Tactics」はアニメ『るろうに剣心』エンディング"
+   },
+   {
+    "rank": 40,
+    "title": "グロリアス",
+    "url": "https://open.spotify.com/track/0MpOcyaPRYFc8kln6tvcLV",
+    "artist": "GLAY",
+    "tieup": "ヴィクトリア TV-CF"
+   },
+   {
+    "rank": 41,
+    "title": "Can't Stop Fallin' in Love",
+    "url": "https://open.spotify.com/track/2Q2xgTPY9PpBIEM6UlW1gM",
+    "artist": "globe",
+    "tieup": "JR東日本「JR Ski Ski」CM"
+   },
+   {
+    "rank": 42,
+    "title": "SPARK",
+    "url": "https://open.spotify.com/track/7zKqdmBFGEOKitPi3RnNAa",
+    "artist": "THE YELLOW MONKEY",
+    "tieup": "『COUNT DOWN TV』エンディング"
+   },
+   {
+    "rank": 43,
+    "title": "Is this love",
+    "url": "https://open.spotify.com/track/1gT5mBfBGd7YtvJZXcbxs1",
+    "artist": "globe",
+    "tieup": "当時のタイアップ確認できず"
+   },
+   {
+    "rank": 45,
+    "title": "Body & Soul",
+    "url": "https://open.spotify.com/track/1Gz7GzKVAZ8U1EvyyGp304",
+    "artist": "SPEED",
+    "tieup": "日清シスコ「シスコーン」CM"
+   },
+   {
+    "rank": 46,
+    "title": "バンザイ 〜好きでよかった〜",
+    "url": "https://open.spotify.com/track/6Rx8pboFNZs2stlRlCO3iI",
+    "artist": "ウルフルズ",
+    "tieup": "ドラマ『勝利の女神』主題歌"
+   },
+   {
+    "rank": 47,
+    "title": "Forever Love",
+    "url": "https://open.spotify.com/track/3XU8EvovPpp6rCm9OXMAZ2",
+    "artist": "X JAPAN",
+    "tieup": "映画『X』主題歌"
+   },
+   {
+    "rank": 48,
+    "title": "イージュー★ライダー",
+    "url": "https://open.spotify.com/track/51Bx75d8MDThx0IiPVYw8F",
+    "artist": "奥田民生",
+    "tieup": "日産「ウイングロード」CM"
+   },
+   {
+    "rank": 50,
+    "title": "My Babe 君が眠るまで",
+    "url": "https://open.spotify.com/track/1OFIV4M1LslvAXhKv0fDf7",
+    "artist": "シャ乱Q",
+    "tieup": "『NEWSモーニングJAM』エンディング"
+   },
+   {
+    "rank": 51,
+    "title": "ラストシーン",
+    "url": "https://open.spotify.com/track/6J4lSsvQqL7qvrdZvZ9mz0",
+    "artist": "布袋寅泰",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 52,
+    "title": "涙の影",
+    "url": "https://open.spotify.com/track/0dSLFpZ24H1oF4j6SnPvVj",
+    "artist": "シャ乱Q",
+    "tieup": "『HEY!HEY!HEY!』エンディング"
+   },
+   {
+    "rank": 54,
+    "title": "Love & Peace Forever",
+    "url": "https://open.spotify.com/track/2Kw3diedKv9wcwsLMLHk9x",
+    "artist": "trf",
+    "tieup": "ホンダ「Dio」CM"
+   },
+   {
+    "rank": 55,
+    "title": "FOREVER",
+    "url": "https://open.spotify.com/track/5kyQbc8NOfbYcVZBVHqBQE",
+    "artist": "岡本真夜",
+    "tieup": "映画『お日柄もよく、ご愁傷さま』主題歌"
+   },
+   {
+    "rank": 56,
+    "title": "STAY",
+    "url": "https://open.spotify.com/track/48hQpyIw1rHJEp7yF1ZEL7",
+    "artist": "氷室京介",
+    "tieup": "『CDTV』オープニング"
+   },
+   {
+    "rank": 57,
+    "title": "FREEDOM",
+    "url": "https://open.spotify.com/track/5a3hNyBur14edCYew4xl6X",
+    "artist": "globe",
+    "tieup": "KDDI CM"
+   },
+   {
+    "rank": 58,
+    "title": "SQUALL",
+    "url": "https://open.spotify.com/track/05wbjjBKuSwgmJld0KCOpc",
+    "artist": "氷室京介",
+    "tieup": "ドラマ『グッドラック』主題歌"
+   },
+   {
+    "rank": 60,
+    "title": "プライマル",
+    "url": "https://open.spotify.com/track/2qW6exHymIn5Mud7lCut8y",
+    "artist": "ORIGINAL LOVE",
+    "tieup": "ドラマ『オンリー・ユー 愛されて』主題歌"
+   },
+   {
+    "rank": 61,
+    "title": "Love never dies",
+    "url": "https://open.spotify.com/track/4TxGvi0hssbTFc23vv4kZ4",
+    "artist": "THE ALFEE",
+    "tieup": "ドラマ『奇跡のロマンス』主題歌"
+   },
+   {
+    "rank": 62,
+    "title": "冬のファンタジー",
+    "url": "https://open.spotify.com/track/0IIod51MVVz0K5gCIfvedy",
+    "artist": "カズン",
+    "tieup": "サッポロ「冬物語」CM"
+   },
+   {
+    "rank": 63,
+    "title": "MADE IN JAPAN",
+    "url": "https://open.spotify.com/track/4BMUnEnQ0LOM6GfA5wXaTA",
+    "artist": "V6",
+    "tieup": "春の高校バレーイメージソング"
+   },
+   {
+    "rank": 65,
+    "title": "SWEET PAIN",
+    "url": "https://open.spotify.com/track/3ic06w33AlQkNoLcqeTtwb",
+    "artist": "globe",
+    "tieup": "TDK CM"
+   },
+   {
+    "rank": 66,
+    "title": "あぁ",
+    "url": "https://open.spotify.com/track/7LUc5wprYho2FvUxuXJ5mY",
+    "artist": "大黒摩季",
+    "tieup": "ドラマ『味いちもんめII』主題歌"
+   },
+   {
+    "rank": 67,
+    "title": "夢で逢えたら",
+    "url": "https://open.spotify.com/track/7CerAhcVupCSJzjTMxcZnm",
+    "artist": "ラッツ&スター",
+    "tieup": "ライオン「クリスタ」CM"
+   },
+   {
+    "rank": 68,
+    "title": "輪舞曲",
+    "url": "https://open.spotify.com/track/6tS9ZRbFnZXVztw11VCRZo",
+    "artist": "松任谷由実",
+    "tieup": "ドラマ『たたかうお嫁さま』主題歌"
+   },
+   {
+    "rank": 69,
+    "title": "Now and Then 〜失われた時を求めて〜",
+    "url": "https://open.spotify.com/track/252SM3vLMNq7FF7JVB95DR",
+    "artist": "MY LITTLE LOVER",
+    "tieup": "ドラマ『ナチュラル 愛のゆくえ』オープニング"
+   },
+   {
+    "rank": 70,
+    "title": "END OF SORROW",
+    "url": "https://open.spotify.com/track/7IQMDdGtbeslxQTspPFQRZ",
+    "artist": "LUNA SEA",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 71,
+    "title": "I Need to Be in Love",
+    "url": "https://open.spotify.com/track/0oW9kM7ZHkatdt52tAS0oI",
+    "artist": "Carpenters",
+    "tieup": "ドラマ『未成年』エンディング"
+   },
+   {
+    "rank": 72,
+    "title": "DAHLIA",
+    "url": "https://open.spotify.com/track/70pF9Yp0Sja6epNIQhuPpb",
+    "artist": "X JAPAN",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 74,
+    "title": "今夜はHearty Party",
+    "url": "https://open.spotify.com/track/7f7CxSyRYL1ikeicMkTWBB",
+    "artist": "竹内まりや",
+    "tieup": "ケンタッキー クリスマスCM"
+   },
+   {
+    "rank": 75,
+    "title": "太陽にくちづけを!",
+    "url": "https://open.spotify.com/track/086IwbJALyNbQbo1ot1Fio",
+    "artist": "FUNK THE PEANUTS",
+    "tieup": "サントリー／トヨタCM"
+   },
+   {
+    "rank": 76,
+    "title": "River",
+    "url": "https://open.spotify.com/track/5Ias7mV0UL0RHb9Zn5SN5I",
+    "artist": "CHAGE and ASKA",
+    "tieup": "ドラマ『リスキーゲーム』主題歌"
+   },
+   {
+    "rank": 77,
+    "title": "ゲレンデがとけるほど恋したい",
+    "url": "https://open.spotify.com/track/6EvrfdvQ254FkKbNOnVXuQ",
+    "artist": "広瀬香美",
+    "tieup": "映画『ゲレンデがとけるほど恋したい!』主題歌／アルペンCM"
+   },
+   {
+    "rank": 78,
+    "title": "クラシック",
+    "url": "https://open.spotify.com/track/74S1C1j9Pm3QhS1LlwHWZX",
+    "artist": "JUDY AND MARY",
+    "tieup": "日清「野菜スープヌードル」CM"
+   },
+   {
+    "rank": 79,
+    "title": "君を忘れない",
+    "url": "https://open.spotify.com/track/4gfy7YJg7jlhCx25aMRD6a",
+    "artist": "松山千春",
+    "tieup": "ドラマ『みにくいアヒルの子』主題歌"
+   },
+   {
+    "rank": 80,
+    "title": "BEAT YOUR HEART",
+    "url": "https://open.spotify.com/track/0Ghf2lsu4o2r9v2HqHuH65",
+    "artist": "V6",
+    "tieup": "アトランタ五輪女子バレー最終予選イメージソング"
+   },
+   {
+    "rank": 81,
+    "title": "まちぶせ",
+    "url": "https://open.spotify.com/track/2aYKJFDGdJpu1rXMt7bpBj",
+    "artist": "荒井由実",
+    "tieup": "『TVおじゃマンボウ』エンディング（荒井由実時代の曲の再発売）"
+   },
+   {
+    "rank": 82,
+    "title": "太陽は罪な奴",
+    "url": "https://open.spotify.com/track/3sGXoCI6hZ14nJcFd5sxiy",
+    "artist": "サザンオールスターズ",
+    "tieup": "キリンラガービール キャンペーンソング"
+   },
+   {
+    "rank": 84,
+    "title": "君のいちばんに…",
+    "url": "https://open.spotify.com/track/1wE2riTwewoS697VHfWmIA",
+    "artist": "LINDBERG",
+    "tieup": "ナショナル「エオリア」CM"
+   },
+   {
+    "rank": 85,
+    "title": "旅人よ 〜The Longest Journey",
+    "url": "https://open.spotify.com/track/1JV3znMfyfcYLHKPkiFAcm",
+    "artist": "爆風スランプ",
+    "tieup": "『進め!電波少年』猿岩石応援ソング"
+   },
+   {
+    "rank": 86,
+    "title": "夢見る少女じゃいられない",
+    "url": "https://open.spotify.com/track/4weY9jkPw2d1daBnhHhacD",
+    "artist": "相川七瀬",
+    "tieup": "ドラマ『Vの炎』エンディング"
+   },
+   {
+    "rank": 87,
+    "title": "PRIDE",
+    "url": "https://open.spotify.com/track/2zntBR9UDPSvQCuXlFJpD5",
+    "artist": "今井美樹",
+    "tieup": "ドラマ『ドク』主題歌"
+   },
+   {
+    "rank": 88,
+    "title": "in the future",
+    "url": "https://open.spotify.com/track/28XZKuOgz8j9fyzj2OZRrw",
+    "artist": "hitomi",
+    "tieup": "明治「アメリカンチップス」CM"
+   },
+   {
+    "rank": 89,
+    "title": "RHYTHM EMOTION",
+    "url": "https://open.spotify.com/track/6RBMAmE0Fw0HuzwkVMxkeY",
+    "artist": "TWO-MIX",
+    "tieup": "アニメ『新機動戦記ガンダムW』オープニング"
+   },
+   {
+    "rank": 90,
+    "title": "ひとりじゃない",
+    "url": "https://open.spotify.com/track/5S3KaLyh77F7jF2VfCQp4a",
+    "artist": "DEEN",
+    "tieup": "アニメ『ドラゴンボールGT』エンディング"
+   },
+   {
+    "rank": 91,
+    "title": "Now You're Not Here",
+    "url": "https://open.spotify.com/track/3eRWYusadfxSvuiD9EAY87",
+    "artist": "Swing Out Sister",
+    "tieup": "ドラマ『真昼の月』主題歌"
+   },
+   {
+    "rank": 92,
+    "title": "TAKE ME HIGHER",
+    "url": "https://open.spotify.com/track/2NjE2W1LTK3kYgnkVxnpbC",
+    "artist": "V6",
+    "tieup": "特撮『ウルトラマンティガ』オープニング"
+   },
+   {
+    "rank": 93,
+    "title": "BREAK OUT!",
+    "url": "https://open.spotify.com/track/4iWQaweAUM8yw7H3nVMGLK",
+    "artist": "相川七瀬",
+    "tieup": "スリムビューティハウスCM"
+   },
+   {
+    "rank": 94,
+    "title": "愛の才能",
+    "url": "https://open.spotify.com/track/3fL7xPIWIC6l3ZzaqtwB2i",
+    "artist": "川本真琴",
+    "tieup": "『CDTV』エンディング"
+   },
+   {
+    "rank": 95,
+    "title": "ごめんね…",
+    "url": "https://open.spotify.com/track/5SmMJwbAarv2gfOvOSEGbE",
+    "artist": "高橋真梨子",
+    "tieup": "『火曜サスペンス劇場』主題歌"
+   },
+   {
+    "rank": 96,
+    "title": "Happening Here",
+    "url": "https://open.spotify.com/track/4VAub4zMLHUcLsnTWMW3Zt",
+    "artist": "trf",
+    "tieup": "ノンタイアップ（両A面「teens」）"
+   },
+   {
+    "rank": 97,
+    "title": "Only You 君と夏の日を",
+    "url": "https://open.spotify.com/track/29Ol1oG9PeBRGtHjbDU9aS",
+    "artist": "TUBE",
+    "tieup": "サッポロ「夏の海岸物語」CM"
+   },
+   {
+    "rank": 98,
+    "title": "Sexy",
+    "url": "https://open.spotify.com/track/2W5KySPRjC7vqaG5K7fuAx",
+    "artist": "hitomi",
+    "tieup": "TBC CM"
+   },
+   {
+    "rank": 99,
+    "title": "every little thing every precious thing",
+    "url": "https://open.spotify.com/track/7BEmgapflhgWWapn6I3gUA",
+    "artist": "LINDBERG",
+    "tieup": "全国高等学校クイズ選手権エンディング／パナソニックCM"
+   },
+   {
+    "rank": 100,
+    "title": "Like a hard rain",
+    "url": "https://open.spotify.com/track/5JaHSfRAJv79J7H4MncdvP",
+    "artist": "相川七瀬",
+    "tieup": "住友生命イメージソング"
+   }
+  ],
+  "unavailable": [
+   {
+    "rank": 9,
+    "text": "「Don't wanna cry」安室奈美恵（ダイドーCF）"
+   },
+   {
+    "rank": 10,
+    "text": "「Chase the Chance」安室奈美恵（ドラマ『ザ・シェフ』主題歌）"
+   },
+   {
+    "rank": 13,
+    "text": "「You're my sunshine」安室奈美恵（シーブリーズCF）"
+   },
+   {
+    "rank": 28,
+    "text": "「青いイナズマ」SMAP（『SMAP×SMAP』テーマ）"
+   },
+   {
+    "rank": 37,
+    "text": "「はだかの王様」SMAP（『劇空間プロ野球'96』テーマ）"
+   },
+   {
+    "rank": 44,
+    "text": "「DAN DAN 心魅かれてく」FIELD OF VIEW（アニメ『ドラゴンボールGT』OP）※ZARD版は聞けます"
+   },
+   {
+    "rank": 49,
+    "text": "「胸さわぎを頼むよ」SMAP（カネボウCM）"
+   },
+   {
+    "rank": 53,
+    "text": "「Baby baby baby」dos（資生堂「ティセラ」CM）"
+   },
+   {
+    "rank": 59,
+    "text": "「幸せになりたい」内田有紀（ドラマ『キャンパス・ノート』主題歌）"
+   },
+   {
+    "rank": 64,
+    "text": "「SWEET 19 BLUES」安室奈美恵（映画『That's カンニング!』エンディング）"
+   },
+   {
+    "rank": 73,
+    "text": "「俺たちに明日はある」SMAP（ドラマ『人生は上々だ』主題歌）"
+   },
+   {
+    "rank": 83,
+    "text": "「Body Feels EXIT」安室奈美恵（ドラマ『Missデビル』主題歌／タイトーCM）"
+   }
+  ],
+  "anime": [
+  {
+   "rank": 1,
+   "title": "残酷な天使のテーゼ",
+   "url": "https://open.spotify.com/track/23phSRwoMy48rwFpmuAP8q",
+   "artist": "高橋洋子",
+   "tieup": "アニメ『新世紀エヴァンゲリオン』 OP"
+  },
+  {
+   "rank": 2,
+   "title": "そばかす",
+   "url": "https://open.spotify.com/track/5cdFxxGV3b3gcGuXTpPWXt",
+   "artist": "JUDY AND MARY",
+   "tieup": "アニメ『るろうに剣心』 OP"
+  },
+  {
+   "rank": 3,
+   "title": "HEART OF SWORD 〜夜明け前〜",
+   "url": "https://open.spotify.com/track/38oNk8uG9dSyPcbuvUyh0Z",
+   "artist": "T.M.Revolution",
+   "tieup": "アニメ『るろうに剣心』 ED"
+  },
+  {
+   "rank": 4,
+   "title": "ひとりじゃない",
+   "url": "https://open.spotify.com/track/5S3KaLyh77F7jF2VfCQp4a",
+   "artist": "DEEN",
+   "tieup": "アニメ『ドラゴンボールGT』 ED"
+  },
+  {
+   "rank": 5,
+   "title": "Give a reason",
+   "url": "https://open.spotify.com/track/4Fsa4tkhJUpfRqQ2MPu1Yg",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『スレイヤーズNEXT』 OP"
+  },
+  {
+   "rank": 6,
+   "title": "邪魔はさせない",
+   "url": "https://open.spotify.com/track/17Txr8VrujEv5AkUrghion",
+   "artist": "奥井雅美",
+   "tieup": "アニメ『スレイヤーズNEXT』 ED"
+  },
+  {
+   "rank": 7,
+   "title": "セーラースターソング",
+   "url": "https://open.spotify.com/track/37YPAfT52nTBML93fvZoPS",
+   "artist": "花沢加絵",
+   "tieup": "アニメ『美少女戦士セーラームーンセーラースターズ』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 8,
+   "title": "風も空もきっと…",
+   "url": "https://open.spotify.com/track/50tRpoVWeGheugpKFlg7en",
+   "artist": "観月ありさ",
+   "tieup": "アニメ『美少女戦士セーラームーンセーラースターズ』 ED"
+  },
+  {
+   "rank": 9,
+   "title": "YOU GET TO BURNING",
+   "url": "https://open.spotify.com/track/4COzO2mzGurWzGO9nvGaks",
+   "artist": "松澤由美",
+   "tieup": "アニメ『機動戦艦ナデシコ』 OP"
+  },
+  {
+   "rank": 10,
+   "title": "私らしく",
+   "url": "https://open.spotify.com/track/0FGVuNyLgjppYhkZs9q2n8",
+   "artist": "桑島法子",
+   "tieup": "アニメ『機動戦艦ナデシコ』 ED"
+  },
+  {
+   "rank": 11,
+   "title": "100mphの勇気",
+   "url": "https://open.spotify.com/track/6v79qWqHoirY84j5CmYtjS",
+   "artist": "玉川紗己子・平松晶子",
+   "tieup": "アニメ『逮捕しちゃうぞ』 OP"
+  },
+  {
+   "rank": 12,
+   "title": "パニック!",
+   "url": "https://open.spotify.com/track/40iDTcmm5qDvtlZZthlqzn",
+   "artist": "Still Small Voice",
+   "tieup": "アニメ『こどものおもちゃ』 ED"
+  },
+  {
+   "rank": 13,
+   "title": "DREAMS",
+   "url": "https://open.spotify.com/track/655tvyhcRmteX32HfJVAdz",
+   "artist": "ROMANTIC MODE",
+   "tieup": "アニメ『機動新世紀ガンダムX』 OP"
+  },
+  {
+   "rank": 14,
+   "title": "バリバリ最強No.1",
+   "url": "https://open.spotify.com/track/13AxywtjydRCxwtfY0pmua",
+   "artist": "FEEL SO BAD",
+   "tieup": "アニメ『地獄先生ぬ〜べ〜』 OP"
+  },
+  {
+   "rank": 15,
+   "title": "ゲゲゲの鬼太郎",
+   "url": "https://open.spotify.com/track/0C2G2gRAI18lbqNvWD1Ieu",
+   "artist": "吉幾三",
+   "tieup": "アニメ『ゲゲゲの鬼太郎』(1996) OP"
+  },
+  {
+   "rank": 16,
+   "title": "いとおしい人のために",
+   "url": "https://open.spotify.com/track/3ox8aLcTppZcXw0vD0kytx",
+   "artist": "佐藤朱美",
+   "tieup": "アニメ『ふしぎ遊戯』 OP"
+  },
+  {
+   "rank": 17,
+   "title": "ゆずれない願い",
+   "url": "https://open.spotify.com/track/7H0AY4DIsZi9uhzaxXPTNg",
+   "artist": "田村直美",
+   "tieup": "アニメ『魔法騎士レイアース』 OP"
+  },
+  {
+   "rank": 18,
+   "title": "君が好きだと叫びたい",
+   "url": "https://open.spotify.com/track/2wCAvM1a0mif1rXaXzgAJU",
+   "artist": "BAAD",
+   "tieup": "アニメ『SLAM DUNK』 OP"
+  },
+  {
+   "rank": 19,
+   "title": "世界が終るまでは…",
+   "url": "https://open.spotify.com/track/3Kihz14e1cNkpl5PiJOiB7",
+   "artist": "WANDS",
+   "tieup": "アニメ『SLAM DUNK』 ED ※第5期WANDSの再録版"
+  },
+  {
+   "rank": 20,
+   "title": "約束はいらない",
+   "url": "https://open.spotify.com/track/0DU2Iw0OYOYPX4kMOZo2dl",
+   "artist": "坂本真綾",
+   "tieup": "アニメ『天空のエスカフローネ』 OP"
+  },
+  {
+   "rank": 21,
+   "title": "嵐の中で輝いて",
+   "url": "https://open.spotify.com/track/7wNP6adsYPuAfE6kpVrCP9",
+   "artist": "米倉千尋",
+   "tieup": "アニメ『機動戦士ガンダム 第08MS小隊』 OP"
+  },
+  {
+   "rank": 22,
+   "title": "JUST COMMUNICATION",
+   "url": "https://open.spotify.com/track/5ivbm4oJtoxxR782EGVCK5",
+   "artist": "TWO-MIX",
+   "tieup": "アニメ『新機動戦記ガンダムW』 OP"
+  },
+  {
+   "rank": 23,
+   "title": "ウィニングラン! -風になりたい-",
+   "url": "https://open.spotify.com/track/3ryJ5YTJ2LOuIpcKHriiC2",
+   "artist": "山形ユキオ",
+   "tieup": "アニメ『爆走兄弟レッツ&ゴー!!』 OP"
+  },
+  {
+   "rank": 24,
+   "title": "夢みる愛天使",
+   "url": "https://open.spotify.com/track/4gUhXQ2BlimDxRdgfjYSMh",
+   "artist": "FURIL",
+   "tieup": "アニメ『愛天使伝説ウェディングピーチ』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 25,
+   "title": "僕達は天使だった",
+   "url": "https://open.spotify.com/track/2TK6LotqeloX6REz7cH3Fr",
+   "artist": "影山ヒロノブ",
+   "tieup": "アニメ『ドラゴンボールZ』 ED"
+  },
+  {
+   "rank": 26,
+   "title": "らしくいきましょ",
+   "url": "https://open.spotify.com/track/5ktElmJWossvXHI4UYFnyu",
+   "artist": "Meu",
+   "tieup": "アニメ『美少女戦士セーラームーンSuperS』 ED ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 27,
+   "title": "走れマキバオー",
+   "url": "https://open.spotify.com/track/4t2qRICRAFYehf4J27NRhC",
+   "artist": "F・MAP",
+   "tieup": "アニメ『みどりのマキバオー』 OP"
+  },
+  {
+   "rank": 28,
+   "title": "オラはにんきもの",
+   "url": "https://open.spotify.com/track/4wXNNWkfD8JLN8AFSCYXvb",
+   "artist": "のはらしんのすけ",
+   "tieup": "アニメ『クレヨンしんちゃん』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 29,
+   "title": "アンパンマンのマーチ",
+   "url": "https://open.spotify.com/track/0PM5ZDLThS6EJS4M1657z8",
+   "artist": "ドリーミング",
+   "tieup": "アニメ『それいけ!アンパンマン』 OP"
+  },
+  {
+   "rank": 30,
+   "title": "勇気100%",
+   "url": "https://open.spotify.com/track/6hubv4ZErO7ZyO1iZ9rBlw",
+   "artist": "光GENJI",
+   "tieup": "アニメ『忍たま乱太郎』 OP"
+  }
+ ],
+  "games": [
+   {
+    "title": "鉄拳2",
+    "meta": "年間2位・108万本",
+    "items": [
+     "[Emotionless Passion](https://open.spotify.com/track/14aicwGeRsAT1Xqr6PWvZr)、[Be In The Mirror](https://open.spotify.com/track/3X5K8DEBVrvwe6buQbKuqg)、[TEKKEN 2 Original Soundtrack](https://open.spotify.com/album/5tWrMFjaNrJqnCdwuSQOdM)"
+    ]
+   },
+   {
+    "title": "アークザラッドII",
+    "meta": "年間8位・67.2万本",
+    "items": [
+     "[アークザラッド サウンドトラック コンプリート](https://open.spotify.com/album/2jTkssfOlwoTCf9D5Q6ICe)"
+    ]
+   },
+   {
+    "title": "女神異聞録ペルソナ",
+    "meta": "年間22位・39.2万本",
+    "items": [
+     "[オリジナル・サウンドトラック](https://open.spotify.com/album/3xf2mkWz8yFoWDxDyc2043)（「アリア・オブ・ザ・ソウル」等）"
+    ]
+   },
+   {
+    "title": "サクラ大戦",
+    "meta": "年間28位・35.9万本",
+    "items": [
+     "[檄!帝国華撃団](https://open.spotify.com/track/7FZtJru0XzbzwUP5pO7Mh0)、[夢のつづき](https://open.spotify.com/track/38LCUUJaf0Bxcj8t5ymngF)"
+    ]
+   }
+  ],
+  "films": [
+   {
+    "title": "ミッション：インポッシブル",
+    "meta": "1位・36.0億円",
+    "items": [
+     "[Main Theme／ダニー・エルフマン](https://open.spotify.com/track/1lJOpbGH9gjjgcIumHIBrT)"
+    ]
+   },
+   {
+    "title": "セブン",
+    "meta": "2位・26.5億円",
+    "items": [
+     "[Closer／Nine Inch Nails](https://open.spotify.com/track/5mc6EyF1OIEOhAkD0Gg9Lc)、[The Hearts Filthy Lesson／デヴィッド・ボウイ](https://open.spotify.com/track/48rLMRsriQsBKkFPp3Jaur)"
+    ]
+   },
+   {
+    "title": "ツイスター",
+    "meta": "3位・23.0億円",
+    "items": [
+     "[Humans Being／Van Halen](https://open.spotify.com/track/6srExnnKuvR3MvUqDHt1Ty)"
+    ]
+   },
+   {
+    "title": "ゴジラvsデストロイア",
+    "meta": "邦画1位・20.0億円",
+    "items": [
+     "[メインタイトル／伊福部昭](https://open.spotify.com/track/3CYiq9ZkCxGOZFMKVHGV4N)"
+    ]
+   },
+   {
+    "title": "Shall we ダンス?",
+    "meta": "邦画2位タイ・16.0億円",
+    "items": [
+     "[Shall we dance?／大貫妙子](https://open.spotify.com/track/6N6TCKzuELKqVGYX60ARH5)"
+    ]
+   },
+   {
+    "title": "ドラえもん のび太と銀河超特急",
+    "meta": "邦画2位タイ",
+    "items": [
+     "[私のなかの銀河／海援隊](https://open.spotify.com/track/18TJmCozSNyy2apOJfF8Wt)"
+    ]
+   },
+   {
+    "title": "007 ゴールデンアイ",
+    "meta": "10.0億円",
+    "items": [
+     "[GoldenEye／ティナ・ターナー](https://open.spotify.com/track/2qF8cLzNvsOkayHqwPaJcV)"
+    ]
+   },
+   {
+    "title": "トイ・ストーリー",
+    "meta": "日本公開1996年",
+    "items": [
+     "[You've Got a Friend in Me／ランディ・ニューマン](https://open.spotify.com/track/2stkLJ0JNcXkIRDNF3ld6c)"
+    ]
+   },
+   {
+    "title": "クレヨンしんちゃん ヘンダーランドの大冒険",
+    "meta": "",
+    "items": [
+     "[SIX COLORS BOY／雛形あきこ](https://open.spotify.com/track/3Dnz3g2r2WzrGWbWvEL8zj)"
+    ]
+   },
+   {
+    "title": "スワロウテイル",
+    "meta": "",
+    "items": [
+     "[Swallowtail Butterfly／YEN TOWN BAND](https://open.spotify.com/track/7Mt2nP2EmZxlyGTZWaxnDg)（年間26位と重複）"
+    ]
+   },
+   {
+    "title": "X -エックス-",
+    "meta": "",
+    "items": [
+     "[Forever Love／X JAPAN](https://open.spotify.com/track/3XU8EvovPpp6rCm9OXMAZ2)（年間47位と重複）"
+    ]
+   },
+   {
+    "title": "インデペンデンス・デイ",
+    "meta": "日本公開1996年12月",
+    "items": [
+     "[End Titles／デヴィッド・アーノルド](https://open.spotify.com/track/0KtiF2eGDYVUiCzYWaxIl8)"
+    ]
+   }
+  ],
+  "animeExcluded": [
+  "「FLY ME TO THE MOON」CLAIRE（『新世紀エヴァンゲリオン』ED）: 2020年版や別人版のみで、当時の原曲を確認できず",
+  "「胸がドキドキ」↑THE HIGH-LOWS↓（『名探偵コナン』OP）: カラオケ版のみ",
+  "「DAN DAN 心魅かれてく」FIELD OF VIEW（『ドラゴンボールGT』OP）: ZARD版・メロディ版のみで本人の原曲を確認できず",
+  "「19時のニュース」TOKIO（『こどものおもちゃ』OP）: メロディ版のみ",
+  "「こちら亀有公園前派出所」両津勘吉（『こちら葛飾区亀有公園前派出所』OP）: 見つからず",
+  "「時を越えて」松浦有希（『怪盗セイント・テール』OP）: 見つからず",
+  "「WE GOTTA POWER」影山ヒロノブ（『ドラゴンボールZ』OP）: 2005年版のみ",
+  "「私たちになりたくて」藤谷美和子（『美少女戦士セーラームーンSuperS』OP）: カラオケ版のみ",
+  "「君色思い」SMAP（『赤ずきんチャチャ』OP）: オルゴール・カラオケ版のみ",
+  "「笑顔に会いたい」濱田理恵（『ママレード・ボーイ』OP）: メロディ版のみで原曲を確認できず",
+  "「風吹いてる」黒田有紀（『ストリートファイターII V』OP）: 見つからず",
+  "「未完成協奏曲」SAYAKA（『ハーメルンのバイオリン弾き』OP）: 見つからず",
+  "「輝け!!ダグオン」中山エミリ（『勇者指令ダグオン』OP）: 英語版のみ"
+ ],
+  "gameExcluded": [
+   "ポケットモンスター赤・緑（年間1位・166万本）、スーパーマリオRPG（3位）、スーパーマリオ64（6位）、星のカービィ スーパーデラックス（13位）、マリオカート64（18位）: 任天堂作品のため公式原曲は原則Spotifyになし",
+   "バイオハザード（4位・94.3万本）: 初代の公式サントラはSpotifyで未確認",
+   "ドラゴンクエストIII SFC版（7位）: 吹奏楽版[「戦闘のテーマ」](https://open.spotify.com/track/7Hl6LcXwiR9tPvt75pPNwP)はあるが公式交響組曲・原曲は未確認",
+   "パラッパラッパー: 公式原曲配信は未確認"
+  ],
+  "filmExcluded": [],
+  "notes": {
+   "chart": "順位はオリコン公式の年間チャート（集計期間1995年11月20日〜1996年11月17日）と一致確認済みです。",
+   "game": "年間売上は1996年集計（ファミ通系データ）基準。",
+   "anime": "その年に放送されていたテレビアニメのオープニング／エンディング主題歌から、作品の人気・曲の知名度で選んだ30曲。1995年開始で1996年も放送中だった作品を含む。映画主題歌は除く。順番は順位ではありません。",
+   "film": "興行成績は1996年の配給収入基準。"
+  },
+  "sources": [
+   "年間TOP100：オリコン公式年間チャート（集計期間1995年11月20日〜1996年11月17日）と一致確認済み（2026年12月16日）",
+   "年間TOP50とタイアップ: https://www.jetpunk.com/user-quizzes/243519/1996-top50",
+   "1996年ゲーム年間売上: https://www.gamesdata.info/soft-1996.html",
+   "1996年の映画: https://ja.wikipedia.org/wiki/1996%E5%B9%B4%E3%81%AE%E6%98%A0%E7%94%BB",
+   "Spotify配信有無は接続アカウントで各曲を検索し、再生可能表示を確認（2026-12-16）",
+   "出典: 年間100位とタイアップは https://nostaly.net/ （オリコン年間ランキングまとめ）、Spotify配信有無は接続アカウントで各曲を検索し再生可能表示を確認"
+  ]
+ },
+ "1997": {
+  "year": "1997",
+  "playlist": "https://open.spotify.com/playlist/7fOz3j3x6Cu7lnwHd8Ffy8",
+  "songs": [
+   {
+    "rank": 2,
+    "title": "硝子の少年",
+    "url": "https://open.spotify.com/track/59loZd2i4qNyyeWeW51lB5",
+    "artist": "KinKi Kids",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 3,
+    "title": "ひだまりの詩",
+    "url": "https://open.spotify.com/track/3XXDcFqrRQUqil4mA7bszu",
+    "artist": "Le Couple",
+    "tieup": "ドラマ『ひとつ屋根の下2』挿入歌"
+   },
+   {
+    "rank": 4,
+    "title": "FACE",
+    "url": "https://open.spotify.com/track/5dCALHqP4zS2v8tqGoBKbO",
+    "artist": "globe",
+    "tieup": "NTT CM"
+   },
+   {
+    "rank": 5,
+    "title": "STEADY",
+    "url": "https://open.spotify.com/track/75EUObA0opJ8ipOzT3VGVm",
+    "artist": "SPEED",
+    "tieup": "ドラマ『イタズラなKiss』主題歌"
+   },
+   {
+    "rank": 6,
+    "title": "PRIDE",
+    "url": "https://open.spotify.com/track/2zntBR9UDPSvQCuXlFJpD5",
+    "artist": "今井美樹",
+    "tieup": "ドラマ『ドク』主題歌"
+   },
+   {
+    "rank": 8,
+    "title": "Everything (It's you)",
+    "url": "https://open.spotify.com/track/4OeEJsxbhyXalT2csUCN2i",
+    "artist": "Mr.Children",
+    "tieup": "ドラマ『恋のバカンス』主題歌"
+   },
+   {
+    "rank": 9,
+    "title": "HOWEVER",
+    "url": "https://open.spotify.com/track/0ISs7mttdHCOnC4VMm24rN",
+    "artist": "GLAY",
+    "tieup": "ドラマ『略奪愛・アブない女』主題歌"
+   },
+   {
+    "rank": 10,
+    "title": "White Love",
+    "url": "https://open.spotify.com/track/649bQvPsCrBYxk8s8lXHbn",
+    "artist": "SPEED",
+    "tieup": "資生堂「ティセラ」CM"
+   },
+   {
+    "rank": 11,
+    "title": "白い雲のように",
+    "url": "https://open.spotify.com/track/6YIkR7cwUp21KPsoFunDxf",
+    "artist": "猿岩石",
+    "tieup": "『進め!電波少年』企画曲"
+   },
+   {
+    "rank": 12,
+    "title": "Red Angel",
+    "url": "https://open.spotify.com/track/2qwODvTOZnmvvnduBGbM9s",
+    "artist": "ポケットビスケッツ",
+    "tieup": "『ウリナリ!!』エンディング"
+   },
+   {
+    "rank": 14,
+    "title": "Hate tell a lie",
+    "url": "https://open.spotify.com/track/21DLL2Hx8nSvKhYn3SbrNw",
+    "artist": "華原朋美",
+    "tieup": "カネボウ「ブロンズラヴ」CM"
+   },
+   {
+    "rank": 15,
+    "title": "Glass",
+    "url": "https://open.spotify.com/track/1TgJ31NkT0s7dtfnB5gjl6",
+    "artist": "河村隆一",
+    "tieup": "『ビートたけしのTVタックル』エンディング"
+   },
+   {
+    "rank": 16,
+    "title": "Calling",
+    "url": "https://open.spotify.com/track/4EF7ZivjMVDtndYRjIj0Jd",
+    "artist": "B'z",
+    "tieup": "ドラマ『ガラスの仮面』テーマ"
+   },
+   {
+    "rank": 17,
+    "title": "口唇",
+    "url": "https://open.spotify.com/track/6qaZ1sZpm4eEyEvAWKiJaf",
+    "artist": "GLAY",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 18,
+    "title": "渚にまつわるエトセトラ",
+    "url": "https://open.spotify.com/track/2PPO0vUhHPmjRirvjpms45",
+    "artist": "PUFFY",
+    "tieup": "キリン「天然育ち」CM"
+   },
+   {
+    "rank": 20,
+    "title": "Liar! Liar!",
+    "url": "https://open.spotify.com/track/6CDOY6O95QaTKyftaoPKJS",
+    "artist": "B'z",
+    "tieup": "PerfecTV CM"
+   },
+   {
+    "rank": 21,
+    "title": "BEAT",
+    "url": "https://open.spotify.com/track/2sPVZloQCeDVkNbuQkoVzO",
+    "artist": "河村隆一",
+    "tieup": "『ポップジャム』オープニング"
+   },
+   {
+    "rank": 22,
+    "title": "HIGH PRESSURE",
+    "url": "https://open.spotify.com/track/1sV7mIfevE89oVT6yV9vBO",
+    "artist": "T.M.Revolution",
+    "tieup": "ロッテ アイスCM"
+   },
+   {
+    "rank": 24,
+    "title": "FIREBALL",
+    "url": "https://open.spotify.com/track/43qIVkhox6QU979YJHCW3E",
+    "artist": "B'z",
+    "tieup": "資生堂「ピエヌ」CM"
+   },
+   {
+    "rank": 25,
+    "title": "I love you",
+    "url": "https://open.spotify.com/track/3hPaft0eKzA1m1GgfKRQ7s",
+    "artist": "河村隆一",
+    "tieup": "『CDTV』エンディング"
+   },
+   {
+    "rank": 26,
+    "title": "Can't Stop Fallin' in Love",
+    "url": "https://open.spotify.com/track/2Q2xgTPY9PpBIEM6UlW1gM",
+    "artist": "globe",
+    "tieup": "JR東日本「JR Ski Ski」CM"
+   },
+   {
+    "rank": 29,
+    "title": "1/2",
+    "url": "https://open.spotify.com/track/30RyPOEySEbfoHsd2UELNb",
+    "artist": "川本真琴",
+    "tieup": "アニメ『るろうに剣心』オープニング"
+   },
+   {
+    "rank": 30,
+    "title": "Wanderin' Destiny",
+    "url": "https://open.spotify.com/track/34HplLjMFcmhkyWvZLGjbp",
+    "artist": "globe",
+    "tieup": "ドラマ『青い鳥』主題歌"
+   },
+   {
+    "rank": 31,
+    "title": "The Other Side of Love",
+    "url": "https://open.spotify.com/track/629qc4qfNyQrW7pjFkmG3O",
+    "artist": "坂本龍一 featuring Sister M",
+    "tieup": "ドラマ『ストーカー 逃げきれぬ愛』主題歌"
+   },
+   {
+    "rank": 32,
+    "title": "サーキットの娘",
+    "url": "https://open.spotify.com/track/1fotEQizUpOgLFSDw8rYrZ",
+    "artist": "PUFFY",
+    "tieup": "ヤマハ スクーター「Vino」CM"
+   },
+   {
+    "rank": 33,
+    "title": "ひまわり",
+    "url": "https://open.spotify.com/track/1dJKN04U8RwD8hudIhpwao",
+    "artist": "長渕剛",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 34,
+    "title": "For the moment",
+    "url": "https://open.spotify.com/track/5BK9fmJ4lDYfVpZHZHaj80",
+    "artist": "Every Little Thing",
+    "tieup": "森永「ICE BOX」CM"
+   },
+   {
+    "rank": 35,
+    "title": "Wake Me Up!",
+    "url": "https://open.spotify.com/track/4bYSgi0rH5o7OsfEv7gsfj",
+    "artist": "SPEED",
+    "tieup": "ロート製薬CM"
+   },
+   {
+    "rank": 36,
+    "title": "BURN",
+    "url": "https://open.spotify.com/track/7fyaQHfgdnWTRnqJjNmyLb",
+    "artist": "THE YELLOW MONKEY",
+    "tieup": "ドラマ『職員室』主題歌"
+   },
+   {
+    "rank": 37,
+    "title": "Go! Go! Heaven",
+    "url": "https://open.spotify.com/track/3WfT3yg0LXVJe8S2ZALPz3",
+    "artist": "SPEED",
+    "tieup": "アサヒ飲料CM"
+   },
+   {
+    "rank": 38,
+    "title": "LOVE IS ALL MUSIC",
+    "url": "https://open.spotify.com/track/5KkHVLRVkUkZTmWCfZRpXY",
+    "artist": "華原朋美",
+    "tieup": "銀座ジュエリーマキCM"
+   },
+   {
+    "rank": 39,
+    "title": "WHITE BREATH",
+    "url": "https://open.spotify.com/track/3GGST52oLSrF4DaLtVYMCI",
+    "artist": "T.M.Revolution",
+    "tieup": "『ポップジャム』エンディング"
+   },
+   {
+    "rank": 40,
+    "title": "君に逢いたくなったら…",
+    "url": "https://open.spotify.com/track/4bi6TvMOrAAWtRePOyoU9L",
+    "artist": "ZARD",
+    "tieup": "ドラマ『理想の結婚』主題歌"
+   },
+   {
+    "rank": 41,
+    "title": "魂のルフラン",
+    "url": "https://open.spotify.com/track/1NrzI6zJMDJLXTfxRFzGwX",
+    "artist": "高橋洋子",
+    "tieup": "映画『新世紀エヴァンゲリオン劇場版 シト新生』主題歌"
+   },
+   {
+    "rank": 42,
+    "title": "永遠",
+    "url": "https://open.spotify.com/track/14PyomkfVm9WJwzlqxV28c",
+    "artist": "ZARD",
+    "tieup": "ドラマ『失楽園』主題歌／キヤノンCM"
+   },
+   {
+    "rank": 43,
+    "title": "Melty Love",
+    "url": "https://open.spotify.com/track/1MIewBX92ps79ZQZGnssyl",
+    "artist": "SHAZNA",
+    "tieup": "『所さんのこれアリなんじゃないの!?』エンディング"
+   },
+   {
+    "rank": 44,
+    "title": "Love is…",
+    "url": "https://open.spotify.com/track/1WjshDGpBKA9HDBU3hJyvl",
+    "artist": "河村隆一",
+    "tieup": "ファミリーマートCM"
+   },
+   {
+    "rank": 45,
+    "title": "出逢った頃のように",
+    "url": "https://open.spotify.com/track/6Z7LayRg0N3mkFFjGsO8fN",
+    "artist": "Every Little Thing",
+    "tieup": "森永「ICE BOX」CM"
+   },
+   {
+    "rank": 46,
+    "title": "Don't you see!",
+    "url": "https://open.spotify.com/track/1nBW0mX0Q2hqQKGjWFxWVr",
+    "artist": "ZARD",
+    "tieup": "アニメ『ドラゴンボールGT』エンディング"
+   },
+   {
+    "rank": 47,
+    "title": "スカーレット",
+    "url": "https://open.spotify.com/track/5snNa3VGFhT80VzkVNPKTG",
+    "artist": "スピッツ",
+    "tieup": "ドラマ『メロディ』主題歌"
+   },
+   {
+    "rank": 48,
+    "title": "ESCAPE",
+    "url": "https://open.spotify.com/track/51gsYvWiBpx9npHwDASUMq",
+    "artist": "MOON CHILD",
+    "tieup": "ドラマ『FIVE』主題歌"
+   },
+   {
+    "rank": 49,
+    "title": "MajiでKoiする5秒前",
+    "url": "https://open.spotify.com/track/471tyPMO7ru818AYlvozOz",
+    "artist": "広末涼子",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 50,
+    "title": "愛なんだ",
+    "url": "https://open.spotify.com/track/3oovKjkqWjoimFbyDxWnSU",
+    "artist": "V6",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 51,
+    "title": "めざせポケモンマスター",
+    "url": "https://open.spotify.com/track/5rguyGUoFOAXp8aSEeZBX3",
+    "artist": "松本梨香",
+    "tieup": "アニメ『ポケットモンスター』オープニング ※サントラ収録版（ヴァリアス・アーティスト表記）"
+   },
+   {
+    "rank": 52,
+    "title": "Candle in the Wind 1997",
+    "url": "https://open.spotify.com/track/3DUcaEvPO72PijivCjtZcU",
+    "artist": "エルトン・ジョン",
+    "tieup": "ダイアナ元皇太子妃追悼シングル"
+   },
+   {
+    "rank": 53,
+    "title": "虹",
+    "url": "https://open.spotify.com/track/4zk1bXlBck2iSfpBa2yZqF",
+    "artist": "L'Arc〜en〜Ciel",
+    "tieup": "映画『るろうに剣心 維新志士への鎮魂歌』主題歌"
+   },
+   {
+    "rank": 54,
+    "title": "すみれ September Love",
+    "url": "https://open.spotify.com/track/4BHrW7P8drphRX16A7dCng",
+    "artist": "SHAZNA",
+    "tieup": "ノンタイアップ（一風堂のカバー）"
+   },
+   {
+    "rank": 56,
+    "title": "やさしい気持ち",
+    "url": "https://open.spotify.com/track/2lITrvCs089mNjhZNx9uQ1",
+    "artist": "CHARA",
+    "tieup": "資生堂「ティセラ」CM"
+   },
+   {
+    "rank": 57,
+    "title": "これが私の生きる道",
+    "url": "https://open.spotify.com/track/0LlveSS4FMUFxYJSu26KNR",
+    "artist": "PUFFY",
+    "tieup": "資生堂『ティセラ』CM"
+   },
+   {
+    "rank": 58,
+    "title": "トラブルメイカー",
+    "url": "https://open.spotify.com/track/3Yqs5jaIz7UZfgRJW44AlB",
+    "artist": "相川七瀬",
+    "tieup": "O・Z・O・C CM"
+   },
+   {
+    "rank": 59,
+    "title": "愛されるより 愛したい",
+    "url": "https://open.spotify.com/track/6iWhMJEamX9xEgW4vITlQc",
+    "artist": "KinKi Kids",
+    "tieup": "ドラマ『ぼくらの勇気 未満都市』主題歌"
+   },
+   {
+    "rank": 60,
+    "title": "Sweet Emotion",
+    "url": "https://open.spotify.com/track/4fxBnZbWu71EQPNhEr6Yhe",
+    "artist": "相川七瀬",
+    "tieup": "森永「ハイチュウ」CM"
+   },
+   {
+    "rank": 61,
+    "title": "WAになっておどろう",
+    "url": "https://open.spotify.com/track/3115p4b1koPNYmMQCRHw8K",
+    "artist": "V6",
+    "tieup": "ドラマ『ぼくらの勇気 未満都市』エンディング"
+   },
+   {
+    "rank": 62,
+    "title": "Forever",
+    "url": "https://open.spotify.com/track/7bNvlzECZomQotBIfrsr7b",
+    "artist": "反町隆史",
+    "tieup": "ドラマ『ビーチボーイズ』主題歌"
+   },
+   {
+    "rank": 63,
+    "title": "A.S.A.P.",
+    "url": "https://open.spotify.com/track/2odf7XYy0lb0PPkjyvBfP6",
+    "artist": "Little Kiss",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 64,
+    "title": "Dear My Friend",
+    "url": "https://open.spotify.com/track/0N1jIgrl1HMk2PlHW0IupQ",
+    "artist": "Every Little Thing",
+    "tieup": "スリムビューティーハウスCM"
+   },
+   {
+    "rank": 65,
+    "title": "Love Somebody",
+    "url": "https://open.spotify.com/track/5UVgW2mXDroqZvPzTwVBtW",
+    "artist": "織田裕二",
+    "tieup": "ドラマ『踊る大捜査線』主題歌"
+   },
+   {
+    "rank": 66,
+    "title": "LOVE LOVE SHOW",
+    "url": "https://open.spotify.com/track/0AXJqg1fJ992dYq7leSRyT",
+    "artist": "THE YELLOW MONKEY",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 67,
+    "title": "Give me a Shake",
+    "url": "https://open.spotify.com/track/0o7yg0rb8j8gWINnQKU8ti",
+    "artist": "MAX",
+    "tieup": "たらみCM"
+   },
+   {
+    "rank": 68,
+    "title": "大スキ!",
+    "url": "https://open.spotify.com/track/0ZHg7hCAw12rUubxS4fgGU",
+    "artist": "広末涼子",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 70,
+    "title": "楽園",
+    "url": "https://open.spotify.com/track/450y8xIVPrOMKnv5TdZJxu",
+    "artist": "THE YELLOW MONKEY",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 71,
+    "title": "YES 〜free flower〜",
+    "url": "https://open.spotify.com/track/79ny8qQhuWFZ7JqvXFSrbS",
+    "artist": "MY LITTLE LOVER",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 72,
+    "title": "くじら12号",
+    "url": "https://open.spotify.com/track/7sQSq27KgxDzcLXIqJFyYK",
+    "artist": "JUDY AND MARY",
+    "tieup": "日清「野菜スープヌードル」CM"
+   },
+   {
+    "rank": 73,
+    "title": "Shangri-La",
+    "url": "https://open.spotify.com/track/5Q18D00FTTQ1LEPMFrtgyc",
+    "artist": "電気グルーヴ",
+    "tieup": "日産「テラノ」CM"
+   },
+   {
+    "rank": 74,
+    "title": "もののけ姫",
+    "url": "https://open.spotify.com/track/2i4cFd5DSJUTV7CCCR9dMx",
+    "artist": "米良美一",
+    "tieup": "映画『もののけ姫』主題歌 ※久石譲名義のサントラ収録版"
+   },
+   {
+    "rank": 75,
+    "title": "明日、春が来たら",
+    "url": "https://open.spotify.com/track/6cASmz34pefxF6LfDEy44m",
+    "artist": "松たか子",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 76,
+    "title": "LOVER SOUL",
+    "url": "https://open.spotify.com/track/1BcwRbQP7dZADc6DZKl8Uw",
+    "artist": "JUDY AND MARY",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 77,
+    "title": "YELLOW YELLOW HAPPY",
+    "url": "https://open.spotify.com/track/6KHHy5mdDmxbPxE3T4mE1Z",
+    "artist": "ポケットビスケッツ",
+    "tieup": "『ウリナリ!!』エンディング"
+   },
+   {
+    "rank": 78,
+    "title": "たのしく たのしく やさしくね",
+    "url": "https://open.spotify.com/track/2aZDaBPmuCu5SifcFGshTv",
+    "artist": "華原朋美",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 79,
+    "title": "LEVEL 4",
+    "url": "https://open.spotify.com/track/3oOzpjbmEHVsToN3buunEb",
+    "artist": "T.M.Revolution",
+    "tieup": "PSソフト『モータートゥーン・グランプリ2』CM"
+   },
+   {
+    "rank": 81,
+    "title": "今宵の月のように",
+    "url": "https://open.spotify.com/track/1GBspS34CsNTPVz8TFiSQK",
+    "artist": "エレファントカシマシ",
+    "tieup": "ドラマ『月の輝く夜だから』主題歌"
+   },
+   {
+    "rank": 82,
+    "title": "FACES PLACES",
+    "url": "https://open.spotify.com/track/0kBsGfZsbQku5HH8vP9lmM",
+    "artist": "globe",
+    "tieup": "銀座ジュエリーマキCM"
+   },
+   {
+    "rank": 83,
+    "title": "本気がいっぱい",
+    "url": "https://open.spotify.com/track/7Gy1c393b2wP2zPYFYrnMb",
+    "artist": "V6",
+    "tieup": "日本ケンタッキー・フライド・チキンCM"
+   },
+   {
+    "rank": 84,
+    "title": "エキセントリック少年ボウイのテーマ",
+    "url": "https://open.spotify.com/track/2ybDlsYvw8r3tIbbIqU9GD",
+    "artist": "エキセントリック少年ボウイ オールスターズ",
+    "tieup": "『ダウンタウンのごっつええ感じ』内コーナー曲"
+   },
+   {
+    "rank": 85,
+    "title": "Alone",
+    "url": "https://open.spotify.com/track/5tyjHd5v8wHnlGc2yC7Xmx",
+    "artist": "岡本真夜",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 87,
+    "title": "そうだよ",
+    "url": "https://open.spotify.com/track/2omdXYVBFg0JQoyGFupys2",
+    "artist": "DREAMS COME TRUE",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 89,
+    "title": "ID",
+    "url": "https://open.spotify.com/track/6Grrr9cYUOJaDkzDBNBCRl",
+    "artist": "ASKA",
+    "tieup": "ドラマ『木曜の怪談ファイナル タイムキーパーズ』テーマ／NEC CM"
+   },
+   {
+    "rank": 90,
+    "title": "夢じゃない",
+    "url": "https://open.spotify.com/track/3h8t22mx5KZOLBAElThvkk",
+    "artist": "スピッツ",
+    "tieup": "ノンタイアップ"
+   },
+   {
+    "rank": 91,
+    "title": "砂の果実",
+    "url": "https://open.spotify.com/track/3b1wbOfrvNCO0yWDgiyiic",
+    "artist": "中谷美紀",
+    "tieup": "ドラマ『木曜の怪談 魔法じかけのフウ』主題歌"
+   },
+   {
+    "rank": 92,
+    "title": "ごめんね…",
+    "url": "https://open.spotify.com/track/5SmMJwbAarv2gfOvOSEGbE",
+    "artist": "高橋真梨子",
+    "tieup": "『火曜サスペンス劇場』主題歌"
+   },
+   {
+    "rank": 93,
+    "title": "Shapes Of Love",
+    "url": "https://open.spotify.com/track/6e71Bf2xDi7ML7KC5nJY9n",
+    "artist": "Every Little Thing",
+    "tieup": "ドラマ『研修医なな子』主題歌"
+   },
+   {
+    "rank": 94,
+    "title": "甘い運命",
+    "url": "https://open.spotify.com/track/2MReWaYgo6nuwU0tlkAXci",
+    "artist": "UA",
+    "tieup": "カネボウ「テスティモ」CM"
+   },
+   {
+    "rank": 95,
+    "title": "HEART OF SWORD 〜夜明け前〜",
+    "url": "https://open.spotify.com/track/38oNk8uG9dSyPcbuvUyh0Z",
+    "artist": "T.M.Revolution",
+    "tieup": "アニメ『るろうに剣心』エンディング"
+   },
+   {
+    "rank": 96,
+    "title": "アンバランス",
+    "url": "https://open.spotify.com/track/3DpLZ67f65OuS3Lch5VHkf",
+    "artist": "大黒摩季",
+    "tieup": "ドラマ『XファイルII』エンディング"
+   },
+   {
+    "rank": 97,
+    "title": "One more time, One more chance",
+    "url": "https://open.spotify.com/track/5YRDGgdOshUPA17m7yzY7p",
+    "artist": "山崎まさよし",
+    "tieup": "映画『月とキャベツ』主題歌"
+   },
+   {
+    "rank": 98,
+    "title": "DEAR...again",
+    "url": "https://open.spotify.com/track/018iVCQ6pDq3fVfivW7pcG",
+    "artist": "広瀬香美",
+    "tieup": "アルペンCM"
+   },
+   {
+    "rank": 99,
+    "title": "激情",
+    "url": "https://open.spotify.com/track/2hVodvMchJxtpoKPyjN4aI",
+    "artist": "工藤静香",
+    "tieup": "ドラマ『ゆずれない夜』主題歌"
+   },
+   {
+    "rank": 100,
+    "title": "Shuffle",
+    "url": "https://open.spotify.com/track/5G0GJe4SukyEvjAWqjpbxP",
+    "artist": "MY LITTLE LOVER",
+    "tieup": "ノンタイアップ"
+   }
+  ],
+  "unavailable": [
+   {
+    "rank": 1,
+    "text": "「CAN YOU CELEBRATE?」安室奈美恵（ドラマ『バージンロード』主題歌）"
+   },
+   {
+    "rank": 7,
+    "text": "「YOU ARE THE ONE」TK PRESENTS こねっと（ノンタイアップ ※globe版は聞けます）"
+   },
+   {
+    "rank": 13,
+    "text": "「a walk in the park」安室奈美恵（ノンタイアップ）"
+   },
+   {
+    "rank": 19,
+    "text": "「SHAKE」SMAP（ノンタイアップ）"
+   },
+   {
+    "rank": 23,
+    "text": "「How to be a Girl」安室奈美恵（シーブリーズCM）"
+   },
+   {
+    "rank": 27,
+    "text": "「セロリ」SMAP（ドラマ『いいひと。』主題歌 ※山崎まさよし版・木村拓哉ソロ版は聞けます）"
+   },
+   {
+    "rank": 28,
+    "text": "「ダイナマイト」SMAP（『SMAP×SMAP』テーマ）"
+   },
+   {
+    "rank": 55,
+    "text": "「THANATOS -IF I CAN'T BE YOURS-」LOREN & MASH（映画『新世紀エヴァンゲリオン劇場版 Air／まごころを、君に』エンディング ※高橋洋子版は聞けます）"
+   },
+   {
+    "rank": 69,
+    "text": "「夫婦みち」オーロラ輝子（ノンタイアップ）"
+   },
+   {
+    "rank": 80,
+    "text": "「好き」猿岩石（ノンタイアップ）"
+   },
+   {
+    "rank": 86,
+    "text": "「フラれて元気」TOKIO（ドラマ『サイコメトラーEIJI』主題歌）"
+   },
+   {
+    "rank": 88,
+    "text": "「Peace!」SMAP（『SMAP×SMAP』テーマ）"
+   }
+  ],
+  "anime": [
+  {
+   "rank": 1,
+   "title": "めざせポケモンマスター",
+   "url": "https://open.spotify.com/track/5rguyGUoFOAXp8aSEeZBX3",
+   "artist": "松本梨香",
+   "tieup": "アニメ『ポケットモンスター』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 2,
+   "title": "ひゃくごじゅういち",
+   "url": "https://open.spotify.com/track/1Wp7fdHm12Uls6IX7i2HV3",
+   "artist": "小林幸子",
+   "tieup": "アニメ『ポケットモンスター』 ED ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 3,
+   "title": "そばかす",
+   "url": "https://open.spotify.com/track/5cdFxxGV3b3gcGuXTpPWXt",
+   "artist": "JUDY AND MARY",
+   "tieup": "アニメ『るろうに剣心』 OP"
+  },
+  {
+   "rank": 4,
+   "title": "1/2",
+   "url": "https://open.spotify.com/track/30RyPOEySEbfoHsd2UELNb",
+   "artist": "川本真琴",
+   "tieup": "アニメ『るろうに剣心』 OP"
+  },
+  {
+   "rank": 5,
+   "title": "HEART OF SWORD 〜夜明け前〜",
+   "url": "https://open.spotify.com/track/38oNk8uG9dSyPcbuvUyh0Z",
+   "artist": "T.M.Revolution",
+   "tieup": "アニメ『るろうに剣心』 ED"
+  },
+  {
+   "rank": 6,
+   "title": "1/3の純情な感情",
+   "url": "https://open.spotify.com/track/0uAGcikCSgMK56IJhUXled",
+   "artist": "SIAM SHADE",
+   "tieup": "アニメ『るろうに剣心』 ED"
+  },
+  {
+   "rank": 7,
+   "title": "It's gonna rain!",
+   "url": "https://open.spotify.com/track/5aZjbh9M2xgPhQS4CrLaSU",
+   "artist": "BONNIE PINK",
+   "tieup": "アニメ『るろうに剣心』 ED"
+  },
+  {
+   "rank": 8,
+   "title": "謎",
+   "url": "https://open.spotify.com/track/24bLj6UziESNkrOMjuiTb1",
+   "artist": "小松未歩",
+   "tieup": "アニメ『名探偵コナン』 OP"
+  },
+  {
+   "rank": 9,
+   "title": "君がいない夏",
+   "url": "https://open.spotify.com/track/0X6HCOs8AwVKJQ387hb8tz",
+   "artist": "DEEN",
+   "tieup": "アニメ『名探偵コナン』 ED"
+  },
+  {
+   "rank": 10,
+   "title": "願い事ひとつだけ",
+   "url": "https://open.spotify.com/track/6ZPr5BOaoBGrH3ZgeDjw2n",
+   "artist": "小松未歩",
+   "tieup": "アニメ『名探偵コナン』 ED"
+  },
+  {
+   "rank": 11,
+   "title": "ひとりじゃない",
+   "url": "https://open.spotify.com/track/5S3KaLyh77F7jF2VfCQp4a",
+   "artist": "DEEN",
+   "tieup": "アニメ『ドラゴンボールGT』 ED"
+  },
+  {
+   "rank": 12,
+   "title": "Don't you see!",
+   "url": "https://open.spotify.com/track/1nBW0mX0Q2hqQKGjWFxWVr",
+   "artist": "ZARD",
+   "tieup": "アニメ『ドラゴンボールGT』 ED"
+  },
+  {
+   "rank": 13,
+   "title": "Blue Velvet",
+   "url": "https://open.spotify.com/track/1UVirFDdmyyed5Dd4T5qED",
+   "artist": "工藤静香",
+   "tieup": "アニメ『ドラゴンボールGT』 ED"
+  },
+  {
+   "rank": 14,
+   "title": "ウルトラ リラックス",
+   "url": "https://open.spotify.com/track/25IzraQSbIa16ldrInYseb",
+   "artist": "篠原ともえ",
+   "tieup": "アニメ『こどものおもちゃ』 OP"
+  },
+  {
+   "rank": 15,
+   "title": "Breeze",
+   "url": "https://open.spotify.com/track/012RqISJI9IMiHnU9VEWsM",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『スレイヤーズTRY』 OP"
+  },
+  {
+   "rank": 16,
+   "title": "勇者王誕生!",
+   "url": "https://open.spotify.com/track/5ml96SF8mh2IpMEQVwgFlJ",
+   "artist": "遠藤正明",
+   "tieup": "アニメ『勇者王ガオガイガー』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 17,
+   "title": "輪舞-revolution",
+   "url": "https://open.spotify.com/track/0d4grsiGaNCE15qaFm5Tpy",
+   "artist": "奥井雅美",
+   "tieup": "アニメ『少女革命ウテナ』 OP"
+  },
+  {
+   "rank": 18,
+   "title": "Tell Me Why",
+   "url": "https://open.spotify.com/track/3ho0uOo8Ni13WBEDVXepCT",
+   "artist": "PENPALS",
+   "tieup": "アニメ『剣風伝奇ベルセルク』 OP"
+  },
+  {
+   "rank": 19,
+   "title": "Waiting so long",
+   "url": "https://open.spotify.com/track/1aTHsu0CoTqhW5uNxMSQ5Z",
+   "artist": "Silver Fins",
+   "tieup": "アニメ『剣風伝奇ベルセルク』 ED"
+  },
+  {
+   "rank": 20,
+   "title": "YOU GET TO BURNING",
+   "url": "https://open.spotify.com/track/4COzO2mzGurWzGO9nvGaks",
+   "artist": "松澤由美",
+   "tieup": "アニメ『機動戦艦ナデシコ』 OP ※松澤由実・桑島法子名義の収録版"
+  },
+  {
+   "rank": 21,
+   "title": "Successful Mission",
+   "url": "https://open.spotify.com/track/7aDjXNmiCuJd3DBTOkzaN4",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『セイバーマリオネットJ』 OP"
+  },
+  {
+   "rank": 22,
+   "title": "セーラースターソング",
+   "url": "https://open.spotify.com/track/37YPAfT52nTBML93fvZoPS",
+   "artist": "花沢加絵",
+   "tieup": "アニメ『美少女戦士セーラームーン セーラースターズ』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 23,
+   "title": "風も空もきっと…",
+   "url": "https://open.spotify.com/track/50tRpoVWeGheugpKFlg7en",
+   "artist": "観月ありさ",
+   "tieup": "アニメ『美少女戦士セーラームーン セーラースターズ』 ED"
+  },
+  {
+   "rank": 24,
+   "title": "バリバリ最強No.1",
+   "url": "https://open.spotify.com/track/13AxywtjydRCxwtfY0pmua",
+   "artist": "FEEL SO BAD",
+   "tieup": "アニメ『地獄先生ぬ〜べ〜』 OP"
+  },
+  {
+   "rank": 25,
+   "title": "オラはにんきもの",
+   "url": "https://open.spotify.com/track/4wXNNWkfD8JLN8AFSCYXvb",
+   "artist": "のはらしんのすけ（矢島晶子）",
+   "tieup": "アニメ『クレヨンしんちゃん』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 26,
+   "title": "おどるポンポコリン",
+   "url": "https://open.spotify.com/track/3e5u2LOu6wlUTjMpUICCP3",
+   "artist": "B.B.クィーンズ",
+   "tieup": "アニメ『ちびまる子ちゃん』 OP"
+  },
+  {
+   "rank": 27,
+   "title": "走れ正直者",
+   "url": "https://open.spotify.com/track/4L4qXzyhsZkpWVGcQhYMTZ",
+   "artist": "西城秀樹",
+   "tieup": "アニメ『ちびまる子ちゃん』 ED"
+  },
+  {
+   "rank": 28,
+   "title": "ドラえもんのうた",
+   "url": "https://open.spotify.com/track/49W84v791JUEFXRyav0ZHJ",
+   "artist": "山野さと子",
+   "tieup": "アニメ『ドラえもん』 OP"
+  },
+  {
+   "rank": 29,
+   "title": "アンパンマンのマーチ",
+   "url": "https://open.spotify.com/track/0PM5ZDLThS6EJS4M1657z8",
+   "artist": "ドリーミング",
+   "tieup": "アニメ『それいけ!アンパンマン』 OP"
+  },
+  {
+   "rank": 30,
+   "title": "勇気100%",
+   "url": "https://open.spotify.com/track/6hubv4ZErO7ZyO1iZ9rBlw",
+   "artist": "光GENJI",
+   "tieup": "アニメ『忍たま乱太郎』 OP"
+  }
+ ],
+  "games": [
+   {
+    "title": "ファイナルファンタジーVII",
+    "meta": "年間2位・327.7万本",
+    "items": [
+     "[エアリスのテーマ](https://open.spotify.com/track/5GpmN52Cd9nkTRDjbgcV0q)、[片翼の天使](https://open.spotify.com/track/0ZM7QFEYeXtnDusd6gmRQu)、[闘う者達](https://open.spotify.com/track/4n9zQ9bUQAQZ5ootA9gte3)、[F.F.VIIメインテーマ](https://open.spotify.com/track/6VvMJka0mMl3VbFwwlKbB8)"
+    ]
+   },
+   {
+    "title": "ファイナルファンタジータクティクス",
+    "meta": "4位・123.7万本",
+    "items": [
+     "[メインテーマ](https://open.spotify.com/track/6Xok839fN6AemmMuZ3z86P)、[Antipyretic](https://open.spotify.com/track/3VxfS7DaiyZ9elfnIUplZ2)"
+    ]
+   },
+   {
+    "title": "サガ フロンティア",
+    "meta": "5位・105.7万本",
+    "items": [
+     "[Battle #5](https://open.spotify.com/track/0JAhx9Fj75PHe9Qe6sXO2N)"
+    ]
+   },
+   {
+    "title": "チョコボの不思議なダンジョン",
+    "meta": "11位・64.9万本",
+    "items": [
+     "[デブチョコボのテーマ](https://open.spotify.com/track/15vRj99ZCQQokjdWFmL7vN)"
+    ]
+   },
+   {
+    "title": "グランツーリスモ",
+    "meta": "12位・64.9万本",
+    "items": [
+     "[Moon Over The Castle（オーケストラ版）](https://open.spotify.com/track/7uqI5JC6vSawQDSfWU6IHv) ※初代原曲そのものではなくオーケストラ版"
+    ]
+   },
+   {
+    "title": "エースコンバット2",
+    "meta": "16位・50.6万本",
+    "items": [
+     "[Fire Youngman](https://open.spotify.com/track/31aG815nkZg6nY8d911h14)"
+    ]
+   },
+   {
+    "title": "テイルズ オブ デスティニー",
+    "meta": "23位・45.0万本",
+    "items": [
+     "主題歌[夢であるように／DEEN](https://open.spotify.com/track/2sEFOZcVXlki2Y7L4v0t4u)"
+    ]
+   },
+   {
+    "title": "バイオハザード ディレクターズカット",
+    "meta": "29位・36.8万本",
+    "items": [
+     "[Main Theme](https://open.spotify.com/track/3ZKO69XwZhHkzPmX1fPPZi)、[Secure Place（セーブ部屋）](https://open.spotify.com/track/3J5KshTw9Pf8Hn1UvvzufF)"
+    ]
+   },
+   {
+    "title": "悪魔城ドラキュラX 月下の夜想曲",
+    "meta": "67位・19.2万本",
+    "items": [
+     "[ドラキュラ城](https://open.spotify.com/track/3kld7su2TnCNl86AU78aB5)、[祈り](https://open.spotify.com/track/43tximVudOvDayz4mAbZL4)"
+    ]
+   }
+  ],
+  "films": [
+   {
+    "title": "もののけ姫",
+    "meta": "全体1位・113.0億円",
+    "items": [
+     "[もののけ姫（ヴォーカル）](https://open.spotify.com/track/2i4cFd5DSJUTV7CCCR9dMx)、[アシタカせっ記／久石譲](https://open.spotify.com/track/3QQcmb87X6e10gdEXDx1ep)"
+    ]
+   },
+   {
+    "title": "インデペンデンス・デイ",
+    "meta": "2位・66.5億円",
+    "items": [
+     "[End Titles／デヴィッド・アーノルド](https://open.spotify.com/track/0KtiF2eGDYVUiCzYWaxIl8)"
+    ]
+   },
+   {
+    "title": "ロスト・ワールド／ジュラシック・パーク",
+    "meta": "3位・58.0億円",
+    "items": [
+     "[The Lost World／ジョン・ウィリアムズ](https://open.spotify.com/track/1hyqdQDS87JHYAEhTqvpJx)"
+    ]
+   },
+   {
+    "title": "失楽園",
+    "meta": "4位・23.0億円",
+    "items": [
+     "[劇伴／大島ミチル](https://open.spotify.com/track/1dOxH78xaAIRHt3KJm1HXU)"
+    ]
+   },
+   {
+    "title": "ドラえもん のび太のねじ巻き都市冒険記",
+    "meta": "5位タイ・20.0億円",
+    "items": [
+     "[Love is you／矢沢永吉](https://open.spotify.com/track/5pB0jgJRHCgRfTOtX8sDJ5)"
+    ]
+   },
+   {
+    "title": "スピード2",
+    "meta": "5位タイ",
+    "items": [
+     "[Tell Me Is It True／UB40](https://open.spotify.com/track/3yqWKq3hy8ylbIsNFC9YmG)"
+    ]
+   },
+   {
+    "title": "スター・ウォーズ 特別篇",
+    "meta": "7位・19.0億円",
+    "items": [
+     "[Main Title／ジョン・ウィリアムズ](https://open.spotify.com/track/16qVXjBWXJ9ZDs0iceqBuD)"
+    ]
+   },
+   {
+    "title": "フィフス・エレメント",
+    "meta": "8位・17.0億円",
+    "items": [
+     "[The Diva Dance／エリック・セラ](https://open.spotify.com/track/5BZAhQYLSqjtF4Xio5MIQd)"
+    ]
+   },
+   {
+    "title": "新世紀エヴァンゲリオン劇場版 Air／まごころを、君に",
+    "meta": "10位・14.5億円",
+    "items": [
+     "[THANATOS／高橋洋子](https://open.spotify.com/track/1yoLVeLcgVzPUB4b4gd01R)"
+    ]
+   },
+   {
+    "title": "新世紀エヴァンゲリオン劇場版 シト新生",
+    "meta": "邦画7位・11.0億円",
+    "items": [
+     "[魂のルフラン／高橋洋子](https://open.spotify.com/track/1NrzI6zJMDJLXTfxRFzGwX)"
+    ]
+   },
+   {
+    "title": "名探偵コナン 時計じかけの摩天楼",
+    "meta": "",
+    "items": [
+     "[Happy Birthday／杏子（リミックス版）](https://open.spotify.com/track/5HXBw6QxmZYf0uaPHnZdpV)"
+    ]
+   },
+   {
+    "title": "劇場版スレイヤーズぐれえと",
+    "meta": "",
+    "items": [
+     "[Reflection／林原めぐみ](https://open.spotify.com/track/75I5ue2FuQA1xyNAzfeZCn)"
+    ]
+   },
+   {
+    "title": "メン・イン・ブラック",
+    "meta": "日本公開1997年12月、集計は1998年",
+    "items": [
+     "[Men In Black／ウィル・スミス](https://open.spotify.com/track/2FK7fxjzQEXD7Z32HSF0Hl)"
+    ]
+   },
+   {
+    "title": "タイタニック",
+    "meta": "日本公開1997年12月、集計は1998年",
+    "items": [
+     "[My Heart Will Go On／セリーヌ・ディオン](https://open.spotify.com/track/33LC84JgLvK2KuW43MfaNq)"
+    ]
+   }
+  ],
+  "animeExcluded": [
+  "「DAN DAN 心魅かれてく」FIELD OF VIEW（『ドラゴンボールGT』OP）: ZARD版のみ確認、本人の原曲なし",
+  "「Feel Your Heart」VELVET GARDEN（『名探偵コナン』OP）: 本人名義の原曲を確認できず",
+  "「truth」裕未瑠華（『少女革命ウテナ』ED）: 本人名義の原曲を確認できず",
+  "「いつか星の海で」ささきいさお（『勇者王ガオガイガー』ED）: ささきいさお名義の原曲を確認できず",
+  "「さびついたマシンガンで今を撃ち抜こう」WANDS（『ドラゴンボールGT』ED）: 第5期WANDSの再録版のみ確認",
+  "「なんか幸せ」前田亘輝（『烈火の炎』OP）: 本人名義の原曲を確認できず",
+  "「CONFUSED MEMORIES」円谷憂子（『金田一少年の事件簿』OP）: 本人名義の原曲を確認できず",
+  "「meet again」松本梨香（『金田一少年の事件簿』ED）: 本人名義の原曲を確認できず",
+  "「顔でかーい」原由子（『ドクタースランプ』OP）: 本人名義の原曲を確認できず",
+  "「GET THE WORLD」影山ヒロノブ（『爆走兄弟レッツ&ゴー!!WGP』OP）: 本人名義の原曲を確認できず",
+  "「空」今井由香（『中華一番!』OP）: 本人名義の原曲を確認できず",
+  "「愛について」小林幸子（『家なき子レミ』OP）: 小林幸子名義の原曲を確認できず",
+  "「水色時代」米倉千尋（『水色時代』OP）: 本人名義の原曲を確認できず",
+  "枠外（原曲は聞けるが30曲に入れていない曲）: 上記以外にも「Tactics」THE YELLOW MONKEY（『るろうに剣心』ED）、「don't be discouraged」林原めぐみ（『スレイヤーズTRY』ED）、「コジコジ銀座」ホフディラン（『コジコジ』OP）、「ぜったいに 誰も」ZYYG（『花より男子』OP）などは原曲が聞けることを確認したが、30曲の枠のため入れていない。"
+ ],
+  "gameExcluded": [
+   "ポケットモンスター赤・緑・青（年間1位・399.6万本）、マリオカート64（10位）、スターフォックス64、ヨッシーストーリー: 任天堂作品のため公式原曲は原則Spotifyになし",
+   "ダービースタリオン（3位）、みんなのGOLF（6位）、パラッパラッパー（7位）、I.Q（8位）、たまごっち（9位）、ワイルドアームズ、アーマード・コア: 公式原曲配信を確認できず"
+  ],
+  "filmExcluded": [
+   "学校の怪談3: Dual Dream「Splash」本人音源未確認",
+   "クレヨンしんちゃん 暗黒タマタマ大追跡: 財津和夫「ひまわりの家」本人音源未確認",
+   "モスラ: 平成版「モスラの歌」本人音源未確認"
+  ],
+  "notes": {
+   "chart": "順位はオリコン公式の年間チャート（集計期間1996年11月18日〜1997年11月16日）基準です。",
+   "game": "年間売上は1997年集計（ファミ通系データ）基準。",
+   "anime": "その年に放送されていたテレビアニメのオープニング／エンディング主題歌から、作品の人気・曲の知名度で選んだ30曲。1996年開始で1997年も放送中だった作品を含む。映画主題歌は除く。順番は順位ではありません。",
+   "film": "興行成績は1997年の配給収入基準。"
+  },
+  "sources": [
+   "年間TOP100：オリコン公式年間チャート（集計期間1996年11月18日〜1997年11月16日）",
+   "年間TOP100とタイアップ: https://nostaly.net/951.html （オリコン年間ランキングまとめ）",
+   "1997年ゲーム年間売上: https://www.gamesdata.info/soft-1997.html",
+   "1997年の映画: https://ja.wikipedia.org/wiki/1997%E5%B9%B4%E3%81%AE%E6%98%A0%E7%94%BB",
+   "Spotify配信有無は接続アカウントで各曲を検索し、再生可能表示を確認（2026-12-16）"
+  ]
+ },
+ "1998": {
+ "year": "1998",
+ "playlist": "https://open.spotify.com/playlist/5i2oRBpF1xvnbzJ9Wnfj1P",
+ "playlistCount": 93,
+ "checkedDate": "2026年12月17日",
+ "checkedDateShort": "2026-12-17",
+ "songs": [
+  {
+   "rank": 1,
+   "title": "誘惑",
+   "url": "https://open.spotify.com/track/3eqjdM7YqyyYzPq5gCDCXh",
+   "artist": "GLAY",
+   "tieup": "TDK「ミニディスク XAシリーズ」CM"
+  },
+  {
+   "rank": 3,
+   "title": "my graduation",
+   "url": "https://open.spotify.com/track/2hVd9JbsiyErluM1fF4hdF",
+   "artist": "SPEED",
+   "tieup": "日清食品「焼きそばU.F.O.」CM"
+  },
+  {
+   "rank": 4,
+   "title": "タイミング",
+   "url": "https://open.spotify.com/track/7EoJiTUWO1G7QOqHOHVLfL",
+   "artist": "ブラックビスケッツ",
+   "tieup": "『ウッチャンナンチャンのウリナリ!!』内ユニット曲"
+  },
+  {
+   "rank": 5,
+   "title": "SOUL LOVE",
+   "url": "https://open.spotify.com/track/28uEz3ea3dyYlNf07Lf69F",
+   "artist": "GLAY",
+   "tieup": "カネボウ「ブロンズラヴ」CM"
+  },
+  {
+   "rank": 6,
+   "title": "長い間",
+   "url": "https://open.spotify.com/track/1HqDxJI4vF0dloG1gKDJ2o",
+   "artist": "Kiroro",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 7,
+   "title": "HONEY",
+   "url": "https://open.spotify.com/track/5ovBAoYgKn68RMEtsNHlHV",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "NTTパーソナル関西CM／『スーパーサッカー』オープニング"
+  },
+  {
+   "rank": 8,
+   "title": "愛されるより 愛したい",
+   "url": "https://open.spotify.com/track/6iWhMJEamX9xEgW4vITlQc",
+   "artist": "KinKi Kids",
+   "tieup": "ドラマ『ぼくらの勇気 未満都市』主題歌"
+  },
+  {
+   "rank": 9,
+   "title": "Time goes by",
+   "url": "https://open.spotify.com/track/42U3a7lBINr3ucPYcnFxQD",
+   "artist": "Every Little Thing",
+   "tieup": "ドラマ『甘い結婚』主題歌"
+  },
+  {
+   "rank": 10,
+   "title": "全部だきしめて",
+   "url": "https://open.spotify.com/track/0ZB55u0PQSgHOB0OsybJ8y",
+   "artist": "KinKi Kids",
+   "tieup": "『LOVE LOVEあいしてる』テーマ（両A面「青の時代」はドラマ『青の時代』主題歌）"
+  },
+  {
+   "rank": 11,
+   "title": "ピンク スパイダー",
+   "url": "https://open.spotify.com/track/4bxgrYaecM8D7W7AzbkWvK",
+   "artist": "hide with Spread Beaver",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 13,
+   "title": "ALL MY TRUE LOVE",
+   "url": "https://open.spotify.com/track/6wRrIgfGHnnArzURa83Qpk",
+   "artist": "SPEED",
+   "tieup": "資生堂「ティセラ」CM"
+  },
+  {
+   "rank": 14,
+   "title": "花葬",
+   "url": "https://open.spotify.com/track/3oNbqCDf76uf90nQLOWQ1g",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 15,
+   "title": "snow drop",
+   "url": "https://open.spotify.com/track/3S7lbKxE4dNXO5AuXJotKu",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "ドラマ『三姉妹探偵団』主題歌"
+  },
+  {
+   "rank": 16,
+   "title": "ALIVE",
+   "url": "https://open.spotify.com/track/4K5BwXPHcchIDx7biXh1hy",
+   "artist": "SPEED",
+   "tieup": "映画『アンドロメディア』主題歌"
+  },
+  {
+   "rank": 17,
+   "title": "HOME",
+   "url": "https://open.spotify.com/track/1JapXpLZF6w9Vd3zeBEBJ7",
+   "artist": "B'z",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 18,
+   "title": "ジェットコースター・ロマンス",
+   "url": "https://open.spotify.com/track/0VG2JPyNoETeWO6uWtCIJ3",
+   "artist": "KinKi Kids",
+   "tieup": "ANA CM"
+  },
+  {
+   "rank": 19,
+   "title": "終わりなき旅",
+   "url": "https://open.spotify.com/track/1MO9nfvsVcW3Hgh0FqYfXq",
+   "artist": "Mr.Children",
+   "tieup": "ドラマ『奇跡の人』主題歌"
+  },
+  {
+   "rank": 20,
+   "title": "浸食 〜lose control〜",
+   "url": "https://open.spotify.com/track/3yQMixA2UrxdnBcsV3h9Ng",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "映画『GODZILLA』日本版イメージソング"
+  },
+  {
+   "rank": 21,
+   "title": "POWER",
+   "url": "https://open.spotify.com/track/2m9ocQWWnvlym8ZdxAlpZJ",
+   "artist": "ポケットビスケッツ",
+   "tieup": "『ウッチャンナンチャンのウリナリ!!』内ユニット曲"
+  },
+  {
+   "rank": 22,
+   "title": "There will be love there 〜愛のある場所〜",
+   "url": "https://open.spotify.com/track/3XWgApBqmIQymL7FM0EYEu",
+   "artist": "the brilliant green",
+   "tieup": "ドラマ『ラブアゲイン』主題歌"
+  },
+  {
+   "rank": 23,
+   "title": "ever free",
+   "url": "https://open.spotify.com/track/6lPhL9oMw45mqYMzrmqsGZ",
+   "artist": "hide with Spread Beaver",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 24,
+   "title": "幸せな結末",
+   "url": "https://open.spotify.com/track/5osxC77ZVAIXIE5Q3DMUuu",
+   "artist": "大滝詠一",
+   "tieup": "ドラマ『ラブジェネレーション』主題歌"
+  },
+  {
+   "rank": 25,
+   "title": "winter fall",
+   "url": "https://open.spotify.com/track/21dkHHUiMnrARZqnnyPimt",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "『シカゴ・ホープ2』イメージソング"
+  },
+  {
+   "rank": 26,
+   "title": "DIVE TO BLUE",
+   "url": "https://open.spotify.com/track/3zL4mVWqGoeOX3IgVyUvtO",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "『特捜!芸能ポリスくん』エンディング／NTTパーソナル関西CM"
+  },
+  {
+   "rank": 27,
+   "title": "forbidden lover",
+   "url": "https://open.spotify.com/track/16TlTQvLEUQC8sXT4E7Qpd",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 28,
+   "title": "STAMINA",
+   "url": "https://open.spotify.com/track/0B0ZeNrTJYQ4Brn1w104tB",
+   "artist": "ブラックビスケッツ",
+   "tieup": "『ウッチャンナンチャンのウリナリ!!』内ユニット曲"
+  },
+  {
+   "rank": 29,
+   "title": "STORM",
+   "url": "https://open.spotify.com/track/7ehEOYLEUw9W6ACbPATIr2",
+   "artist": "LUNA SEA",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 30,
+   "title": "HOT LIMIT",
+   "url": "https://open.spotify.com/track/6CyfYaQZe5ytEDdshdtEeC",
+   "artist": "T.M.Revolution",
+   "tieup": "アサヒ飲料「三ツ矢サイダー」CM"
+  },
+  {
+   "rank": 31,
+   "title": "1/3の純情な感情",
+   "url": "https://open.spotify.com/track/0uAGcikCSgMK56IJhUXled",
+   "artist": "SIAM SHADE",
+   "tieup": "アニメ『るろうに剣心』エンディング"
+  },
+  {
+   "rank": 32,
+   "title": "さまよえる蒼い弾丸",
+   "url": "https://open.spotify.com/track/22vD6sEksRVOGjh4FZW0eK",
+   "artist": "B'z",
+   "tieup": "『スーパーサッカー』テーマ"
+  },
+  {
+   "rank": 33,
+   "title": "ROCKET DIVE",
+   "url": "https://open.spotify.com/track/0KquEa9VpERzWCQS2GMRBr",
+   "artist": "hide with Spread Beaver",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 34,
+   "title": "White Love",
+   "url": "https://open.spotify.com/track/649bQvPsCrBYxk8s8lXHbn",
+   "artist": "SPEED",
+   "tieup": "資生堂「ティセラ」CM"
+  },
+  {
+   "rank": 35,
+   "title": "ニシエヒガシエ",
+   "url": "https://open.spotify.com/track/0RmvPXNNGtY1X3oIZ6JD4p",
+   "artist": "Mr.Children",
+   "tieup": "ドラマ『きらきらひかる』主題歌"
+  },
+  {
+   "rank": 36,
+   "title": "ロマンス",
+   "url": "https://open.spotify.com/track/2tnh6krNU5LTr2ch4zXW5H",
+   "artist": "PENICILLIN",
+   "tieup": "アニメ『セクシーコマンドー外伝 すごいよ!!マサルさん』オープニング"
+  },
+  {
+   "rank": 37,
+   "title": "Face the change",
+   "url": "https://open.spotify.com/track/5mBOq1pewAV0s32BeaYe1m",
+   "artist": "Every Little Thing",
+   "tieup": "トヨタ「ハイラックスサーフ」CM"
+  },
+  {
+   "rank": 38,
+   "title": "SWEET HEART MEMORY",
+   "url": "https://open.spotify.com/track/0KTwB1bgOV9ke1iTFpiYm7",
+   "artist": "SHAZNA",
+   "tieup": "『トゥナイト2』エンディング"
+  },
+  {
+   "rank": 39,
+   "title": "LOVE AFFAIR 〜秘密のデート〜",
+   "url": "https://open.spotify.com/track/1TZ4LiInoM2sdTCJEwtZCM",
+   "artist": "サザンオールスターズ",
+   "tieup": "ドラマ『Sweet Season』主題歌"
+  },
+  {
+   "rank": 40,
+   "title": "Heart",
+   "url": "https://open.spotify.com/track/66BwjZijn4Uzk1Dcvjf3tS",
+   "artist": "福山雅治",
+   "tieup": "ドラマ『めぐり逢い』主題歌"
+  },
+  {
+   "rank": 41,
+   "title": "HURRY GO ROUND",
+   "url": "https://open.spotify.com/track/6o6H0FNRpiF4p1fqVLRQq0",
+   "artist": "hide with Spread Beaver",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 43,
+   "title": "White Silent Night",
+   "url": "https://open.spotify.com/track/4wZDMXzyffXxCYyX8PrKPY",
+   "artist": "SHAZNA",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 44,
+   "title": "めざせポケモンマスター",
+   "url": "https://open.spotify.com/track/5rguyGUoFOAXp8aSEeZBX3",
+   "artist": "松本梨香",
+   "tieup": "アニメ『ポケットモンスター』オープニング ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 45,
+   "title": "promise",
+   "url": "https://open.spotify.com/track/39rZVvBPsAc4h0BfPLUqOj",
+   "artist": "広瀬香美",
+   "tieup": "アルペンCM"
+  },
+  {
+   "rank": 46,
+   "title": "DESTINY",
+   "url": "https://open.spotify.com/track/28F1z7gY2t2mE408Bw6CEO",
+   "artist": "MY LITTLE LOVER",
+   "tieup": "ドラマ『WITH LOVE』主題歌"
+  },
+  {
+   "rank": 47,
+   "title": "wanna Be A Dreammaker",
+   "url": "https://open.spotify.com/track/4bOR0huVdYEjI3inmy27VQ",
+   "artist": "globe",
+   "tieup": "日本石油「Enaカード」CM"
+  },
+  {
+   "rank": 48,
+   "title": "未来へ",
+   "url": "https://open.spotify.com/track/4a3AO5h7l2AtHTZySZuqIT",
+   "artist": "Kiroro",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 49,
+   "title": "I for You",
+   "url": "https://open.spotify.com/track/3jiir4e9YskLAWFEss7KJU",
+   "artist": "LUNA SEA",
+   "tieup": "ドラマ『神様、もう少しだけ』主題歌"
+  },
+  {
+   "rank": 50,
+   "title": "散歩道",
+   "url": "https://open.spotify.com/track/72DDgSntVmV2Epq3ihPXKO",
+   "artist": "JUDY AND MARY",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 51,
+   "title": "FOREVER YOURS",
+   "url": "https://open.spotify.com/track/4OtjpVY2LuqXxIGE6KkLsm",
+   "artist": "Every Little Thing",
+   "tieup": "資生堂「シーブリーズ」CM"
+  },
+  {
+   "rank": 52,
+   "title": "抱いてHOLD ON ME!",
+   "url": "https://open.spotify.com/track/0rwRykx6lnhuqXttiRnkjp",
+   "artist": "モーニング娘。",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 53,
+   "title": "Sa Yo Na Ra",
+   "url": "https://open.spotify.com/track/1WcmzUk6gYM408ikP5T1FZ",
+   "artist": "globe",
+   "tieup": "ネスカフェCM"
+  },
+  {
+   "rank": 55,
+   "title": "THUNDERBIRD",
+   "url": "https://open.spotify.com/track/3hW61i6mGtdefISj2jQGHa",
+   "artist": "T.M.Revolution",
+   "tieup": "『世界・ふしぎ発見!』エンディング"
+  },
+  {
+   "rank": 56,
+   "title": "Perfume of love",
+   "url": "https://open.spotify.com/track/0DpLK1RtNl2VRtauC2XV5e",
+   "artist": "globe",
+   "tieup": "ドラマ『恋の片道切符』主題歌"
+  },
+  {
+   "rank": 57,
+   "title": "きっと どこかで",
+   "url": "https://open.spotify.com/track/2QfPCoGiMLH3MO1uZoX08G",
+   "artist": "TUBE",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 58,
+   "title": "サマーナイトタウン",
+   "url": "https://open.spotify.com/track/4ZHugaGcQMeYUzc0NAVbvz",
+   "artist": "モーニング娘。",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 59,
+   "title": "SHINE",
+   "url": "https://open.spotify.com/track/4JcoKV4aP2ZVZCOXiwXTyh",
+   "artist": "LUNA SEA",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 61,
+   "title": "つつみ込むように…",
+   "url": "https://open.spotify.com/track/4pZexRKclB82Oyzp0G01mK",
+   "artist": "MISIA",
+   "tieup": "ノンタイアップ（61位は8cm盤、89位は12cm盤の別集計）"
+  },
+  {
+   "rank": 62,
+   "title": "冷たい花",
+   "url": "https://open.spotify.com/track/7is19WRnzjExRRTesFtDGw",
+   "artist": "the brilliant green",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 63,
+   "title": "sweet heart",
+   "url": "https://open.spotify.com/track/784eSVXfljsVGZjHEOw7IO",
+   "artist": "globe",
+   "tieup": "フォード「COUNTDOWN FESTIVAL」CM"
+  },
+  {
+   "rank": 64,
+   "title": "愛のしるし",
+   "url": "https://open.spotify.com/track/39ctCzopDN0dYr26AKmQOP",
+   "artist": "PUFFY",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 65,
+   "title": "きらら",
+   "url": "https://open.spotify.com/track/2tbxFrQoIEwhrprFkfhdhP",
+   "artist": "工藤静香",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 66,
+   "title": "WHITE BREATH",
+   "url": "https://open.spotify.com/track/3GGST52oLSrF4DaLtVYMCI",
+   "artist": "T.M.Revolution",
+   "tieup": "『ポップジャム』エンディング"
+  },
+  {
+   "rank": 67,
+   "title": "少年",
+   "url": "https://open.spotify.com/track/746EUBTRDn2xGPynYstq6s",
+   "artist": "黒夢",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 68,
+   "title": "強く儚い者たち",
+   "url": "https://open.spotify.com/track/1vUsWxkJB3FDyCk5TJse7W",
+   "artist": "Cocco",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 69,
+   "title": "Burnin' X'mas",
+   "url": "https://open.spotify.com/track/4OpVYGPDgrYWwLCVk7iYAB",
+   "artist": "T.M.Revolution",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 70,
+   "title": "MOTHER",
+   "url": "https://open.spotify.com/track/5LLxgutjwTsft9DGxdFHpq",
+   "artist": "PUFFY",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 71,
+   "title": "My Baby Grand 〜ぬくもりが欲しくて〜",
+   "url": "https://open.spotify.com/track/0KJMoUssfyDrCjJKFvBb20",
+   "artist": "ZARD",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 72,
+   "title": "BAD LUCK ON LOVE 〜BLUES ON LIFE〜",
+   "url": "https://open.spotify.com/track/0XjEqbmBZWgExXvQYcptSn",
+   "artist": "tohko",
+   "tieup": "perfecTV!「STAR digio」CM"
+  },
+  {
+   "rank": 73,
+   "title": "桜",
+   "url": "https://open.spotify.com/track/3SWyPAFzAYZvn8bbEj6e5y",
+   "artist": "川本真琴",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 74,
+   "title": "Ride on time",
+   "url": "https://open.spotify.com/track/4MYK28Tqfa52OiBmBGOVBD",
+   "artist": "MAX",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 75,
+   "title": "Wing",
+   "url": "https://open.spotify.com/track/3BQBaC0YMBofUo2UnRrVOz",
+   "artist": "知念里奈",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 76,
+   "title": "Be yourself!",
+   "url": "https://open.spotify.com/track/6Gyb3cF0om2I0JjLORM4vQ",
+   "artist": "V6",
+   "tieup": "進研ゼミCM"
+  },
+  {
+   "rank": 77,
+   "title": "夏のかけら",
+   "url": "https://open.spotify.com/track/4E0M6QB8q7W4DFbo7PdVoL",
+   "artist": "Coming Century",
+   "tieup": "ドラマ『PU-PU-PU-』主題歌"
+  },
+  {
+   "rank": 78,
+   "title": "over",
+   "url": "https://open.spotify.com/track/3IPTligE2kvmKtRgnqYYvg",
+   "artist": "V6",
+   "tieup": "ドラマ『PU-PU-PU-』主題歌"
+  },
+  {
+   "rank": 79,
+   "title": "MARIA",
+   "url": "https://open.spotify.com/track/5UzQwQPWUdvynyGvt8nYZ7",
+   "artist": "黒夢",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 80,
+   "title": "alone in my room",
+   "url": "https://open.spotify.com/track/6gkIuZw4cSOs5FfQWurBB7",
+   "artist": "鈴木あみ",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 81,
+   "title": "願い事ひとつだけ",
+   "url": "https://open.spotify.com/track/6ZPr5BOaoBGrH3ZgeDjw2n",
+   "artist": "小松未歩",
+   "tieup": "アニメ『名探偵コナン』エンディング"
+  },
+  {
+   "rank": 82,
+   "title": "さよなら",
+   "url": "https://open.spotify.com/track/0PYw1qkpC3XNWJnfRoWd00",
+   "artist": "岡本真夜",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 83,
+   "title": "蒼い霹靂",
+   "url": "https://open.spotify.com/track/41fxVm68p8wmdhozAu49FR",
+   "artist": "T.M.Revolution",
+   "tieup": "ヤマハ「JOG」CM"
+  },
+  {
+   "rank": 84,
+   "title": "さすらい",
+   "url": "https://open.spotify.com/track/6AyErTw94FC8ZF339m24Vm",
+   "artist": "奥田民生",
+   "tieup": "ドラマ『Days』主題歌"
+  },
+  {
+   "rank": 85,
+   "title": "運命の人",
+   "url": "https://open.spotify.com/track/3s09o4Fv4Mc5DfqPL0uRcE",
+   "artist": "スピッツ",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 86,
+   "title": "Relax",
+   "url": "https://open.spotify.com/track/435R4hHIMwKtWDFu1vdnJ8",
+   "artist": "ブラックビスケッツ",
+   "tieup": "『ウッチャンナンチャンのウリナリ!!』内ユニット曲"
+  },
+  {
+   "rank": 87,
+   "title": "球根",
+   "url": "https://open.spotify.com/track/6Y8ufRaiBKrtuK1roOhfB3",
+   "artist": "THE YELLOW MONKEY",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 88,
+   "title": "POISON 〜言いたい事も言えないこんな世の中は〜",
+   "url": "https://open.spotify.com/track/2S4IkDNGWarWgzI5W9fUtb",
+   "artist": "反町隆史",
+   "tieup": "ドラマ『GTO』主題歌"
+  },
+  {
+   "rank": 90,
+   "title": "love the island",
+   "url": "https://open.spotify.com/track/38hFmwCWsSujxBRRKoNyqu",
+   "artist": "鈴木あみ",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 91,
+   "title": "夏色",
+   "url": "https://open.spotify.com/track/3nYe3TNoETmeXkseSdnUFz",
+   "artist": "ゆず",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 92,
+   "title": "二輪草",
+   "url": "https://open.spotify.com/track/1fVFL1bAZyYGP3Oa9EbHRl",
+   "artist": "川中美幸",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 93,
+   "title": "光のVEIL",
+   "url": "https://open.spotify.com/track/2roFkS3SzkrBJ9KTy7mSfP",
+   "artist": "MAX",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 94,
+   "title": "AHHHHH!",
+   "url": "https://open.spotify.com/track/3FKKLxJRaYbtUN8BsjrISp",
+   "artist": "久保田利伸",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 96,
+   "title": "運命のルーレット廻して",
+   "url": "https://open.spotify.com/track/36LFRJKinf0TWJjHg6SmHg",
+   "artist": "ZARD",
+   "tieup": "アニメ『名探偵コナン』オープニング"
+  },
+  {
+   "rank": 97,
+   "title": "叫び",
+   "url": "https://open.spotify.com/track/6d9x9LVywnq8QauPdkEIuZ",
+   "artist": "野猿",
+   "tieup": "『とんねるずのみなさんのおかげでした』内ユニット曲"
+  },
+  {
+   "rank": 98,
+   "title": "all night long",
+   "url": "https://open.spotify.com/track/5NpVG4VhfZhwSVYYDhjGH4",
+   "artist": "鈴木あみ",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 99,
+   "title": "Grace of my heart",
+   "url": "https://open.spotify.com/track/2Z2vHQrN8Zw9NLLz45DmRx",
+   "artist": "MAX",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 100,
+   "title": "息もできない",
+   "url": "https://open.spotify.com/track/28kWx8D4bkmmpyCWJTZeyu",
+   "artist": "ZARD",
+   "tieup": "ノンタイアップ"
+  }
+ ],
+ "unavailable": [
+  {
+   "rank": 2,
+   "text": "「夜空ノムコウ」SMAP（ノンタイアップ ※川村結花版などカバーは聞けます）"
+  },
+  {
+   "rank": 12,
+   "text": "「明日が聴こえる」J-FRIENDS（阪神・淡路大震災復興支援チャリティーシングル ※カラオケのみ確認）"
+  },
+  {
+   "rank": 42,
+   "text": "「Dreaming I was dreaming」安室奈美恵（ノンタイアップ ※カラオケのみ確認）"
+  },
+  {
+   "rank": 54,
+   "text": "「CAN YOU CELEBRATE?」安室奈美恵（ドラマ『バージンロード』主題歌 ※カバーのみ確認。1997年度1位・1998年度54位のロングヒット）"
+  },
+  {
+   "rank": 60,
+   "text": "「たいせつ」SMAP（ノンタイアップ ※オルゴール・カバーのみ確認）"
+  },
+  {
+   "rank": 95,
+   "text": "「ヘロン」山下達郎（ノンタイアップ ※メロディー版のみ確認）"
+  }
+ ],
+ "anime": [
+  {
+   "rank": 1,
+   "title": "めざせポケモンマスター",
+   "url": "https://open.spotify.com/track/5rguyGUoFOAXp8aSEeZBX3",
+   "artist": "松本梨香",
+   "tieup": "アニメ『ポケットモンスター』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 2,
+   "title": "ニャースのうた",
+   "url": "https://open.spotify.com/track/4X0FAuIzm4V7x8QvM8nGzt",
+   "artist": "ニャース",
+   "tieup": "アニメ『ポケットモンスター』 ED ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 3,
+   "title": "運命のルーレット廻して",
+   "url": "https://open.spotify.com/track/36LFRJKinf0TWJjHg6SmHg",
+   "artist": "ZARD",
+   "tieup": "アニメ『名探偵コナン』 OP"
+  },
+  {
+   "rank": 4,
+   "title": "TRUTH 〜A Great Detective of Love〜",
+   "url": "https://open.spotify.com/track/5Z2Choh1h6ZjSbhoYAfW3d",
+   "artist": "TWO-MIX",
+   "tieup": "アニメ『名探偵コナン』 OP"
+  },
+  {
+   "rank": 5,
+   "title": "氷の上に立つように",
+   "url": "https://open.spotify.com/track/1ljFe66TqRcNc866vLg4c1",
+   "artist": "小松未歩",
+   "tieup": "アニメ『名探偵コナン』 ED"
+  },
+  {
+   "rank": 6,
+   "title": "Tank!",
+   "url": "https://open.spotify.com/track/2VqRxxZFbC0uZaTJcZY36c",
+   "artist": "SEATBELTS",
+   "tieup": "アニメ『カウボーイビバップ』 OP"
+  },
+  {
+   "rank": 7,
+   "title": "THE REAL FOLK BLUES",
+   "url": "https://open.spotify.com/track/3hhiF1IJa3inOKToUylE7B",
+   "artist": "山根麻衣",
+   "tieup": "アニメ『カウボーイビバップ』 ED ※SEATBELTS名義のサントラ収録版"
+  },
+  {
+   "rank": 8,
+   "title": "Catch You Catch Me",
+   "url": "https://open.spotify.com/track/6ElSzFGDDrOnE0ifSf7WMC",
+   "artist": "グミ",
+   "tieup": "アニメ『カードキャプターさくら』 OP ※サントラ収録版（ヴァリアス・アーティスト表記）"
+  },
+  {
+   "rank": 9,
+   "title": "Groovy!",
+   "url": "https://open.spotify.com/track/4I6ijZbxnYAzfFtMYHjb0H",
+   "artist": "広瀬香美",
+   "tieup": "アニメ『カードキャプターさくら』 ED"
+  },
+  {
+   "rank": 10,
+   "title": "around the world",
+   "url": "https://open.spotify.com/track/0smQd1tF4A9r5CbfG17rJf",
+   "artist": "m.o.v.e",
+   "tieup": "アニメ『頭文字D』 OP"
+  },
+  {
+   "rank": 11,
+   "title": "Rage your dream",
+   "url": "https://open.spotify.com/track/4n54JaXMZLwJ3qUPnLh8TC",
+   "artist": "m.o.v.e",
+   "tieup": "アニメ『頭文字D』 ED"
+  },
+  {
+   "rank": 12,
+   "title": "渇いた叫び",
+   "url": "https://open.spotify.com/track/5rpzI9EikgdFwxvn2yOSu2",
+   "artist": "FIELD OF VIEW",
+   "tieup": "アニメ『遊☆戯☆王』 OP"
+  },
+  {
+   "rank": 13,
+   "title": "H.T",
+   "url": "https://open.spotify.com/track/27MWlouE3EXEJUZbiAS6tk",
+   "artist": "今堀恒雄",
+   "tieup": "アニメ『トライガン』 OP"
+  },
+  {
+   "rank": 14,
+   "title": "風は未来に吹く",
+   "url": "https://open.spotify.com/track/7KBqiGyvY1uFYlvi8gA335",
+   "artist": "AKIMA & NEOS",
+   "tieup": "アニメ『トライガン』 ED ※今堀恒雄名義のサントラ収録版"
+  },
+  {
+   "rank": 15,
+   "title": "Duvet",
+   "url": "https://open.spotify.com/track/42qNWdLKCI41S4uzfamhFM",
+   "artist": "bôa",
+   "tieup": "アニメ『serial experiments lain』 OP"
+  },
+  {
+   "rank": 16,
+   "title": "遠い叫び",
+   "url": "https://open.spotify.com/track/2YjjF2y5oVC0Xsyo9lVnYv",
+   "artist": "仲井戸麗市",
+   "tieup": "アニメ『serial experiments lain』 ED"
+  },
+  {
+   "rank": 17,
+   "title": "奇跡の海",
+   "url": "https://open.spotify.com/track/3SvHpNm2zWsogFk9IVJdNQ",
+   "artist": "坂本真綾",
+   "tieup": "アニメ『ロードス島戦記-英雄騎士伝-』 OP"
+  },
+  {
+   "rank": 18,
+   "title": "Through The Night",
+   "url": "https://open.spotify.com/track/35tOZt8Qq1CB7EkJ7P30JT",
+   "artist": "有待雅彦",
+   "tieup": "アニメ『星方武侠アウトロースター』 OP"
+  },
+  {
+   "rank": 19,
+   "title": "昼の月",
+   "url": "https://open.spotify.com/track/4BMvVLQFXf4owSjNRWs2eC",
+   "artist": "新居昭乃",
+   "tieup": "アニメ『星方武侠アウトロースター』 ED"
+  },
+  {
+   "rank": 20,
+   "title": "〜infinity〜∞",
+   "url": "https://open.spotify.com/track/2Cb9gzZT8dLO4kFf7WfsqV",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『ロスト・ユニバース』 OP"
+  },
+  {
+   "rank": 21,
+   "title": "Birth",
+   "url": "https://open.spotify.com/track/1Gi6ER3eXL8zwJAAW3oWQI",
+   "artist": "奥井雅美",
+   "tieup": "アニメ『アキハバラ電脳組』 OP"
+  },
+  {
+   "rank": 22,
+   "title": "君さえいれば",
+   "url": "https://open.spotify.com/track/0US3kPhmg4aO7pBWrQfd00",
+   "artist": "DEEN",
+   "tieup": "アニメ『中華一番!』 OP"
+  },
+  {
+   "rank": 23,
+   "title": "君に触れるだけで",
+   "url": "https://open.spotify.com/track/1B472gZezNDspmC6Xab06d",
+   "artist": "CURIO",
+   "tieup": "アニメ『るろうに剣心』 OP"
+  },
+  {
+   "rank": 24,
+   "title": "君がいるから・・",
+   "url": "https://open.spotify.com/track/5oaZlPSPntTXnmSxm16wP4",
+   "artist": "西脇唯",
+   "tieup": "アニメ『金田一少年の事件簿』 OP"
+  },
+  {
+   "rank": 25,
+   "title": "ロマンス",
+   "url": "https://open.spotify.com/track/2tnh6krNU5LTr2ch4zXW5H",
+   "artist": "PENICILLIN",
+   "tieup": "アニメ『すごいよ!!マサルさん』 OP"
+  },
+  {
+   "rank": 26,
+   "title": "愛 Just on my Love",
+   "url": "https://open.spotify.com/track/789byl1APhOdMnwt9BVaGr",
+   "artist": "シャ乱Q",
+   "tieup": "アニメ『魔術士オーフェン』 OP"
+  },
+  {
+   "rank": 27,
+   "title": "陽はまたのぼりくりかえす",
+   "url": "https://open.spotify.com/track/0xUPV6zbQ7WEsRlrvMy7Xy",
+   "artist": "Dragon Ash",
+   "tieup": "アニメ『DTエイトロン』 OP"
+  },
+  {
+   "rank": 28,
+   "title": "コジコジ銀座",
+   "url": "https://open.spotify.com/track/5SgSdX29xznQN54T4j6zTK",
+   "artist": "ホフディラン",
+   "tieup": "アニメ『さくらももこ劇場 コジコジ』 OP"
+  },
+  {
+   "rank": 29,
+   "title": "詠人",
+   "url": "https://open.spotify.com/track/29DjYAsEJO0zUpDigeqsYy",
+   "artist": "北島三郎",
+   "tieup": "アニメ『おじゃる丸』 OP"
+  },
+  {
+   "rank": 30,
+   "title": "葛飾ラプソディー",
+   "url": "https://open.spotify.com/track/0Db5hjUbBwh3EdcuVRbMMj",
+   "artist": "堂島孝平",
+   "tieup": "アニメ『こちら葛飾区亀有公園前派出所』 OP"
+  }
+ ],
+ "games": [
+  {
+   "title": "バイオハザード2",
+   "meta": "年間2位・215.5万本",
+   "items": [
+    "[The Front Hall](https://open.spotify.com/track/4a8QYXsbHefeM0fbOwjRTE)",
+    "[Raccoon City](https://open.spotify.com/track/4pqrjOkt5SvbU9xD9BDiZX)（カプコン・サウンドチーム名義、公式サントラ収録）"
+   ]
+  },
+  {
+   "title": "グランツーリスモ",
+   "meta": "年間3位・149.6万本",
+   "items": [
+    "[Moon Over The Castle (Orchestral Version)](https://open.spotify.com/track/7uqI5JC6vSawQDSfWU6IHv)（安藤まさひろ名義。※初代ゲーム原曲そのものではなくオーケストラ版のみ確認できたため別バージョン扱い）"
+   ]
+  },
+  {
+   "title": "鉄拳3",
+   "meta": "年間5位・118.6万本",
+   "items": [
+    "[Jin Kazama - PlayStation2 version](https://open.spotify.com/track/3GcxhwSLSNT330eeVNRhrE)",
+    "[Paul Phoenix - PlayStation2 version](https://open.spotify.com/track/6PZNz7ROCJZI5BfpNi2GaF)（TEKKEN Project／Bandai Namco Game Music名義、公式サントラ収録。曲名の「PlayStation2 version」表記は配信側の表記のまま）"
+   ]
+  },
+  {
+   "title": "ゼノギアス",
+   "meta": "年間8位・89.2万本",
+   "items": [
+    "[海と炎の絆](https://open.spotify.com/track/04GUKP8DlE1WIntvc1wu5y)",
+    "[遠い約束](https://open.spotify.com/track/6PZxZyipnxB6XP8ii5qFsK)（光田康典名義、公式サントラ収録。主題歌「SMALL TWO OF PIECES」はアレンジ版のみ確認できたため載せていない）"
+   ]
+  },
+  {
+   "title": "スターオーシャン セカンドストーリー",
+   "meta": "年間14位・70.0万本",
+   "items": [
+    "[Stab the sword of justice](https://open.spotify.com/track/1BIpbty5Gkph0f0C9nWpla)",
+    "[Silent the universe](https://open.spotify.com/track/1d1p7b4kEUBfT9ssAOSmrX)（桜庭統名義、公式サントラ収録）"
+   ]
+  },
+  {
+   "title": "メタルギアソリッド",
+   "meta": "年間15位・67.5万本",
+   "items": [
+    "[The Best Is Yet To Come](https://open.spotify.com/track/4njgZUCVNZ6KyScw4G0oxw)",
+    "[Encounter(Instrumental)](https://open.spotify.com/track/4e4mC1A6rmXD5DHwGhX4bP)（※いずれもヴァリアス・アーティスト名義の公式系コンピレーション収録音源で、演奏者名義はクレジット上確認できない）"
+   ]
+  },
+  {
+   "title": "R4 -RIDGE RACER TYPE 4-",
+   "meta": "年間18位・55.7万本",
+   "items": [
+    "[URBAN FRAGMENTS](https://open.spotify.com/track/3Pv8H4bCj65XzmdLI27j6I)",
+    "[Pearl Blue Soul](https://open.spotify.com/track/6BRCRRCwEwwnTgMmrae0NW)（RIDGE RACER Series／Bandai Namco Game Music名義）"
+   ]
+  },
+  {
+   "title": "サクラ大戦2 〜君、死にたもうことなかれ〜",
+   "meta": "年間25位・50.9万本",
+   "items": [
+    "[檄! 帝国華撃団 - 改](https://open.spotify.com/track/7AcIkIwdHLb6Uu61sPkuBg)",
+    "[夢見ていよう](https://open.spotify.com/track/43Hs8eAedrJlcFAEIa0wMr)（帝国歌劇団花組名義）"
+   ]
+  },
+  {
+   "title": "ストリートファイターZERO3",
+   "meta": "年間43位・27.1万本・補足",
+   "items": [
+    "[The road-Theme of RYU Type. 1-](https://open.spotify.com/track/06IBfQfjgbCLl8fdV5DKd0)",
+    "[Doll eyes-Theme of CAMMY-](https://open.spotify.com/track/6S8efmhVwGST031DpPYrpo)（カプコン・サウンドチーム名義）"
+   ]
+  },
+  {
+   "title": "テイルズ オブ ファンタジア",
+   "meta": "年間45位・26.8万本・補足",
+   "items": [
+    "[夢は終わらない～こぼれ落ちる時の雫～](https://open.spotify.com/track/5ReY4sihec1JtOm9JZYdRU)（岩男潤子／テイルズオブシリーズSOUND TEAM名義。※PS版の原唱版とは確認できなかったため別バージョン扱い）"
+   ]
+  },
+  {
+   "title": "幻想水滸伝II",
+   "meta": "年間62位・21.5万本・補足",
+   "items": [
+    "[オープニングBGM：序章/戦い/哀しみ/幻想水滸伝IIのテーマ](https://open.spotify.com/track/7BMeZcalJamhV4GFVx0HQN)",
+    "[第1章｢始まり｣ ～回想(オープニングスタッフロールBGM)](https://open.spotify.com/track/72MKpeyncX7LokRTYbI5Ly)（コナミ矩形波倶楽部名義）"
+   ]
+  },
+  {
+   "title": "ソニックアドベンチャー",
+   "meta": "年間75位・17.7万本・補足",
+   "items": [
+    "[Open Your Heart - Main Theme of ”Sonic Adventure”](https://open.spotify.com/track/2ckvwUJ5BONIAZXnB3t4Ao)",
+    "[It Doesn't Matter ...Theme of ”Sonic The Hedgehog”](https://open.spotify.com/track/2xL59Vyp1DaZqphniwR0Z5)（SONIC ADVENTURE名義、公式サントラ収録）"
+   ]
+  }
+ ],
+ "films": [
+  {
+   "title": "タイタニック",
+   "meta": "1位・160.0億円",
+   "items": [
+    "[My Heart Will Go On／セリーヌ・ディオン](https://open.spotify.com/track/33LC84JgLvK2KuW43MfaNq) ※1997年12月日本公開",
+    "集計は1998年"
+   ]
+  },
+  {
+   "title": "踊る大捜査線 THE MOVIE",
+   "meta": "2位・50.0億円",
+   "items": [
+    "[Love Somebody - CINEMA version／織田裕二](https://open.spotify.com/track/5RjyxoH2o9OfV3i2ueDBuP)",
+    "[Rhythm And Police／松本晃彦](https://open.spotify.com/track/04vOPc5Q0p4jifIEdkn3Z2) ※配給収入は日本映画製作者連盟の邦画表では50.0億円。全体トップ10表（キネマ旬報系）では53.0億円とされる"
+   ]
+  },
+  {
+   "title": "ディープ・インパクト",
+   "meta": "3位・47.2億円",
+   "items": [
+    "[The Wedding (From \"Deep Impact\" Soundtrack)／ジェームズ・ホーナー](https://open.spotify.com/track/1BfF1EHnLG6Bz7e0YLKk1Z) ※歌もの主題歌はなく劇伴の代表曲"
+   ]
+  },
+  {
+   "title": "劇場版ポケットモンスター ミュウツーの逆襲",
+   "meta": "4位・41.5億円",
+   "items": [
+    "[めざせポケモンマスター／松本梨香](https://open.spotify.com/track/5rguyGUoFOAXp8aSEeZBX3) ※サントラ収録版（ヴァリアス・アーティスト表記で、Spotify表記だけでは本人確認できない。映画用「'98」版の本人名義音源は確認できず）",
+    "[風といっしょに／小林幸子・中川翔子](https://open.spotify.com/track/2Hbf37RA8S4vBA4VY241Lh) ※1998年の小林幸子ソロ原曲は確認できず",
+    "これは2019年『ミュウツーの逆襲 EVOLUTION』用リメイク版（別バージョン）"
+   ]
+  },
+  {
+   "title": "メン・イン・ブラック",
+   "meta": "5位・35.0億円",
+   "items": [
+    "[Men In Black／ウィル・スミス](https://open.spotify.com/track/2FK7fxjzQEXD7Z32HSF0Hl) ※1997年12月日本公開",
+    "集計は1998年"
+   ]
+  },
+  {
+   "title": "GODZILLA",
+   "meta": "6位・30.0億円",
+   "items": [
+    "[Deeper Underground - Full Version／ジャミロクワイ](https://open.spotify.com/track/1mtcRkSZdWWx91aQGunCq0)"
+   ]
+  },
+  {
+   "title": "プライベート・ライアン",
+   "meta": "7位・24.0億円",
+   "items": [
+    "[Hymn To The Fallen／ジョン・ウィリアムズ](https://open.spotify.com/track/71zPpqRMdkEUCl7cPQIBrV)"
+   ]
+  },
+  {
+   "title": "ドラえもん のび太の南海大冒険",
+   "meta": "8位・21.0億円",
+   "items": [
+    "[ホットミルク（HOT MILK）／吉川ひなの](https://open.spotify.com/track/3X2vYBQ5FyVhQFrY15y8eI)",
+    "[ドラえもんのうた／吉川ひなの](https://open.spotify.com/track/3uJdCwysbAirExWfUEGfD1)"
+   ]
+  },
+  {
+   "title": "エアフォース・ワン",
+   "meta": "9位・20.0億円",
+   "items": [
+    "[The Hijacking／ジェリー・ゴールドスミス](https://open.spotify.com/track/6b6Lph4fE52SS8FNWEwXli) ※歌もの主題歌はなく劇伴の代表曲"
+   ]
+  },
+  {
+   "title": "シティ・オブ・エンジェル",
+   "meta": "10位・17.0億円",
+   "items": [
+    "[Iris／グー・グー・ドールズ](https://open.spotify.com/track/6Qyc6fS4DsZjB2mRW9DsQs)",
+    "[Uninvited／アラニス・モリセット](https://open.spotify.com/track/7c1iI6dwdCpHGYT8DGEfab)"
+   ]
+  },
+  {
+   "title": "セブン・イヤーズ・イン・チベット",
+   "meta": "12位・15.5億円",
+   "items": [
+    "[Seven Years in Tibet／ジョン・ウィリアムズ・ヨーヨー・マ](https://open.spotify.com/track/4fZzL8TLqlKWy1mQjNt8OZ) ※1997年12月日本公開",
+    "集計は1998年"
+   ]
+  },
+  {
+   "title": "金田一少年の事件簿 上海魚人伝説",
+   "meta": "13位・14.0億円",
+   "items": [
+    "[Kissからはじまるミステリー／KinKi Kids](https://open.spotify.com/track/2JUpHnHOWZa53vtCjdZeFN)",
+    "[ひとりじゃない [剛ソロ]／KinKi Kids](https://open.spotify.com/track/6wrFAr2yYdJ6hLzK3UJAfQ) ※主題歌はこの2曲のメドレー。1997年12月公開",
+    "集計は1998年"
+   ]
+  },
+  {
+   "title": "リーサル・ウェポン4",
+   "meta": "14位・12.0億円",
+   "items": [
+    "[Why Can't We Be Friends／War](https://open.spotify.com/track/6x959m2QDvatSwUAVCHIuf) ※エンドクレジット曲"
+   ]
+  },
+  {
+   "title": "ビーン",
+   "meta": "15位タイ・11.5億円",
+   "items": [
+    "[Picture Of You／Boyzone](https://open.spotify.com/track/2AlVWg58iy4Cx6KqD0XYu2)"
+   ]
+  },
+  {
+   "title": "フェイス/オフ",
+   "meta": "15位タイ・11.5億円",
+   "items": [
+    "[Over The Rainbow／オリビア・ニュートン・ジョン](https://open.spotify.com/track/1F69iO3B4mNe3npT7LMMvl) ※劇中で使われた有名曲。ジョン・パウエルの劇伴「Face On」は本人名義音源を確認できず"
+   ]
+  },
+  {
+   "title": "ジャッカル",
+   "meta": "17位タイ・11.0億円",
+   "items": [
+    "[Going Out of My Head／ファットボーイ・スリム](https://open.spotify.com/track/5MINFSukVYYuZFUx8a7KR6) ※サントラ冒頭曲"
+   ]
+  },
+  {
+   "title": "不夜城",
+   "meta": "17位タイ・11.0億円",
+   "items": [
+    "[The Wild Wind／B'z](https://open.spotify.com/track/62e6zvijszbkM3QyrTsJ5z)"
+   ]
+  },
+  {
+   "title": "プライド・運命の瞬間",
+   "meta": "17位タイ・11.0億円",
+   "items": [
+    "[ゆりかごを揺すられて／相田翔子](https://open.spotify.com/track/5SR21taAdlOGGYTwtd1vLn) ※エンディングテーマ／イメージソング"
+   ]
+  },
+  {
+   "title": "名探偵コナン 14番目の標的",
+   "meta": "20位タイ・10.5億円",
+   "items": [
+    "[少女の頃に戻ったみたいに／ZARD](https://open.spotify.com/track/2ncEycTtH67mgI5htQ0vgF)"
+   ]
+  },
+  {
+   "title": "モスラ2 海底の大決戦",
+   "meta": "20位タイ・10.5億円",
+   "items": [
+    "[NOW AND FOREVER／Folder](https://open.spotify.com/track/44ZFLBytt5QnVKdEBl5DEH) ※1997年12月公開",
+    "集計は1998年"
+   ]
+  },
+  {
+   "title": "リング／らせん",
+   "meta": "22位・10.0億円",
+   "items": [
+    "[feels like \"HEAVEN\"／HⅡH](https://open.spotify.com/track/4Z3RUZeUNsMsvovXFJtJWS)（『リング』主題歌）",
+    "[ゆがんだ時計／HⅡH](https://open.spotify.com/track/7L0Sga1tue1VORHi6H5yly)（『らせん』主題歌）"
+   ]
+  },
+  {
+   "title": "アルマゲドン",
+   "meta": "1998年12月日本公開、集計は1999年・全体1位・83.5億円",
+   "items": [
+    "[I Don't Want To Miss A Thing／エアロスミス](https://open.spotify.com/track/5qlJg0Wbj3sslxfwiaRNpq)"
+   ]
+  },
+  {
+   "title": "ジョー・ブラックをよろしく",
+   "meta": "1998年12月日本公開、集計は1999年・全体12位・14.0億円",
+   "items": [
+    "[What A Wonderful World／ルイ・アームストロング](https://open.spotify.com/track/29U7stRjqHU6rMiS8BfaI9)",
+    "[Somewhere Over The Rainbow/What A Wonderful World／Israel Kamakawiwo'ole](https://open.spotify.com/track/25U7raB3ZSszayTYClh4hF)"
+   ]
+  }
+ ],
+ "animeExcluded": [
+  "「明日もし君が壊れても」WANDS（『遊☆戯☆王』ED）: 第5期WANDSの再録版のみ確認",
+  "「天使のゆびきり」福田舞（『彼氏彼女の事情』OP）: 本人名義の原曲を確認できず",
+  "「夢の中へ」榎本温子・鈴木千尋（『彼氏彼女の事情』ED）: 本人名義の原曲を確認できず（斉藤由貴版・井上陽水版のみ）",
+  "「光のすあし」石橋千恵（『ロードス島戦記-英雄騎士伝-』ED）: 本人名義の原曲を確認できず",
+  "「IN MY DREAM」真行寺恵里（『ブレンパワード』OP）: メロディ版のみ確認",
+  "「ダメ!」和泉容（『るろうに剣心』ED）: カラオケ版のみ確認",
+  "「ずっと君のそばで」増田ゆき（『烈火の炎』ED）: 本人名義の原曲を確認できず",
+  "「さぁ」松澤由美（『まもって守護月天!』OP）: 本人名義の原曲を確認できず",
+  "「I just feel so love again」sweet velvet（『まもって守護月天!』ED）: 本人名義の原曲を確認できず",
+  "「Velvet Underworld」Weiß（『ヴァイスクロイツ』OP）: 本人名義の原曲を確認できず",
+  "「Beautiful Alone」Weiß（『ヴァイスクロイツ』ED）: 本人名義の原曲を確認できず",
+  "「禁断のパンセ」石塚早織（『サイレントメビウス』OP）: 本人名義の原曲を確認できず",
+  "「Silently」坪倉唯子（『サイレントメビウス』ED）: 本人名義の原曲を確認できず",
+  "「君をつれていく」SPYKE（『快傑蒸気探偵団』OP）: 本人名義の原曲を確認できず",
+  "「MESSAGE #9」折笠富美子（『ガサラキ』OP）: 本人名義の原曲を確認できず",
+  "「顔でかーい」原由子（『ドクタースランプ』OP）: 本人名義の原曲を確認できず",
+  "「BRAVE HEART」鋼鉄兄弟（『爆走兄弟レッツ&ゴー!!MAX』OP）: 本人名義の原曲を確認できず",
+  "上記以外にも「Proof of Myself」林原めぐみ（『セイバーマリオネットJ to X』OP）、「EXTRICATION」林原めぐみ（『ロスト・ユニバース』ED）、「太陽の花」奥井雅美（『アキハバラ電脳組』ED）、「愛の輪郭（フィールド）」KOKIA（『ブレンパワード』ED ※菅野よう子名義のサントラ収録版）、「おなじ星」Jungle Smile（『DTエイトロン』ED）、「Love is Changing」西田ひかる（『烈火の炎』ED）、「んばば・ラブソング」宍戸留美（『夢のクレヨン王国』OP ※ヴァリアス・アーティスト表記）、「GET MY FUTURE」Cyber Nation Network（『ビーストウォーズII 超生命体トランスフォーマー』OP ※ヴァリアス・アーティスト表記）などは原曲が聞けることを確認したが、30曲の枠のため入れていない。",
+  "「LaLaLa 〜くちびるに願いをこめて〜」大森玲子（『魔法のステージファンシーララ』OP）はdiscberry mix版のみ確認したため、通常の原曲としては入れていない。",
+  "長寿番組の主題歌（『クレヨンしんちゃん』「オラはにんきもの」、『ちびまる子ちゃん』「おどるポンポコリン」、『ドラえもん』「ドラえもんのうた」、『それいけ!アンパンマン』「アンパンマンのマーチ」、『忍たま乱太郎』「勇気100%」など）も原曲が聞けることを確認したが、1998年の代表曲を優先して枠外とした。"
+ ],
+ "gameExcluded": [
+  "**ポケットモンスター 赤・緑・青・ピカチュウ**（年間1位・300.6万本）: 公式原曲サントラはSpotifyで確認できず、アニメ主題歌等のヴァリアス・アーティスト音源のみ。任天堂・ポケモン作品は原則Spotify配信外。",
+  "**ドラゴンクエストモンスターズ テリーのワンダーランド**（年間4位・122.4万本）: すぎやまこういち名義の公式原曲は確認できず、カバー・オルゴール系のみ。",
+  "**パラサイト・イヴ**（年間6位・99.4万本）: 下村陽子名義の公式原曲（「Primal Eyes」等）は確認できず、カバー音源のみ。",
+  "**遊☆戯☆王デュエルモンスターズ**（年間7位・93.8万本）: 「ORIGINAL COVER」表記のカバー音源のみ確認でき、公式原曲は見つからなかった。",
+  "**ポケモンスタジアム**（年間9位・88.0万本）／**ゼルダの伝説 時のオカリナ**（年間10位・82.5万本）: 任天堂作品のため公式原曲は確認できず。時のオカリナは近藤浩治名義を併記したヴァリアス・アーティスト盤があるが、公式原曲とは確認できないため載せていない。",
+  "**XI [sai]**（年間11位・81.0万本）／**ワールドサッカー実況ウイニングイレブン3**（年間12位・75.1万本）／**みんなのGOLF**（年間13位・71.4万本）／**SDガンダム GGENERATION**（年間16位・66.9万本）／**BRAVE FENCER 武蔵伝**（年間17位・64.9万本）／**実況パワフルプロ野球 '98開幕版**（年間19位・55.1万本）／**クラッシュ・バンディクー3 ブッとび!世界一周**（年間21位・52.6万本）／**スーパーロボット大戦F完結編**（年間23位・51.4万本）: 公式原曲のSpotify配信を確認できなかった。",
+  "**beatmania**（年間20位・53.3万本）: 「20,november」「e-motion」等の公式原曲は確認できず、カバー音源のみ。",
+  "**電車でGO!**（年間24位・51.0万本）: ZUNTATA名義の関連音源はあるが、1998年PS版の原曲と確定できなかったため載せていない。",
+  "チョコボの不思議なダンジョン（年間22位・51.7万本）は1997年12月発売で前年枠と重なるため省略"
+ ],
+ "filmExcluded": [
+  "**仮面の男**: ニック・グレニー＝スミスの劇伴「Surrounded」「Heart of a King」など、サントラ原曲の本人名義音源を確認できず（歌もの主題歌なし）",
+  "**GODZILLA**: Puff Daddy feat. Jimmy Page「Come With Me」とThe Wallflowers「Heroes」はカラオケ／カバー版しか確認できず、本人の原曲は見つからなかった（代わりに同じサントラのシングル「Deeper Underground」を収録）",
+  "**劇場版ポケットモンスター ミュウツーの逆襲**: 「風といっしょに」1998年小林幸子ソロ原曲と「めざせポケモンマスター'98」本人名義版は確認できず（上記のとおりリメイク版とヴァリアス・アーティスト表記版で代替し明記）",
+  "**フェイス/オフ**: ジョン・パウエル「Face On」など劇伴原曲は確認できず"
+ ],
+ "notes": {
+  "chart": "順位はオリコン公式の年間チャート（集計期間1997年11月17日〜1998年11月22日）基準。MISIA「つつみ込むように…」は8cm盤61位・12cm盤89位と別集計のため61位に1回だけ載せています（聞ける曲93曲＋除外6曲＝100件）。",
+  "game": "1998年ゲームソフト年間売上（集計期間1997年12月29日〜1998年12月27日）の上位25位を中心に、代表的な下位作（年間43・45・62・75位）を補足。公式原曲が聞ける12作品・22曲（うち別バージョン2曲）。",
+  "anime": "その年に放送されていたテレビアニメのオープニング／エンディング主題歌から、作品の人気・曲の知名度で選んだ30曲。1997年開始で1998年も放送中の作品を含む。映画主題歌は除く。順番は順位ではありません。",
+  "film": "興行成績は1998年の配給収入基準（1990年代は配給収入が公表値）。配給収入10億円以上の作品と、1998年12月公開で1999年集計に入った『アルマゲドン』『ジョー・ブラックをよろしく』を含む。"
+ },
+ "sources": [
+  "年間TOP100: https://www.generasia.com/wiki/1998_Oricon_Top_100_Singles （オリコン公式年間チャートの転載、集計期間1997年11月17日〜1998年11月22日）",
+  "1998年ゲーム年間売上: https://www.gamesdata.info/soft-1998.html",
+  "1998年の映画（配給収入）: https://ja.wikipedia.org/wiki/1998%E5%B9%B4%E3%81%AE%E6%98%A0%E7%94%BB ほか",
+  "Spotify配信有無は接続アカウントで各曲を検索し、再生可能表示を確認（2026-12-17）"
+ ]
+},
+ "1999": {
+ "year": "1999",
+ "playlist": "https://open.spotify.com/playlist/1TvayaxImu3NfsjolR4xyv",
+ "playlistCount": 83,
+ "checkedDate": "2026年12月17日",
+ "checkedDateShort": "2026-12-17",
+ "songs": [
+  {
+   "rank": 1,
+   "title": "だんご3兄弟",
+   "url": "https://open.spotify.com/track/7C5xbLQYxl4Qv40dO3fqQw",
+   "artist": "速水けんたろう・茂森あゆみ",
+   "tieup": "NHK『おかあさんといっしょ』今月の歌"
+  },
+  {
+   "rank": 2,
+   "title": "Winter,again",
+   "url": "https://open.spotify.com/track/4tCtZzE58XDHUAZjoCZiPg",
+   "artist": "GLAY",
+   "tieup": "JR東日本「JR SKISKI」キャンペーンソング"
+  },
+  {
+   "rank": 3,
+   "title": "monochrome（『A』収録）",
+   "url": "https://open.spotify.com/track/77XmVMuHm89sbMgsQ67VgR",
+   "artist": "浜崎あゆみ",
+   "tieup": "シングル『A』収録曲（monochrome。JT「桃の天然水」CMはTrauma／End rollは森永CM）"
+  },
+  {
+   "rank": 4,
+   "title": "energy flow",
+   "url": "https://open.spotify.com/track/7p19xzkZwDSgM8ahlmQIEq",
+   "artist": "坂本龍一",
+   "tieup": "サントリー「リザーブ」CM（energy flow）"
+  },
+  {
+   "rank": 5,
+   "title": "Automatic",
+   "url": "https://open.spotify.com/track/6DJ3dfsY7fOU161ZMjzWIH",
+   "artist": "宇多田ヒカル",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 6,
+   "title": "Addicted To You",
+   "url": "https://open.spotify.com/track/1Aiyn2dFskGDk8NNgxkB1F",
+   "artist": "宇多田ヒカル",
+   "tieup": "ドラマ『魔女の条件』主題歌"
+  },
+  {
+   "rank": 7,
+   "title": "LOVEマシーン",
+   "url": "https://open.spotify.com/track/1GjXKOwnvRbdQaJRtf2L41",
+   "artist": "モーニング娘。",
+   "tieup": "NTTコミュニケーションズ「プラチナライン」CM"
+  },
+  {
+   "rank": 8,
+   "title": "BE WITH YOU",
+   "url": "https://open.spotify.com/track/1Xs6ugAD4XxfiOS9DDicND",
+   "artist": "GLAY",
+   "tieup": "ドラマ『タブロイド』主題歌"
+  },
+  {
+   "rank": 9,
+   "title": "HEAVEN'S DRIVE",
+   "url": "https://open.spotify.com/track/5loz6ZrVOMVrt8UNup9jZk",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 10,
+   "title": "フラワー",
+   "url": "https://open.spotify.com/track/4UpUPg66At2lE0aJYox7Qm",
+   "artist": "KinKi Kids",
+   "tieup": "ANA「’99パラダイス沖縄」キャンペーンソング"
+  },
+  {
+   "rank": 11,
+   "title": "Boys & Girls",
+   "url": "https://open.spotify.com/track/0QcVKhVp9iHGZ1pj04yTbO",
+   "artist": "浜崎あゆみ",
+   "tieup": "花王「AUBE」CM"
+  },
+  {
+   "rank": 12,
+   "title": "ラストチャンス",
+   "url": "https://open.spotify.com/track/3yNWw09rj7SGP0kqzsVKEC",
+   "artist": "Something ELse",
+   "tieup": "ドラマ『世紀末の詩』挿入歌"
+  },
+  {
+   "rank": 14,
+   "title": "ここではない、どこかへ",
+   "url": "https://open.spotify.com/track/6Cyp4H62rkvMLcCNRjgcct",
+   "artist": "GLAY",
+   "tieup": "ドラマ『パーフェクトラブ!』主題歌"
+  },
+  {
+   "rank": 15,
+   "title": "サバイバル",
+   "url": "https://open.spotify.com/track/3o8ONcwSyYI6s3JgrBLWrE",
+   "artist": "GLAY",
+   "tieup": "アニメ『KAIKANフレーズ』オープニング／TDK CM"
+  },
+  {
+   "rank": 16,
+   "title": "Movin' on without you",
+   "url": "https://open.spotify.com/track/2meqZM0xytUvlJnTSYoEAB",
+   "artist": "宇多田ヒカル",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 17,
+   "title": "BE TOGETHER",
+   "url": "https://open.spotify.com/track/1CoADQCxm47EkDQCZ4LgiG",
+   "artist": "鈴木あみ",
+   "tieup": "モスバーガー夏キャンペーンCM（TM NETWORKのカバー）"
+  },
+  {
+   "rank": 18,
+   "title": "AS TIME GOES BY",
+   "url": "https://open.spotify.com/track/71KLdWV6tBGLzs3na8ANLK",
+   "artist": "hiro",
+   "tieup": "ドラマ『天国のKiss』主題歌"
+  },
+  {
+   "rank": 19,
+   "title": "ギリギリchop",
+   "url": "https://open.spotify.com/track/6UUmbqYhL4p8W70bCzfOpx",
+   "artist": "B'z",
+   "tieup": "アニメ『名探偵コナン』オープニング"
+  },
+  {
+   "rank": 20,
+   "title": "雨のMelody",
+   "url": "https://open.spotify.com/track/47n9KzTO0shSrkWTR7HNqk",
+   "artist": "KinKi Kids",
+   "tieup": "両A面to Heartがドラマ『to Heart 〜恋して死にたい〜』主題歌"
+  },
+  {
+   "rank": 21,
+   "title": "Garden",
+   "url": "https://open.spotify.com/track/3PG9gFYZ1vEOMv5DVx4flL",
+   "artist": "Sugar Soul",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 22,
+   "title": "Automatic",
+   "url": "https://open.spotify.com/track/6DJ3dfsY7fOU161ZMjzWIH",
+   "artist": "宇多田ヒカル",
+   "tieup": "ノンタイアップ（5位と同じ曲の別形態盤）"
+  },
+  {
+   "rank": 23,
+   "title": "A・RA・SHI",
+   "url": "https://open.spotify.com/track/3hdd3WJLagemc3ynu6LyKE",
+   "artist": "嵐",
+   "tieup": "バレーボール・ワールドカップ’99イメージソング"
+  },
+  {
+   "rank": 24,
+   "title": "Pieces",
+   "url": "https://open.spotify.com/track/2YnXIt1mfAJq9UG4lEov4B",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 25,
+   "title": "朝がまた来る",
+   "url": "https://open.spotify.com/track/11DSwOdVi8ezgjwFSH0Lnd",
+   "artist": "DREAMS COME TRUE",
+   "tieup": "ドラマ『救急ハート治療室』主題歌"
+  },
+  {
+   "rank": 26,
+   "title": "Let yourself go, Let myself go",
+   "url": "https://open.spotify.com/track/0gfsJ4jTLupM5V2gH3u7rB",
+   "artist": "Dragon Ash",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 28,
+   "title": "遠くまで",
+   "url": "https://open.spotify.com/track/6gHwtu58m2ziaHJy7mVAM5",
+   "artist": "稲葉浩志",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 30,
+   "title": "LOVE 〜Destiny〜",
+   "url": "https://open.spotify.com/track/5tJS8znabf9HE4aAbLHLWK",
+   "artist": "浜崎あゆみ",
+   "tieup": "ドラマ『セミダブル』挿入歌"
+  },
+  {
+   "rank": 31,
+   "title": "やめないで,PURE",
+   "url": "https://open.spotify.com/track/7o9bvhwx6ZM250fLd8InVG",
+   "artist": "KinKi Kids",
+   "tieup": "ドラマ『君といた未来のために 〜I’ll be back〜』主題歌"
+  },
+  {
+   "rank": 32,
+   "title": "Precious Time",
+   "url": "https://open.spotify.com/track/5F6PhAG8IWJ1HefYoOBCMt",
+   "artist": "SPEED",
+   "tieup": "EPSON「カラリオ」CM"
+  },
+  {
+   "rank": 33,
+   "title": "Happy Happy Greeting",
+   "url": "https://open.spotify.com/track/49xPr8WPhDcG9Bd9yNZwZp",
+   "artist": "KinKi Kids",
+   "tieup": "パナソニック「デジカム」CM"
+  },
+  {
+   "rank": 34,
+   "title": "I ♥ HIP HOP",
+   "url": "https://open.spotify.com/track/5a7sBlY20tK7HEl7xeGORJ",
+   "artist": "Dragon Ash",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 36,
+   "title": "Breakin' out to the morning",
+   "url": "https://open.spotify.com/track/4qPqvZOW8V5regA4H5ahe6",
+   "artist": "SPEED",
+   "tieup": "ドラマ『アフリカの夜』主題歌"
+  },
+  {
+   "rank": 37,
+   "title": "my first love",
+   "url": "https://open.spotify.com/track/6UUe4BHwIcJPYO0U3sdY0J",
+   "artist": "上原多香子",
+   "tieup": "ハウス「紅茶のゼリー」CM"
+  },
+  {
+   "rank": 38,
+   "title": "あの紙ヒコーキ くもり空わって",
+   "url": "https://open.spotify.com/track/6xolPSoBWkzOnK28TAOKRx",
+   "artist": "19",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 39,
+   "title": "Sunny Day Sunday",
+   "url": "https://open.spotify.com/track/0f6yrOu2OBqzbPXOXjiWey",
+   "artist": "センチメンタル・バス",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 40,
+   "title": "本能",
+   "url": "https://open.spotify.com/track/2n85jrwWWqTVHrSUXxvMs8",
+   "artist": "椎名林檎",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 41,
+   "title": "white key",
+   "url": "https://open.spotify.com/track/0UVRrmy3lfkMoiAa0gkmbr",
+   "artist": "鈴木あみ",
+   "tieup": "kissmark CM"
+  },
+  {
+   "rank": 42,
+   "title": "First Love",
+   "url": "https://open.spotify.com/track/39HrUxcvKF3jtLz7fUDWXc",
+   "artist": "宇多田ヒカル",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 44,
+   "title": "Long Way Home",
+   "url": "https://open.spotify.com/track/3PYsvatmDRoXAKBo5mvaaV",
+   "artist": "SPEED",
+   "tieup": "ノンタイアップ（解散前ラストシングル）"
+  },
+  {
+   "rank": 45,
+   "title": "LOVE FLIES",
+   "url": "https://open.spotify.com/track/1KtszO093ikSIBvnbgouxW",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 46,
+   "title": "そのスピードで",
+   "url": "https://open.spotify.com/track/5m1wj4wEwI3rFY19ubqUfW",
+   "artist": "the brilliant green",
+   "tieup": "ドラマ『カミさんなんかこわくない』主題歌"
+  },
+  {
+   "rank": 47,
+   "title": "OUR DAYS",
+   "url": "https://open.spotify.com/track/7BYDSC22qDA7f89olsuwmj",
+   "artist": "鈴木あみ",
+   "tieup": "カネボウ「プロスタイル」CM"
+  },
+  {
+   "rank": 48,
+   "title": "光の射す方へ",
+   "url": "https://open.spotify.com/track/2aDwyLJLPUb6C9mtVKQ5nN",
+   "artist": "Mr.Children",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 49,
+   "title": "Bye-Bye",
+   "url": "https://open.spotify.com/track/69q8RmRcyUYAB9uf0ywsed",
+   "artist": "ブラックビスケッツ",
+   "tieup": "『ウリナリ!!』企画曲"
+  },
+  {
+   "rank": 50,
+   "title": "Nothing Without You",
+   "url": "https://open.spotify.com/track/7sWoJMbZunArIsVcBZJfCN",
+   "artist": "鈴木あみ",
+   "tieup": "ゲーム『モンスターファーム2』CM"
+  },
+  {
+   "rank": 51,
+   "title": "Memory 青春の光",
+   "url": "https://open.spotify.com/track/4e5UOzT7mBNc8OBx2bQmkI",
+   "artist": "モーニング娘。",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 53,
+   "title": "MIND YOUR STEP!",
+   "url": "https://open.spotify.com/track/2knIZVDFSEefwgTzWF4i5T",
+   "artist": "SNAIL RAMP",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 55,
+   "title": "Believe Your Smile",
+   "url": "https://open.spotify.com/track/0aZ2H010aaXjT06LGz2agu",
+   "artist": "V6",
+   "tieup": "ドラマ『あぶない放課後』主題歌"
+  },
+  {
+   "rank": 57,
+   "title": "Hungry Spider",
+   "url": "https://open.spotify.com/track/0HYfoCh9fx9V9L4TAMdHCP",
+   "artist": "槇原敬之",
+   "tieup": "ドラマ『あぶない放課後』挿入歌"
+  },
+  {
+   "rank": 58,
+   "title": "Days",
+   "url": "https://open.spotify.com/track/0GtAlnrlls3Ztt49PhVzqj",
+   "artist": "ポケットビスケッツ",
+   "tieup": "『ウリナリ!!』企画曲"
+  },
+  {
+   "rank": 59,
+   "title": "Movin' on without you",
+   "url": "https://open.spotify.com/track/2meqZM0xytUvlJnTSYoEAB",
+   "artist": "宇多田ヒカル",
+   "tieup": "ノンタイアップ（16位と同じ曲の別形態盤）"
+  },
+  {
+   "rank": 60,
+   "title": "Driver's High",
+   "url": "https://open.spotify.com/track/0pJLK4Xxfs2Fg6COHpA7zh",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "アニメ『GTO』オープニング"
+  },
+  {
+   "rank": 61,
+   "title": "ストロボ",
+   "url": "https://open.spotify.com/track/0mEY3X3ienMj656HXBYlqM",
+   "artist": "広瀬香美",
+   "tieup": "アルペンCM"
+  },
+  {
+   "rank": 63,
+   "title": "アポロ",
+   "url": "https://open.spotify.com/track/0JUbNsy4stR3SlCHDjUPW3",
+   "artist": "ポルノグラフィティ",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 64,
+   "title": "カムフラージュ",
+   "url": "https://open.spotify.com/track/0X4jJ9FgGykuDw0N80aRl7",
+   "artist": "竹内まりや",
+   "tieup": "ドラマ『眠れる森』主題歌"
+  },
+  {
+   "rank": 65,
+   "title": "WILD RUSH",
+   "url": "https://open.spotify.com/track/4LNVanWzXKXkrldLDLDuNb",
+   "artist": "T.M.Revolution",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 66,
+   "title": "太陽のあたる場所",
+   "url": "https://open.spotify.com/track/2iFv2kFUyiKbx9rA61YIWU",
+   "artist": "V6",
+   "tieup": "ドラマ『新・俺たちの旅 Ver.1999』主題歌"
+  },
+  {
+   "rank": 67,
+   "title": "TO BE",
+   "url": "https://open.spotify.com/track/1CfZ2ms3Wgs3RSjJQSTPKi",
+   "artist": "浜崎あゆみ",
+   "tieup": "JT「桃の天然水」CM"
+  },
+  {
+   "rank": 68,
+   "title": "いつか",
+   "url": "https://open.spotify.com/track/2wDJdf18R63qKOMzuHrHdC",
+   "artist": "ゆず",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 69,
+   "title": "Over and Over",
+   "url": "https://open.spotify.com/track/5G11SsOISQhEx4FVLMgVTT",
+   "artist": "Every Little Thing",
+   "tieup": "ドラマ『OVER TIME-オーバー・タイム』主題歌"
+  },
+  {
+   "rank": 70,
+   "title": "バンビーナ",
+   "url": "https://open.spotify.com/track/1rDphI3DIeNXbrL1E6pOWM",
+   "artist": "布袋寅泰",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 71,
+   "title": "GOLDFINGER'99",
+   "url": "https://open.spotify.com/track/4C8VsPKaGN0Ix9uew4KVs1",
+   "artist": "郷ひろみ",
+   "tieup": "日本コカ・コーラ「コカ・コーラ」CM"
+  },
+  {
+   "rank": 72,
+   "title": "First Love",
+   "url": "https://open.spotify.com/track/39HrUxcvKF3jtLz7fUDWXc",
+   "artist": "宇多田ヒカル",
+   "tieup": "ノンタイアップ（42位と同じ曲の別形態盤）"
+  },
+  {
+   "rank": 73,
+   "title": "I'LL BE",
+   "url": "https://open.spotify.com/track/3mHcxz9Vq7LpY4e6eZGvnF",
+   "artist": "Mr.Children",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 74,
+   "title": "センチメンタル",
+   "url": "https://open.spotify.com/track/1YtMLseP2820bMrBAJybtB",
+   "artist": "ゆず",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 75,
+   "title": "すべてへ",
+   "url": "https://open.spotify.com/track/0ka2fiRiw7sAwpEzT0dnUK",
+   "artist": "19",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 76,
+   "title": "黒いブーツ 〜oh my friend〜",
+   "url": "https://open.spotify.com/track/4f7FZocT7lE5iHKl9wguKV",
+   "artist": "SOPHIA",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 79,
+   "title": "as A person",
+   "url": "https://open.spotify.com/track/6j57QNj9VcbxJ6DCuSQi9I",
+   "artist": "華原朋美",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 80,
+   "title": "僕はここにいる",
+   "url": "https://open.spotify.com/track/52WSvZUpOfxIjOtRwAZ1Tz",
+   "artist": "山崎まさよし",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 81,
+   "title": "appears",
+   "url": "https://open.spotify.com/track/2Xcl08MD4i0NVGZtMbrTje",
+   "artist": "浜崎あゆみ",
+   "tieup": "花王「ソフィーナ オーブ クリスマス」CM"
+  },
+  {
+   "rank": 82,
+   "title": "BELIEVE",
+   "url": "https://open.spotify.com/track/5fGVC4zhdfEXSNcnYbSjou",
+   "artist": "MISIA",
+   "tieup": "ドラマ『セミダブル』挿入歌"
+  },
+  {
+   "rank": 83,
+   "title": "ここでキスして。",
+   "url": "https://open.spotify.com/track/3MpAEomh0TJoyca9y7uaBX",
+   "artist": "椎名林檎",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 84,
+   "title": "Don't leave me behind",
+   "url": "https://open.spotify.com/track/2f2iXVYCRaBkCkbzwovpYu",
+   "artist": "鈴木あみ",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 86,
+   "title": "フレンズ 〜remixed edition〜",
+   "url": "https://open.spotify.com/track/2gVWYmHbB6PP9oYqrOCcxy",
+   "artist": "REBECCA",
+   "tieup": "ドラマ『リップスティック』挿入歌（1999年リミックス盤）"
+  },
+  {
+   "rank": 88,
+   "title": "Squall",
+   "url": "https://open.spotify.com/track/6yXvAx97ykuxQwU6c7Lk4P",
+   "artist": "松本英子",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 89,
+   "title": "Vanilla",
+   "url": "https://open.spotify.com/track/1TtqROwnwgUAkrIygX5bB9",
+   "artist": "Gackt",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 90,
+   "title": "Be cool!",
+   "url": "https://open.spotify.com/track/32b5EIRehNJKAypxrvRfvK",
+   "artist": "野猿",
+   "tieup": "『とんねるずのみなさんのおかげでした』企画曲"
+  },
+  {
+   "rank": 92,
+   "title": "希望の鐘が鳴る朝に",
+   "url": "https://open.spotify.com/track/13pqacaZRXy1uDkHSzEKwv",
+   "artist": "THE ALFEE",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 93,
+   "title": "真夏の光線",
+   "url": "https://open.spotify.com/track/4e8fKvXB4x0IEdPHczU7YC",
+   "artist": "モーニング娘。",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 94,
+   "title": "GET WILD DECADE RUN",
+   "url": "https://open.spotify.com/track/7CfdaAJapQn5QkvVcphhRU",
+   "artist": "TM NETWORK",
+   "tieup": "ノンタイアップ（GET WILDのリメイク）"
+  },
+  {
+   "rank": 95,
+   "title": "Place〜",
+   "url": "https://open.spotify.com/track/2RRnMfCzHJenlR9XGcCt8k",
+   "artist": "SOPHIA",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 96,
+   "title": "サヨナラバス",
+   "url": "https://open.spotify.com/track/1LjU7Hk3vb99lZuJPSp2Ad",
+   "artist": "ゆず",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 97,
+   "title": "友達の唄",
+   "url": "https://open.spotify.com/track/56BrhOvWtTLSwIXu5lLYKK",
+   "artist": "ゆず",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 98,
+   "title": "TRUTH〜A Great Detective of Love〜",
+   "url": "https://open.spotify.com/track/5Z2Choh1h6ZjSbhoYAfW3d",
+   "artist": "TWO-MIX",
+   "tieup": "アニメ『名探偵コナン』エンディング"
+  },
+  {
+   "rank": 99,
+   "title": "Girls, be ambitious!",
+   "url": "https://open.spotify.com/track/090BPHlaBBRXF0aFLXMeEA",
+   "artist": "TRUE KiSS DESTiNATiON",
+   "tieup": "ノンタイアップ"
+  },
+  {
+   "rank": 100,
+   "title": "INORI",
+   "url": "https://open.spotify.com/track/6NIMRJMk7jtJdhHplBebRA",
+   "artist": "HITOE'S 57 MOVE",
+   "tieup": "NTT「テレチョイス」CM"
+  }
+ ],
+ "unavailable": [
+  {
+   "rank": 13,
+   "text": "「Grateful Days」Dragon Ash（ノンタイアップ）— 原曲確認できず（カバー・メロディ版のみ）"
+  },
+  {
+   "rank": 27,
+   "text": "「春〜spring〜」Hysteric Blue（ドラマ『甘い生活。』主題歌）— カラオケのみ"
+  },
+  {
+   "rank": 29,
+   "text": "「I HAVE NEVER SEEN」安室奈美恵（ドラマ『夜逃げ屋本舗』主題歌）— カバー・メロディ版のみ"
+  },
+  {
+   "rank": 35,
+   "text": "「なぜ…」Hysteric Blue（ドラマ『P.S.元気です、俊平』主題歌）— カラオケ・メロディ版のみ"
+  },
+  {
+   "rank": 43,
+   "text": "「RESPECT the POWER OF LOVE」安室奈美恵（ドラマ『救急ハート治療室』挿入歌）— カラオケのみ"
+  },
+  {
+   "rank": 52,
+   "text": "「believe」山口由子（アニメ『ONE PIECE』オープニング（初代））— カラオケのみ"
+  },
+  {
+   "rank": 54,
+   "text": "「朝日を見に行こうよ」SMAP（ノンタイアップ）— カバー・オルゴールのみ（SMAP原曲なし）"
+  },
+  {
+   "rank": 56,
+   "text": "「Fly」SMAP（『SMAP×SMAP』テーマ）— メロディ版のみ（SMAP原曲なし）"
+  },
+  {
+   "rank": 62,
+   "text": "「Eyes On Me」フェイ・ウォン（ゲーム『ファイナルファンタジーVIII』テーマソング）— 原曲確認できず（カバーのみ）"
+  },
+  {
+   "rank": 77,
+   "text": "「Happy Tomorrow」NiNa（アニメ『GTO』エンディング）— 原曲確認できず"
+  },
+  {
+   "rank": 78,
+   "text": "「TOKYO」SADS（ノンタイアップ）— カラオケのみ"
+  },
+  {
+   "rank": 85,
+   "text": "「toi et moi」安室奈美恵（映画『ポケットモンスター 幻のポケモン ルギア爆誕』主題歌）— カラオケ・カバーのみ"
+  },
+  {
+   "rank": 87,
+   "text": "「SOMETHING 'BOUT THE KISS」安室奈美恵（ノンタイアップ）— カラオケのみ"
+  },
+  {
+   "rank": 91,
+   "text": "「君を想うとき」TOKIO（ノンタイアップ）— カラオケのみ（TOKIO原曲なし）"
+  }
+ ],
+ "anime": [
+  {
+   "rank": 1,
+   "title": "Butter-Fly",
+   "url": "https://open.spotify.com/track/4A3G4Chh8DTJftwJEf5tOp",
+   "artist": "和田光司",
+   "tieup": "アニメ『デジモンアドベンチャー』 OP ※サントラ収録版（ヴァリアス・アーティスト表記、和田光司歌唱）"
+  },
+  {
+   "rank": 2,
+   "title": "ウィーアー!",
+   "url": "https://open.spotify.com/track/1PdWDLJNk040dkuXoLLE2F",
+   "artist": "きただにひろし",
+   "tieup": "アニメ『ONE PIECE』 OP"
+  },
+  {
+   "rank": 3,
+   "title": "memories",
+   "url": "https://open.spotify.com/track/12MSmLSGPWulxOPvYBy5Ss",
+   "artist": "大槻真希",
+   "tieup": "アニメ『ONE PIECE』 ED"
+  },
+  {
+   "rank": 4,
+   "title": "おジャ魔女カーニバル!!",
+   "url": "https://open.spotify.com/track/63CbmTcrmJlFYSehryyG48",
+   "artist": "MAHO堂",
+   "tieup": "アニメ『おジャ魔女どれみ』 OP ※サントラ収録版（V.A表記、MAHO堂歌唱）"
+  },
+  {
+   "rank": 5,
+   "title": "ライバル!",
+   "url": "https://open.spotify.com/track/4QIRScwmDkjDluGzotsJmx",
+   "artist": "松本梨香",
+   "tieup": "アニメ『ポケットモンスター』 OP ※サントラ収録版（ヴァリアス・アーティスト表記、松本梨香歌唱）"
+  },
+  {
+   "rank": 6,
+   "title": "タイプ:ワイルド",
+   "url": "https://open.spotify.com/track/4qhsI6DQ8OlpsJ8WSs4Hy4",
+   "artist": "松本梨香",
+   "tieup": "アニメ『ポケットモンスター』 ED ※サントラ収録版（ヴァリアス・アーティスト表記、松本梨香歌唱）"
+  },
+  {
+   "rank": 7,
+   "title": "ギリギリchop",
+   "url": "https://open.spotify.com/track/6UUmbqYhL4p8W70bCzfOpx",
+   "artist": "B'z",
+   "tieup": "アニメ『名探偵コナン』 OP"
+  },
+  {
+   "rank": 8,
+   "title": "TRUTH 〜A Great Detective of Love〜",
+   "url": "https://open.spotify.com/track/5Z2Choh1h6ZjSbhoYAfW3d",
+   "artist": "TWO-MIX",
+   "tieup": "アニメ『名探偵コナン』 OP"
+  },
+  {
+   "rank": 9,
+   "title": "運命のルーレット廻して",
+   "url": "https://open.spotify.com/track/36LFRJKinf0TWJjHg6SmHg",
+   "artist": "ZARD",
+   "tieup": "アニメ『名探偵コナン』 OP"
+  },
+  {
+   "rank": 10,
+   "title": "プラチナ",
+   "url": "https://open.spotify.com/track/1OugCc4G4lXxSrDXahmdXL",
+   "artist": "坂本真綾",
+   "tieup": "アニメ『カードキャプターさくら』 OP"
+  },
+  {
+   "rank": 11,
+   "title": "扉をあけて",
+   "url": "https://open.spotify.com/track/0DO0NtFn6hB4Brt44Z8Tkz",
+   "artist": "ANZA",
+   "tieup": "アニメ『カードキャプターさくら』 OP ※サントラ収録版（ヴァリアス・アーティスト表記、ANZA歌唱）"
+  },
+  {
+   "rank": 12,
+   "title": "Driver's High",
+   "url": "https://open.spotify.com/track/0pJLK4Xxfs2Fg6COHpA7zh",
+   "artist": "L'Arc〜en〜Ciel",
+   "tieup": "アニメ『GTO』 OP"
+  },
+  {
+   "rank": 13,
+   "title": "Last Piece",
+   "url": "https://open.spotify.com/track/3NgoXpeRlrW6SJvD7mNrxN",
+   "artist": "Kirari",
+   "tieup": "アニメ『GTO』 ED"
+  },
+  {
+   "rank": 14,
+   "title": "しずく",
+   "url": "https://open.spotify.com/track/1RcEyj9hippEQpDeVUCzVR",
+   "artist": "奥田美和子",
+   "tieup": "アニメ『GTO』 ED"
+  },
+  {
+   "rank": 15,
+   "title": "ターンAターン",
+   "url": "https://open.spotify.com/track/21GZBfrdjyGPEkAYE71CDA",
+   "artist": "西城秀樹",
+   "tieup": "アニメ『∀ガンダム』 OP"
+  },
+  {
+   "rank": 16,
+   "title": "Blazin' Beat",
+   "url": "https://open.spotify.com/track/4awTiJ4iOajsur9zotzKHr",
+   "artist": "m.o.v.e",
+   "tieup": "アニメ『頭文字D Second Stage』 OP"
+  },
+  {
+   "rank": 17,
+   "title": "Tank!",
+   "url": "https://open.spotify.com/track/2VqRxxZFbC0uZaTJcZY36c",
+   "artist": "SEATBELTS",
+   "tieup": "アニメ『カウボーイビバップ』 OP"
+  },
+  {
+   "rank": 18,
+   "title": "THE REAL FOLK BLUES",
+   "url": "https://open.spotify.com/track/3hhiF1IJa3inOKToUylE7B",
+   "artist": "山根麻衣",
+   "tieup": "アニメ『カウボーイビバップ』 ED ※SEATBELTS名義の収録版（山根麻衣歌唱）"
+  },
+  {
+   "rank": 19,
+   "title": "PIECE OF LOVE",
+   "url": "https://open.spotify.com/track/0hdiapxxiIGZcjX4ZoSHnS",
+   "artist": "SHAZNA",
+   "tieup": "アニメ『神風怪盗ジャンヌ』 OP"
+  },
+  {
+   "rank": 20,
+   "title": "ハルカ…",
+   "url": "https://open.spotify.com/track/1HChBMS1Y8I0Ro6pd1iA67",
+   "artist": "PIERROT",
+   "tieup": "アニメ『神風怪盗ジャンヌ』 ED"
+  },
+  {
+   "rank": 21,
+   "title": "WILL",
+   "url": "https://open.spotify.com/track/2bqiThpGqC2cAMo2TQpkkr",
+   "artist": "米倉千尋",
+   "tieup": "アニメ『仙界伝 封神演義』 OP"
+  },
+  {
+   "rank": 22,
+   "title": "風がそよぐ場所",
+   "url": "https://open.spotify.com/track/0V2vO3Ht8FTfikSZCdfv8C",
+   "artist": "小松未歩",
+   "tieup": "アニメ『モンスターファーム』 OP"
+  },
+  {
+   "rank": 23,
+   "title": "dis-",
+   "url": "https://open.spotify.com/track/4OXTtkmsZcqKYVWmrcUSox",
+   "artist": "有坂美香",
+   "tieup": "アニメ『無限のリヴァイアス』 OP ※TV Version"
+  },
+  {
+   "rank": 24,
+   "title": "Wild Flowers",
+   "url": "https://open.spotify.com/track/1uoLZ3lVtBaGMbOkzihvsy",
+   "artist": "RAMAR",
+   "tieup": "アニメ『ゾイド -ZOIDS-』 OP"
+  },
+  {
+   "rank": 25,
+   "title": "愛 Just on my Love",
+   "url": "https://open.spotify.com/track/789byl1APhOdMnwt9BVaGr",
+   "artist": "シャ乱Q",
+   "tieup": "アニメ『魔術士オーフェン』 OP"
+  },
+  {
+   "rank": 26,
+   "title": "Proof of Myself",
+   "url": "https://open.spotify.com/track/0hkCPhc7IzsmOnwbOrZIRO",
+   "artist": "林原めぐみ",
+   "tieup": "アニメ『セイバーマリオネットJ to X』 OP"
+  },
+  {
+   "rank": 27,
+   "title": "JUSTICE 〜Future Mystery〜",
+   "url": "https://open.spotify.com/track/5AQJA3GAXECTQNhuegXGxC",
+   "artist": "高山美瑠 with TWO-MIX",
+   "tieup": "アニメ『金田一少年の事件簿』 OP"
+  },
+  {
+   "rank": 28,
+   "title": "Sink",
+   "url": "https://open.spotify.com/track/6fEQhhlItOX3uS0eDfpoO7",
+   "artist": "Plastic Tree",
+   "tieup": "アニメ『金田一少年の事件簿』 ED"
+  },
+  {
+   "rank": 29,
+   "title": "おどるポンポコリン",
+   "url": "https://open.spotify.com/track/4gCfLkI4jAntKMJ8e5LmfF",
+   "artist": "ManaKana・泉谷しげる",
+   "tieup": "アニメ『ちびまる子ちゃん』 OP ※1998〜1999年放送のManaKana・泉谷しげる版"
+  },
+  {
+   "rank": 30,
+   "title": "ドラえもんのうた",
+   "url": "https://open.spotify.com/track/49W84v791JUEFXRyav0ZHJ",
+   "artist": "山野さと子",
+   "tieup": "アニメ『ドラえもん』 OP"
+  }
+ ],
+ "games": [
+  {
+   "title": "ファイナルファンタジーVIII",
+   "meta": "年間2位・350.2万本",
+   "items": [
+    "[Eyes On Me](https://open.spotify.com/track/1YA6uqmNTwbOPaoacRHh9c)（主題歌、Spotify表記は植松伸夫名義）",
+    "[Liberi Fatali／植松伸夫](https://open.spotify.com/track/3lzCJbUf0MdzCZcqycUzUy)",
+    "[The Man with the Machine Gun／植松伸夫](https://open.spotify.com/track/4dDWXG1U5MA0DEvrcnNirN)"
+   ]
+  },
+  {
+   "title": "バイオハザード3 LAST ESCAPE",
+   "meta": "3位・133.9万本",
+   "items": [
+    "[Free From Fear（セーブ部屋）／カプコン・サウンドチーム](https://open.spotify.com/track/6SZakwDnj4tOBbICETl0tN)",
+    "[Nemesis' Theme](https://open.spotify.com/track/51wnlORnVdnBh6SQgvKoyA)"
+   ]
+  },
+  {
+   "title": "グランツーリスモ2",
+   "meta": "5位・114.6万本",
+   "items": [
+    "[Moon Over The Castle（オーケストラ版）／安藤まさひろ](https://open.spotify.com/track/7uqI5JC6vSawQDSfWU6IHv) ※ゲーム内原曲そのものではなくオーケストラ版",
+    "[My Favourite Game／The Cardigans](https://open.spotify.com/track/0Ui05Ov0s4PnRc4JI3Pilg) ※海外版オープニング曲"
+   ]
+  },
+  {
+   "title": "Dance Dance Revolution",
+   "meta": "6位・100.5万本",
+   "items": [
+    "[Butterfly／SMiLE.dk](https://open.spotify.com/track/3CisGh5CyKBDnGtjmsszSo)",
+    "[Boom Boom Dollars／King Kong & D'Jungle Girls](https://open.spotify.com/track/04ftl6Ym44kJPVnJVq7Wzq)"
+   ]
+  },
+  {
+   "title": "聖剣伝説 LEGEND OF MANA",
+   "meta": "13位・70.6万本",
+   "items": [
+    "[Song of Mana ～Opening Theme～／下村陽子](https://open.spotify.com/track/4u47Dvl23rSK9yVvuUbaTQ)",
+    "[ホームタウン ドミナ／下村陽子](https://open.spotify.com/track/3m59PrTdY6clZ1i9yulIqC)"
+   ]
+  },
+  {
+   "title": "ディノクライシス",
+   "meta": "14位・67.7万本",
+   "items": [
+    "[DINO CRISIS／カプコン・サウンドチーム](https://open.spotify.com/track/5AGh0cylL7LQa3peMp02Vc)"
+   ]
+  },
+  {
+   "title": "サガ フロンティア2",
+   "meta": "15位・67.5万本",
+   "items": [
+    "[Feldschlacht Ⅰ／浜渦正志](https://open.spotify.com/track/6qeNDkk0bfPwYeXBuQrVp0)",
+    "[Mißgestalt／浜渦正志](https://open.spotify.com/track/6npTHGbLFc0U7HnXRKoSp1)"
+   ]
+  },
+  {
+   "title": "クロノ・クロス",
+   "meta": "26位・56.5万本",
+   "items": [
+    "[CHRONO CROSS ～時の傷痕～／光田康典](https://open.spotify.com/track/7HMOlN5AJXuxoFrZMT3F01)",
+    "[RADICAL DREAMERS ～盗めない宝石～／光田康典](https://open.spotify.com/track/63zPt3MsiXX0Qqcf4ty30e)"
+   ]
+  },
+  {
+   "title": "エースコンバット3 エレクトロスフィア",
+   "meta": "35位・39.5万本",
+   "items": [
+    "[Linkage - 2024 Remastered／PROJECT ACES](https://open.spotify.com/track/7clBKHJ0v5zUY0GoxiStQU) ※2024年リマスター版"
+   ]
+  },
+  {
+   "title": "サルゲッチュ",
+   "meta": "54位・29.4万本",
+   "items": [
+    "[はじめてのゲッチュ／寺田創一](https://open.spotify.com/track/3JqWnB0IX6UiOnMyayPxys)",
+    "[テレビステーション／寺田創一](https://open.spotify.com/track/2fx7zfnMLl9DFekQjzOk00)"
+   ]
+  },
+  {
+   "title": "テイルズ オブ ファンタジア",
+   "meta": "PS版、59位・28.3万本",
+   "items": [
+    "[夢は終わらない～こぼれ落ちる時の雫～／岩男潤子](https://open.spotify.com/track/5ReY4sihec1JtOm9JZYdRU) ※PS版主題歌のよーみ版ではなく",
+    "岩男潤子版（別バージョン）"
+   ]
+  },
+  {
+   "title": "レジェンド オブ ドラグーン",
+   "meta": "60位・28.2万本",
+   "items": [
+    "[If You Still Believe -The Legend of Dragoon Main Theme-／SIEサウンドチーム](https://open.spotify.com/track/6CnXtlj2pjc0IA89yiUScv)"
+   ]
+  },
+  {
+   "title": "ソニックアドベンチャー",
+   "meta": "80位・20.9万本、1998年12月発売",
+   "items": [
+    "[Open Your Heart](https://open.spotify.com/track/2ckvwUJ5BONIAZXnB3t4Ao)",
+    "[It Doesn't Matter - ver.1](https://open.spotify.com/track/6Iwa5qLakmF0SXpwl5cB3K)"
+   ]
+  },
+  {
+   "title": "R4 -RIDGE RACER TYPE 4-",
+   "meta": "81位・20.2万本、1998年12月発売",
+   "items": [
+    "[RIDGE RACER -one more win-](https://open.spotify.com/track/66uSGhmVfjpFI8Gf672f7N)",
+    "[URBAN FRAGMENTS](https://open.spotify.com/track/3Pv8H4bCj65XzmdLI27j6I)"
+   ]
+  },
+  {
+   "title": "クロノ・トリガー",
+   "meta": "PS版、83位・20.0万本",
+   "items": [
+    "[クロノ･トリガー／SQUARE ENIX MUSIC](https://open.spotify.com/track/4G2rcPlPLaKI5ZSTA05bG2)",
+    "[風の憧憬／SQUARE ENIX MUSIC](https://open.spotify.com/track/5FRJEAMIv1bKEC6QFocGG0)"
+   ]
+  },
+  {
+   "title": "幻想水滸伝II",
+   "meta": "98位・16.0万本、1998年12月発売",
+   "items": [
+    "[回想／コナミ矩形波倶楽部](https://open.spotify.com/track/2i9zBMSSFh6BUUNqjPlsxO)",
+    "[オープニングBGM：序章/戦い/哀しみ/幻想水滸伝IIのテーマ／コナミ矩形波倶楽部](https://open.spotify.com/track/7BMeZcalJamhV4GFVx0HQN)"
+   ]
+  }
+ ],
+ "films": [
+  {
+   "title": "アルマゲドン",
+   "meta": "1位・83.5億円、日本公開1998年12月12日・集計1999年",
+   "items": [
+    "[I Don't Want To Miss A Thing - From \"Armageddon\" Soundtrack／エアロスミス](https://open.spotify.com/track/5qlJg0Wbj3sslxfwiaRNpq)（主題歌。Various Artists表記版やPop Mix版ではなく本人表記のサントラ版を採用）"
+   ]
+  },
+  {
+   "title": "スター・ウォーズ エピソード1/ファントム・メナス",
+   "meta": "2位・78.0億円",
+   "items": [
+    "[Duel of the Fates／ジョン・ウィリアムズ](https://open.spotify.com/track/0T2izlZrXzPhiJsjoL2ty2)（劇伴の代表曲。歌の主題歌はない）"
+   ]
+  },
+  {
+   "title": "マトリックス",
+   "meta": "3位・50.0億円",
+   "items": [
+    "[Wake Up／レイジ・アゲインスト・ザ・マシーン](https://open.spotify.com/track/2QiqwOVUctPRVggO9G1Zs5)（エンディング）",
+    "[Rock Is Dead [E]／マリリン・マンソン](https://open.spotify.com/track/4ukiv6Rp5N4tQZSBT9JRLo)（エンドクレジット）",
+    "[Spybreak! - Short One／Propellerheads](https://open.spotify.com/track/6AyXbkn4cwrErFIMbRBRDs)（挿入曲。サントラ収録のShort One版）"
+   ]
+  },
+  {
+   "title": "シックス・センス",
+   "meta": "4位・43.0億円",
+   "items": [
+    "[Malcolm Is Dead／ジェームズ・ニュートン・ハワード](https://open.spotify.com/track/1pplw1ugMEV9jKnZ7zPOr5)（劇伴。歌の主題歌はない）"
+   ]
+  },
+  {
+   "title": "リング2",
+   "meta": "6位・リング2／死国で21.0億円",
+   "items": [
+    "[氷のように微笑んで／今井美樹](https://open.spotify.com/track/1abC9D2Tc08uFvx2xUgpXe)（主題歌）"
+   ]
+  },
+  {
+   "title": "死国",
+   "meta": "6位・リング2／死国で21.0億円",
+   "items": [
+    "[ぼくは雨となり星となる／米良美一](https://open.spotify.com/track/4LV4IYlFYd7PlJO6ssqN1W)（主題曲）"
+   ]
+  },
+  {
+   "title": "鉄道員（ぽっぽや）",
+   "meta": "7位・20.5億円",
+   "items": [
+    "[鉄道員〜映画『鉄道員』主題歌〜／坂本美雨](https://open.spotify.com/track/4IZRv4JF5CIw0VXPytBINf)（主題歌。作詞・奥田民生、作曲・坂本龍一）"
+   ]
+  },
+  {
+   "title": "ドラえもん のび太の宇宙漂流記",
+   "meta": "8位・20.0億円",
+   "items": [
+    "[季節がいく時／SPEED](https://open.spotify.com/track/4STyGIa61Kpz51HaC4AdEP)（主題歌。Live版・Instrumental版とは別）"
+   ]
+  },
+  {
+   "title": "ハムナプトラ/失われた砂漠の都",
+   "meta": "9位・18.0億円",
+   "items": [
+    "[The Mummy／Jerry Goldsmith](https://open.spotify.com/track/6AYlTyHRLVMN0XO8Qjsb8P)（劇伴。歌の主題歌はない）"
+   ]
+  },
+  {
+   "title": "アイズ ワイド シャット",
+   "meta": "10位・17.5億円",
+   "items": [
+    "[Baby Did A Bad Bad Thing／Chris Isaak](https://open.spotify.com/track/5u0YUn3R2MlhANDisnY1tk)（挿入曲。予告編でも使われて知られた。Remastered 2025版・Live版とは別の通常版）"
+   ]
+  },
+  {
+   "title": "名探偵コナン 世紀末の魔術師",
+   "meta": "配給収入14.5億円",
+   "items": [
+    "[ONE／B'z](https://open.spotify.com/track/4nWtds0cKVjWcDv5yFbl1D)（主題歌）"
+   ]
+  },
+  {
+   "title": "ジョー・ブラックをよろしく",
+   "meta": "配給収入14.0億円",
+   "items": [
+    "[Somewhere Over The Rainbow/What A Wonderful World／Israel Kamakawiwo'ole](https://open.spotify.com/track/25U7raB3ZSszayTYClh4hF)（エンディング。リミックス版やVarious Artists表記版ではなく本人表記を採用）"
+   ]
+  },
+  {
+   "title": "バグズ・ライフ",
+   "meta": "配給収入11.5億円",
+   "items": [
+    "[The Time Of Your Life - From \"A Bug's Life\"/Score／ランディ・ニューマン](https://open.spotify.com/track/33GqT5sh9PQq8mnTPWUkco)（エンドクレジット曲。Various Artists表記版ではなく本人表記を採用）"
+   ]
+  },
+  {
+   "title": "ノッティングヒルの恋人",
+   "meta": "配給収入10.5億円",
+   "items": [
+    "[She／エルヴィス・コステロ](https://open.spotify.com/track/31Tp5iKrVUayn65qhg06nE)（主題歌）",
+    "[When You Say Nothing At All／Ronan Keating](https://open.spotify.com/track/0gcjc7Vt5xtcfmJgf6g2IO)（挿入歌。2020 VersionやVarious Artists表記版とは別の通常版）"
+   ]
+  },
+  {
+   "title": "クレヨンしんちゃん 爆発!温泉わくわく大決戦",
+   "meta": "配給収入5.0億円",
+   "items": [
+    "[いい湯だな／野原一家&温泉わくわく`99](https://open.spotify.com/track/1Nt1Oe4fca7wVn50MfKG83)（エンディング主題歌。Various Artists表記版ではなく本人表記を採用）"
+   ]
+  }
+ ],
+ "animeExcluded": [
+  "「おはよう。」Keno（『HUNTER×HUNTER』OP）: カバー・カラオケ・メロディ版のみで本人原曲を確認できず",
+  "「風のうた」本田美奈子.（『HUNTER×HUNTER』ED）: 本人原曲を確認できず",
+  "「I wish」前田愛（『デジモンアドベンチャー』ED）: 本人原曲を確認できず",
+  "「keep on」前田愛（『デジモンアドベンチャー』ED）: 本人原曲を確認できず",
+  "「天使のゆびきり」福田舞（『彼氏彼女の事情』OP）: 本人原曲を確認できず",
+  "「夢の中へ」榎本温子・鈴木千尋（『彼氏彼女の事情』ED）: 本人版を確認できず（井上陽水版・斉藤由貴版のみ）",
+  "「Still for your love」rumania montevideo（『名探偵コナン』ED）: カラオケ版のみ",
+  "「Free Magic」WAG（『名探偵コナン』ED）: 別人版のみで本人原曲を確認できず",
+  "「Dive Into Shine」Lastier（『神風怪盗ジャンヌ』OP）: 本人原曲を確認できず",
+  "「BRAVE」GRASS ARCADE（『金田一少年の事件簿』OP）: 本人原曲を確認できず",
+  "「知恵と勇気だ! メダロット」竹内順子（『メダロット』OP）: 本人原曲を確認できず",
+  "「時空を超えて」HΛL（『ブルージェンダー』OP）: 本人原曲を確認できず",
+  "「夢幻」松澤由美（『ベターマン』OP）: 本人原曲を確認できず（同名の別曲のみ）",
+  "「永遠という場所」森口博子（『コレクター・ユイ』OP）: 本人原曲を確認できず",
+  "「プリズム」BAISER（『ゴクドーくん漫遊記』OP）: 本人原曲を確認できず",
+  "「Last Kiss」種ともこ（『魔術士オーフェン』ED）: 本人原曲を確認できず",
+  "次点（原曲は聞けるが30曲の枠外）: ほかに「AURA」谷村新司（『∀ガンダム』ED）、「CENTURY COLOR」RAY-GUNS（『∀ガンダム』OP）、「FRUITS CANDY」こじまめぐみ（『カードキャプターさくら』ED）、「Honey」Chihiro（『カードキャプターさくら』ED）、「きっと明日は」しゅうさえこ（『おジャ魔女どれみ』ED）、「氷の上に立つように」小松未歩（『名探偵コナン』ED）、「コングラッチェ」CASCADE（『金田一少年の事件簿』ED）、「FRIENDS」米倉千尋（『仙界伝 封神演義』ED）、「MESSAGE #9」種ともこ（『ガサラキ』OP）、「BIG-O!」永井ルイ（『THE ビッグオー』OP、TV EDIT版）、「愛（忠誠心）」エクセル♡ガールズ（『エクセル・サーガ』OP）、「じゃがバタコーンさん」ManaKana（『ちびまる子ちゃん』ED）、「アンパンマンのマーチ」ドリーミング（『それいけ!アンパンマン』OP）も原曲が聞けることを確認済みだが、30曲の枠の都合で次点とした。"
+ ],
+ "gameExcluded": [
+  "ポケットモンスター 金・銀（年間1位・362.9万本）、ニンテンドウオールスター! 大乱闘スマッシュブラザーズ（4位・130.8万本）、ポケットモンスター 赤・緑・青・ピカチュウ（7位）、ポケモンピンボール（11位）、ポケモンスタジアム2（17位）、ドンキーコング64（29位）、ゼルダの伝説 時のオカリナ（45位）: 任天堂作品のため公式原曲は原則Spotifyになし",
+  "ドラゴンクエストモンスターズ テリーのワンダーランド（16位）、トルネコの大冒険2（24位）、ゲームボーイ ドラゴンクエストI・II（25位）: すぎやまこういちの公式原曲配信を確認できず（カバー・オルゴールのみ）",
+  "遊☆戯☆王デュエルモンスターズII（8位）、みんなのGOLF2（9位）、ダービースタリオン99（10位）、実況パワフルプロ野球 '99開幕版（12位）、どこでもいっしょ（20位）: 公式原曲配信を確認できず",
+  "ヴァルキリープロファイル（46位・31.2万本）: 桜庭統の公式サントラ配信を確認できず",
+  "SILENT HILL（55位・29.3万本）: 1作目の公式サントラ配信を確認できず（「Theme of Laura」は2作目の曲なので入れていない）",
+  "ペルソナ2 罪（62位）、パラサイト・イヴ2（75位）、ワイルドアームズ セカンドイグニッション（61位）: 公式原曲配信を確認できず"
+ ],
+ "filmExcluded": [
+  "**劇場版ポケットモンスター 幻のポケモン ルギア爆誕**（5位・35.0億円）: オープニングテーマ松本梨香「ライバル!」は [ライバル！／ヴァリアス・アーティスト](https://open.spotify.com/track/4QIRScwmDkjDluGzotsJmx) のみ確認でき、表記から松本梨香本人か確定できないため不確か。カラオケ・オルゴール版は除外した。",
+  "**ターザン**（日本公開1999年12月18日、日本興行収入28億円・集計は2000年）: 主題歌フィル・コリンズ「You'll Be in My Heart」は [You'll Be In My Heart - From \"Tarzan\"/Soundtrack Version／ディズニー](https://open.spotify.com/track/1fTDYdx5zYfWJSX0JlKO8o) やVarious Artists表記版のみ確認でき、表記からフィル・コリンズ本人か確定できないため不確か。日本語吹き替え版の坂本昌行（Marsa Sakamoto）版も本人表記では確認できなかった。",
+  "劇場版ポケットモンスター 幻のポケモン ルギア爆誕: エンディング主題歌 安室奈美恵「toi et moi」の本人音源は確認できなかった（カラオケ・カバー系のみ）。オープニング「ライバル!」も上記のとおりVarious Artists表記のみで不確か。",
+  "マトリックス: Rob Dougan「Clubbed to Death」の本人音源は確認できなかった（ピアノカバー等のみ）。同作は上記3曲で代表させた。",
+  "ターザン: 上記のとおりフィル・コリンズ本人表記・坂本昌行本人表記のいずれも確認できなかった。",
+  "ゴジラ2000 ミレニアム（日本公開1999年12月11日、興行収入16.5億円・集計は2000年）: 音楽・服部隆之の本作劇伴は確認できなかった。伊福部昭のゴジラテーマは旧作の録音であり本作の音源ではないため、代わりには入れていない。"
+ ],
+ "notes": {
+  "chart": "順位はオリコン公式の年間チャート（集計期間1998年11月23日〜1999年11月21日）基準。宇多田ヒカルの3曲は8cm盤と12cm盤が別々にランクインしているため両方載せ、プレイリストには1回だけ入れています（86件・重複を除くと83曲）。3位『A』は代表曲「monochrome」を載せています。",
+  "game": "年間売上は1999年集計（1998年12月28日〜1999年12月26日）基準。公式原曲が聞ける作品を掲載。",
+  "anime": "その年に放送されていたテレビアニメのオープニング／エンディング主題歌から、作品の人気・曲の知名度で選んだ30曲。1998年開始で1999年も放送中だった作品を含む。映画主題歌は除く。順番は順位ではありません。",
+  "film": "興行成績は1999年の配給収入基準。配給収入10億円台の作品と、人気アニメ映画『クレヨンしんちゃん 爆発!温泉わくわく大決戦』を含む。『アルマゲドン』は1998年12月公開・1999年集計1位のため1998年にも掲載。"
+ },
+ "sources": [
+  "年間TOP100: https://www.generasia.com/wiki/1999_Oricon_Top_100_Singles （オリコン公式年間データの転載、集計期間1998年11月23日〜1999年11月21日）",
+  "1999年ゲーム年間売上: https://www.gamesdata.info/soft-1999.html",
+  "1999年の映画（配給収入）: https://ja.wikipedia.org/wiki/1999%E5%B9%B4%E3%81%AE%E6%98%A0%E7%94%BB ほか",
+  "Spotify配信有無は接続アカウントで各曲を検索し、再生可能表示を確認（2026-12-17）"
+ ]
+}
+};
+
+      var state = { year: "1995", query: "", cat: "all", tieup: "all" };
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      // markdown-lite: [text](url), **bold**, bare URLs
+      function md(s) {
+        var out = esc(s);
+        out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+          '<a href="$2" target="_blank" rel="noopener">$1</a>');
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/(^|[\s:：])(https?:\/\/[^\s<）)]+)/g,
+          '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+        return out;
+      }
+
+      function norm(s) {
+        return String(s).normalize("NFKC").toLowerCase()
+          .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+          .replace(/[\s　・･]/g, "");
+      }
+      function matches(query, text) {
+        if (!query) return true;
+        return norm(text).indexOf(norm(query)) !== -1;
+      }
+
+      function tieupKind(t) {
+        if (/ノンタイアップ|タイアップなし/.test(t)) return "ノンタイアップ";
+        if (t.indexOf("アニメ") !== -1) return "アニメ";
+        if (t.indexOf("映画") !== -1) return "映画";
+        if (t.indexOf("ドラマ") !== -1) return "ドラマ";
+        if (/(^|[^A-Z])C[MF]([^A-Z]|$)/.test(t)) return "CM";
+        return "その他";
+      }
+
+      var playDot = '<span class="play-dot" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 1.5v7L8.5 5z" fill="#fff"/></svg></span>';
+
+      function songRow(s, plainRank) {
+        var kind = tieupKind(s.tieup);
+        return '<div class="song' + (!plainRank && s.rank <= 3 ? " top" : "") + '">' +
+          '<div class="rank">' + esc(s.rankLabel || s.rank) + '</div>' +
+          '<div class="song-main">' +
+            '<a class="song-title" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + playDot + esc(s.title.trim()) + '</a>' +
+            '<div class="artist">' + esc(s.artist) + '</div>' +
+          '</div>' +
+          '<div class="tieup"><span class="tag' + (kind === "ノンタイアップ" ? " none" : "") + '">' + kind + '</span>' + esc(s.tieup) + '</div>' +
+        '</div>';
+      }
+
+      function cardSection(title, countLabel, note, cards, excluded, excludedTitle) {
+        if (!cards.length && !excluded.length) return "";
+        var html = '<section><div class="sec-head"><h2>' + title + '</h2>' +
+          '<span class="sec-count">' + countLabel + '</span></div>';
+        if (note) html += '<p class="sec-note">' + esc(note) + '</p>';
+        if (cards.length) {
+          html += '<div class="cards">' + cards.map(function (c) {
+            return '<article class="card"><h3>' + esc(c.title) + '</h3>' +
+              (c.meta ? '<p class="meta">' + esc(c.meta) + '</p>' : "") +
+              '<ul>' + c.items.map(function (i) { return "<li>" + md(i) + "</li>"; }).join("") + "</ul></article>";
+          }).join("") + "</div>";
+        }
+        if (excluded.length) {
+          html += '<details class="excluded"><summary>' + excludedTitle + "（" + excluded.length + '件）</summary><ul>' +
+            excluded.map(function (e) { return "<li>" + md(e) + "</li>"; }).join("") + "</ul></details>";
+        }
+        return html + "</section>";
+      }
+
+      function render() {
+        var d = DATA[state.year];
+        document.body.setAttribute("data-year", state.year);
+        document.querySelectorAll("[data-year-btn]").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-year-btn") === state.year));
+        });
+
+        var chartSongCount = d.songs.filter(function (s) { return !s.supplement; }).length;
+        document.getElementById("heroYear").innerHTML = state.year + "<small>年</small>";
+        document.getElementById("heroSub").innerHTML =
+          "オリコン年間シングルTOP100のうち、Spotifyで<strong>本人の原曲が聞ける" + chartSongCount + "曲</strong>に、" +
+          "その年に放送されていたアニメの主題歌" + d.anime.length + "曲と、かなり売れたゲーム・ヒット映画の有名曲を加えたリストです。タイアップ（何でかかっていたか）も横に付けています。";
+        document.getElementById("stats").innerHTML =
+          '<span class="stat"><b>' + chartSongCount + "</b>曲 / 年間TOP100</span>" +
+          '<span class="stat">聞けなかった曲 <b>' + d.unavailable.length + "</b>曲</span>" +
+          '<span class="stat">アニメ <b>' + d.anime.length + "</b>曲</span>" +
+          '<span class="stat">ゲーム <b>' + d.games.length + "</b>作品</span>" +
+          '<span class="stat">映画 <b>' + d.films.length + "</b>作品</span>" +
+          '<span class="stat">確認日 ' + (d.checkedDate || "2026年12月16日") + '</span>';
+        var cta = document.getElementById("playlistCta");
+        cta.href = d.playlist;
+        document.getElementById("playlistLabel").textContent =
+          "Spotify「" + state.year + "年」プレイリスト（" + (d.playlistCount || d.songs.length) + "曲）";
+
+        var q = state.query.trim();
+        var filtering = q !== "" || state.cat !== "all" || state.tieup !== "all";
+
+        var songs = d.songs.filter(function (s) {
+          return matches(q, s.title + " " + s.artist + " " + s.tieup + " " + s.rank + "位") &&
+            (state.tieup === "all" || tieupKind(s.tieup) === state.tieup);
+        });
+        var unavail = d.unavailable.filter(function (u) {
+          return matches(q, u.rank + "位 " + u.text);
+        });
+        var anime = d.anime.filter(function (s) {
+          return matches(q, s.title + " " + s.artist + " " + s.tieup) &&
+            (state.tieup === "all" || state.tieup === "アニメ");
+        });
+        var animeExcl = (state.tieup === "all" || state.tieup === "アニメ")
+          ? (q ? d.animeExcluded.filter(function (e) { return matches(q, e); }) : d.animeExcluded)
+          : [];
+        function filterCards(cards) {
+          return cards.filter(function (c) {
+            return matches(q, c.title + " " + c.meta + " " + c.items.join(" "));
+          });
+        }
+        var games = filterCards(d.games);
+        var films = filterCards(d.films);
+        var gameExcl = q ? d.gameExcluded.filter(function (e) { return matches(q, e); }) : d.gameExcluded;
+        var filmExcl = q ? d.filmExcluded.filter(function (e) { return matches(q, e); }) : d.filmExcluded;
+
+        var show = function (cat) { return state.cat === "all" || state.cat === cat; };
+        var html = "";
+        var shown = 0;
+
+        if (show("songs") && songs.length) {
+          shown += songs.length;
+          html += '<section><div class="sec-head"><h2>普通の曲</h2>' +
+            '<span class="sec-count">' + songs.length + "曲</span></div>" +
+            '<p class="sec-note">オリコン年間シングルTOP100から、Spotifyで本人の原曲が聞ける曲。' +
+            esc(d.notes.chart.replace("カバー・カラオケ・着メロ音源しか確認できませんでした。", "")) + "</p>" +
+            '<div class="song-list">' + songs.map(songRow).join("") + "</div></section>";
+        }
+        if (show("unavailable") && unavail.length) {
+          shown += unavail.length;
+          html += '<section><div class="sec-head"><h2>聞けなかった曲</h2>' +
+            '<span class="sec-count">' + unavail.length + "曲</span></div>" +
+            '<p class="sec-note">年間TOP100に入っていたものの、Spotifyで本人の原曲が確認できなかった曲（カバー・カラオケ・着メロ音源のみ等）。</p>' +
+            '<div class="unavail-list">' + unavail.map(function (u) {
+              return '<div class="unavail"><div class="rank">' + u.rank + "</div><div>" + md(u.text) + "</div></div>";
+            }).join("") + "</div></section>";
+        }
+        if (show("anime") && (anime.length || animeExcl.length)) {
+          shown += anime.length;
+          html += '<section><div class="sec-head"><h2>アニメ曲</h2>' +
+            '<span class="sec-count">' + anime.length + "曲</span></div>" +
+            '<p class="sec-note">' + esc(d.notes.anime) + "</p>";
+          if (anime.length) {
+            html += '<div class="song-list">' + anime.map(function (s) { return songRow(s, true); }).join("") + "</div>";
+          }
+          if (animeExcl.length) {
+            html += '<details class="excluded"><summary>除外した代表曲・枠外の曲（' + animeExcl.length + '件）</summary><ul>' +
+              animeExcl.map(function (e) { return "<li>" + md(e) + "</li>"; }).join("") + "</ul></details>";
+          }
+          html += "</section>";
+        }
+        if (show("games")) {
+          shown += games.length;
+          html += cardSection("ゲーム曲", games.length + "作品", d.notes.game, games, gameExcl, "Spotifyで原曲が聞けない代表作");
+        }
+        if (show("films")) {
+          shown += films.length;
+          html += cardSection("映画曲", films.length + "作品", d.notes.film, films, filmExcl, "聞けない／断定できないもの");
+        }
+
+        if (!html) {
+          html = '<div class="empty">条件に合う曲が見つかりませんでした。<br>' +
+            '<button type="button" id="resetBtn">検索・絞り込みをリセット</button></div>';
+        }
+        document.getElementById("main").innerHTML = html;
+        var reset = document.getElementById("resetBtn");
+        if (reset) reset.addEventListener("click", resetFilters);
+
+        document.getElementById("resultLine").textContent = filtering
+          ? state.year + "年：" + shown + "件を表示中" + (q ? "（「" + q + "」で検索）" : "")
+          : "";
+
+        document.getElementById("footer").innerHTML =
+          "<h2>出典（" + state.year + "年）</h2><ul>" +
+          d.sources.concat([
+            "アニメ主題歌" + d.anime.length + "曲：その年に放送されていたテレビアニメのOP/EDから、作品の人気・曲の知名度で選出。Spotify配信有無は接続アカウントで各曲を検索し、本人原曲（サントラ収録版含む）の再生可能表示を確認（" + (d.checkedDateShort || "2026-12-16") + "）"
+          ]).map(function (s) {
+            return "<li>" + md(s.replace(/^出典[:：]\s*/, "")) + "</li>";
+          }).join("") + "</ul>";
+      }
+
+      function resetFilters() {
+        state.query = ""; state.cat = "all"; state.tieup = "all";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("searchBox").classList.remove("has-text");
+        document.getElementById("tieupSelect").value = "all";
+        document.querySelectorAll("#categoryChips .chip").forEach(function (c) {
+          c.setAttribute("aria-pressed", String(c.getAttribute("data-cat") === "all"));
+        });
+        render();
+      }
+
+      document.querySelectorAll("[data-year-btn]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.year = b.getAttribute("data-year-btn");
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+      var input = document.getElementById("searchInput");
+      input.addEventListener("input", function () {
+        state.query = input.value;
+        document.getElementById("searchBox").classList.toggle("has-text", input.value !== "");
+        render();
+      });
+      document.getElementById("searchClear").addEventListener("click", function () {
+        input.value = ""; state.query = "";
+        document.getElementById("searchBox").classList.remove("has-text");
+        render(); input.focus();
+      });
+      document.querySelectorAll("#categoryChips .chip").forEach(function (c) {
+        c.addEventListener("click", function () {
+          state.cat = c.getAttribute("data-cat");
+          document.querySelectorAll("#categoryChips .chip").forEach(function (x) {
+            x.setAttribute("aria-pressed", String(x === c));
+          });
+          render();
+        });
+      });
+      document.getElementById("tieupSelect").addEventListener("change", function (e) {
+        state.tieup = e.target.value;
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

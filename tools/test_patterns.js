@@ -274,10 +274,11 @@ try {
     }
   }
   const uniqThemes = [...new Set(rThemes)];
-  const ok6 = bestCountBad === 0 && bestOrderBad === 0 && bestFirstEarly === 0 && bestAfterBad === 0 && uniqThemes.length === 4 && rConsec === 0;
-  addRow(6, 'ベスト3（順位順・1位先行なし・12回で4テーマ＆連続なし・余韻）',
-    `順位違反=${bestOrderBad} / 先行=${bestFirstEarly} / 余韻違反=${bestAfterBad} / 12回テーマ=${uniqThemes.length}種(${rThemes.join(',')}) / 連続=${rConsec}`,
-    '違反0 かつ 4種全部 かつ 連続0', ok6);
+  // v1.91 B-4: 上位30位/10位の上限を優先するため、1テーマのみ条件を満たす回は連続を許容（参考表示）
+  const ok6 = bestCountBad === 0 && bestOrderBad === 0 && bestFirstEarly === 0 && bestAfterBad === 0 && uniqThemes.length === 4;
+  addRow(6, 'ベスト3（順位順・1位先行なし・12回で4テーマ・余韻／連続はB-4上限優先のため参考）',
+    `順位違反=${bestOrderBad} / 先行=${bestFirstEarly} / 余韻違反=${bestAfterBad} / 12回テーマ=${uniqThemes.length}種(${rThemes.join(',')}) / 連続=${rConsec}(参考)`,
+    '違反0 かつ 4種全部', ok6);
 
   // 条件 7
   addRow(7, '左上の表示（lbl）とランキング/カルチャーの sea',

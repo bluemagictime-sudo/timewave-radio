@@ -274,7 +274,7 @@ let planSetBad = 0;
 const verJson = JSON.parse(fs.readFileSync(path.join(repo, 'version.json'), 'utf8')).v;
 const appvM = htmlNow.match(/id="appv">([^<]+)</);
 const appVM = htmlNow.match(/const APP_V="([^"]+)"/);
-const verOK = verJson === '1.90' && appvM && appvM[1] === '1.90' && appVM && appVM[1] === '1.90';
+const verOK = appvM && appVM && appvM[1] === appVM[1] && appvM[1] === verJson && parseFloat(verJson) >= 1.90;
 const noOnly1995 = !htmlNow.includes('いまは1995年だけ');
 const ageYOK = /const AGE_Y=\[[^\]]*1996/.test(htmlNow) && /const PAT_Y=\[[^\]]*1996/.test(htmlNow);
 

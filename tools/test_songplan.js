@@ -127,7 +127,7 @@ try {
     const all24 = new Set();
     for (const p of ORDER) {
       if (!Array.isArray(r24[p]) || r24[p].length !== SLOTS[p].length) sets24Ok = false;
-      stage5Total += (r24.stage[p][4] || 0);
+      stage5Total += (r24.stage[p][5] || 0);
       r24[p].forEach(t => { all24.add(t); plays24[t] = (plays24[t] || 0) + 1; });
     }
     prev24 = [...all24];

@@ -88,6 +88,9 @@ async function main() {
     const ltr = path.join(repo, 'materials', 'voice-trip', 'lines.json');
     if (fs.existsSync(ltr)) for (const x of JSON.parse(fs.readFileSync(ltr, 'utf8'))) if (x.to === 'common') { matById[x.id] = x.text; addN++; }
     if (fs.existsSync(lcm)) for (const [id, x] of Object.entries(JSON.parse(fs.readFileSync(lcm, 'utf8')))) { matById[id] = x.text; addN++; }
+    // v1.85：v1.85 で増えた汎用の4文（materials/voice-v185/lines.json の to=common）も見出しの元にする
+    const lv185 = path.join(repo, 'materials', 'voice-v185', 'lines.json');
+    if (fs.existsSync(lv185)) for (const x of JSON.parse(fs.readFileSync(lv185, 'utf8'))) if (x.to === 'common') { matById[x.id] = x.text; addN++; }
     const wantN = 625 + addN;
     let keyMismatch = 0;
     for (const [k, id] of Object.entries(cmap)) {

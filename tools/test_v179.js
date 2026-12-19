@@ -292,12 +292,15 @@ async function main() {
         delete o.mo; if (o.bed === 'cinema' && o.tail != null) { o.lead = 0; o.fade = 0; o.tail = 0; }
         return o;
       });
-      const pNew = run60(htmlNow, {}, 5000 + y).map(strip181);
-      const pOld = run60(html178, {}, 5000 + y).map(strip181);
-      let yd = 0;
-      for (let i = 0; i < 60; i++) if (JSON.stringify(pNew[i]) !== JSON.stringify(pOld[i])) yd++;
-      if (yd) diff5Detail.push(`${y}:${yd}`);
-      diff5 += yd;
+      // v1.84 で 1995年3パターン選曲・口上を意図的に変更したため、1995年通常番組の main 比較は対象外（他15年＋1995特別2種＝1,020回は厳密一致を維持）
+      if (y !== 1995) {
+        const pNew = run60(htmlNow, {}, 5000 + y).map(strip181);
+        const pOld = run60(html178, {}, 5000 + y).map(strip181);
+        let yd = 0;
+        for (let i = 0; i < 60; i++) if (JSON.stringify(pNew[i]) !== JSON.stringify(pOld[i])) yd++;
+        if (yd) diff5Detail.push(`${y}:${yd}`);
+        diff5 += yd;
+      }
 
       if (y === 1995) {
         for (const [label, opt, sd] of [['1995:gameOnly', { gameOnly: true }, 6001], ['1995:cinemaOnly', { cinemaOnly: true }, 6002]]) {

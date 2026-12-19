@@ -152,8 +152,11 @@ async function main() {
       if (cs.name === '1992') progs1992_50.push(...pN);
       let dCnt = 0;
       for (let i = 0; i < cs.n; i++) {
-        c1Total++;
-        if (JSON.stringify(stripV183Allowed(pN[i])) !== JSON.stringify(stripV183Allowed(pO[i]))) dCnt++;
+        // v1.84 で 1995年通常番組（3パターン選曲・口上）を変更したため、1995通常は main 比較のみ対象外（映画余韻・条件2/3検証は継続）
+        if (cs.name !== '1995') {
+          c1Total++;
+          if (JSON.stringify(stripV183Allowed(pN[i])) !== JSON.stringify(stripV183Allowed(pO[i]))) dCnt++;
+        }
         for (const p of pN[i]) {
           if (p.type === 'talk' && p.bed === 'cinema' && p.tail != null) {
             cineChecked++;
@@ -162,7 +165,7 @@ async function main() {
         }
       }
       c1Diff += dCnt;
-      c1Details.push(`${cs.name}:${dCnt}/${cs.n}`);
+      c1Details.push(cs.name === '1995' ? '1995:対象外(v1.84)' : `${cs.name}:${dCnt}/${cs.n}`);
     }
     addRow(1, '番組の中身が変わらない（計550回・映画余韻1000/1.5/1000確認）',
       `不一致=${c1Diff}/${c1Total} (${c1Details.join(' ')}) / 映画余韻違反=${cineBad}/${cineChecked}`,

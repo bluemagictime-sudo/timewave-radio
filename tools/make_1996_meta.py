@@ -10,7 +10,8 @@ ms = {}
 for x in sel:
     if x['sec'] != 'normal': continue
     tie = x['tie']; hastie = not any(w in tie for w in ('ノンタイアップ', '確認できず'))
-    if x.get('season'): pat = ['season']            # 季節の印の曲は春夏秋冬の番組だけ
+    if x.get('season') and x['n'] <= 10: pat = ['season', 'ranking']  # v1.90 B-6 季節の印でも年間10位以内（DEPARTURES・チェリー）はランキングの番組にも
+    elif x.get('season'): pat = ['season']            # 季節の印の曲は春夏秋冬の番組だけ
     elif x.get('kind') == 'ロングヒット': pat = ['ranking']  # 空も飛べるはず（1994年発売・年間6位）
     else: pat = ['season', 'ranking'] + (['culture'] if hastie else [])
     d = {"rank": x['n'], "tie": tie, "pat": pat}

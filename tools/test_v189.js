@@ -62,7 +62,10 @@ try {
   const env1 = makeEnv(repo, { html: htmlNow });
   const d95NoPrevVo = JSON.parse(JSON.stringify(d1995));
   d95NoPrevVo.voice = v1995;
-  d95NoPrevVo.vset = env1.api.makeVset(v1995, vcom);
+  // 声なしの形：DJ の一言3文（g8_001〜003、2026-12-19 に共通の目録へ入った）を目録の写しから外す
+  const vcomNo = JSON.parse(JSON.stringify(vcom));
+  for (const l of [...env1.api.PREV_Y2, ...env1.api.PREV_Y3]) delete vcomNo.map[env1.api.yomi(l).trim()];
+  d95NoPrevVo.vset = env1.api.makeVset(v1995, vcomNo);
   env1.store.clear();
   env1.api.st.pat = 'auto';
   env1.api.st.age = '';

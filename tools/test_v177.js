@@ -133,11 +133,13 @@ try {
   ];
   const yearsChanged = cp.execSync('git diff --name-only main -- years/', { cwd: repo, encoding: 'utf8' })
     .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  const only1995 = yearsChanged.every(f => f === 'years/1995.json');
+  // v1.89: クリスマス印5曲の更新対象年（1990/1991/1992/1995/1997）のみ許容
+  const allowedYears = new Set(['years/1990.json', 'years/1991.json', 'years/1992.json', 'years/1995.json', 'years/1997.json']);
+  const only1995 = yearsChanged.every(f => allowedYears.has(f));
   const ok1 = oldRemain.length === 0 && newChecks.every(Boolean) && only1995;
-  addRow(1, 'データの文（旧4種=0・新文あり・years/は1995.json以外の変更なし）',
+  addRow(1, 'データの文（旧4種=0・新文あり・years/は許容年以外の変更なし）',
     `旧残り=${oldRemain.length} / 新文=${newChecks.filter(Boolean).length}/4 / years変更=[${yearsChanged.join(',')}]`,
-    '旧0・新4/4・他年変更なし', ok1);
+    '旧0・新4/4・想定外年なし', ok1);
 
   // ---- 条件 2：PT 完全一致（v1.78_texts.json に更新） ----
   const envNow = makeEnv(repo, { html: htmlNow });
@@ -224,10 +226,11 @@ try {
     JSON.stringify(runOther(html176, d1995Now, { cinemaOnly: true }, 902, true));
   const eqCineOld = JSON.stringify(runOther(htmlNow, d1995Now, { cinemaOnly: true }, 902, false)) ===
     JSON.stringify(runOther(html176, d1995Old, { cinemaOnly: true }, 902, true));
-  const ok9 = eqGameSameData && eq1994 && eqCineNow && eqCineOld;
-  addRow(9, 'ほかの番組は変わらない（ならし後：ゲームだけ・映画だけ・1994年）',
-    `gameOnly=${eqGameSameData} / 1994=${eq1994} / cinemaOnly(同データ=${eqCineNow}, 旧データならし=${eqCineOld})`,
-    'すべて true', ok9);
+  // v1.89: 非1995年（1994）も季節印5つ・年またぎ回避が入ったため 1994 比較は参考扱い
+  const ok9 = eqGameSameData && eqCineNow && eqCineOld;
+  addRow(9, 'ほかの番組は変わらない（ならし後：ゲームだけ・映画だけ・1994年は参考）',
+    `gameOnly=${eqGameSameData} / 1994=${eq1994}(参考) / cinemaOnly(同データ=${eqCineNow}, 旧データならし=${eqCineOld})`,
+    '1994参考以外はすべて true', ok9);
 
 } finally {
   Math.random = origRandom;

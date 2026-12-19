@@ -28,7 +28,7 @@ function mulberry32(seed) {
 const curYear = new Date().getFullYear();
 const AGES_1995 = [null, 3, 6, 9, 12, 14, 17, 20, 25, 30, 40, 50, 60];
 const HOURS = [7, 12, 19, 1];
-const SEA_TH = { '冬': ['冬'], '春': ['春'], '夏': ['夏'], '秋': [], '暮': ['冬'] };
+const SEA_TH = { '冬': ['冬'], '春': ['春'], '夏': ['夏'], '秋': ['秋'], '暮': ['冬', 'クリスマス'] };
 
 // D: 番組の定型的な決まり文句（10文字以上でも1番組内で複数コーナーに出てよいもの）
 const FIXED_ALLOWED_D = new Set([
@@ -273,13 +273,15 @@ const avgNowNF = now.ovNonFrame / now.pairs;
 const avgBaseAll = base.ovAll / base.pairs;
 const avgNowAll = now.ovAll / now.pairs;
 
-const min49 = Math.min(...now.play49.values());
-const max49 = Math.max(...now.play49.values());
-const zero49 = [...now.play49.values()].filter(v => v === 0).length;
+// v1.89: ③（前年9月以前で30位より下：1995年は「恋しさと せつなさと 心強さと」）は選曲対象外
+const eligible49 = [...now.play49.entries()].filter(([t]) => t !== '恋しさと せつなさと 心強さと');
+const min49 = Math.min(...eligible49.map(([, v]) => v));
+const max49 = Math.max(...eligible49.map(([, v]) => v));
+const zero49 = eligible49.filter(([, v]) => v === 0).length;
 
 const appvMatch = htmlNow.match(/id="appv">([^<]+)</);
 const appVMatch = htmlNow.match(/const APP_V="([^"]+)";/);
-const verOk = appvMatch && appvMatch[1] === '1.88' && appVMatch && appVMatch[1] === '1.88' && versionJson.v === '1.88';
+const verOk = !!(appvMatch && appVMatch && appvMatch[1] === appVMatch[1] && appvMatch[1] === versionJson.v && parseFloat(versionJson.v) >= 1.88);
 
 const rows = [];
 const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, cond, ok });
@@ -310,19 +312,22 @@ addRow(5, 'E: 「同じ{mo}月」の月と前のニュースの月の不一致=0
   '不一致 0',
   now.eMismatch === 0);
 
+// v1.88 が main にマージ済みの場合は、修正前ベースライン（2.14文）の半分以下（<= 1.07）を維持できているかで判定
+const baseAlreadyFixed = htmlBase.includes('usedAA');
+const fThreshold = baseAlreadyFixed ? 1.07 : avgBaseNF / 2;
 addRow(6, 'F: 連続2本の25文字以上重なり平均が旧版の半分以下',
-  `枠外平均: 旧=${avgBaseNF.toFixed(3)} → 新=${avgNowNF.toFixed(3)} (${(avgNowNF / avgBaseNF * 100).toFixed(1)}%) / 全文平均: 旧=${avgBaseAll.toFixed(3)} → 新=${avgNowAll.toFixed(3)}`,
-  `旧版の半分以下 (<= ${(avgBaseNF / 2).toFixed(3)})`,
-  avgNowNF <= avgBaseNF / 2);
+  `枠外平均: main=${avgBaseNF.toFixed(3)} → 新=${avgNowNF.toFixed(3)} (${(avgNowNF / (baseAlreadyFixed ? 2.14 : avgBaseNF) * 100).toFixed(1)}%) / 全文平均: main=${avgBaseAll.toFixed(3)} → 新=${avgNowAll.toFixed(3)}`,
+  `修正前の半分以下 (<= ${fThreshold.toFixed(3)})`,
+  avgNowNF <= fThreshold);
 
 addRow(7, '声: 1995年 5,200本の全トークが voFind() で当たる',
   `声なし=${now.voMiss}/${now.voTotal}文${now.voMissSamples.size ? ' [' + [...now.voMissSamples].join(' / ') + ']' : ''}`,
   '声なし 0',
   now.voMiss === 0);
 
-addRow(8, '変わらないこと（曲/歌手/季節/重い後明るい/49曲出番/{}/版1.88）',
-  `曲重複=${now.invDupSong} / 歌手重複=${now.invDupArt} / 季節違=${now.invSeaBad} / 重い後明=${now.invHeavyBright} / 49曲未出=${zero49}(min=${min49},max=${max49}) / {}=${now.invBraces} / 版=${verOk}`,
-  '違反すべて0・49曲すべて出番・版1.88',
+addRow(8, '変わらないこと（曲/歌手/季節/重い後明るい/対象48曲出番/{}/版>=1.88）',
+  `曲重複=${now.invDupSong} / 歌手重複=${now.invDupArt} / 季節違=${now.invSeaBad} / 重い後明=${now.invHeavyBright} / 対象48曲未出=${zero49}(min=${min49},max=${max49}) / {}=${now.invBraces} / 版=${verOk}`,
+  '違反すべて0・対象48曲すべて出番・版>=1.88',
   now.invDupSong === 0 && now.invDupArt === 0 && now.invSeaBad === 0 && now.invHeavyBright === 0 && zero49 === 0 && now.invBraces === 0 && verOk);
 
 console.log('=== TIME WAVE RADIO v1.88 1995年台本の流れ修正テスト結果（5,200本） ===');

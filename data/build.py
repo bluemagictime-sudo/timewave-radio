@@ -94,7 +94,7 @@ def add_meta(y,o):
     ms=json.load(open(p,encoding='utf-8'))['songs']
     have={s[0] for s in o['songs']}
     miss=[t for t in ms if t not in have];assert not miss,(y,'meta',miss)
-    o['meta']={t:{"r":v["rank"],"tie":v["tie"],"pat":v["pat"]} for t,v in ms.items()}
+    o['meta']={t:({"r":v["rank"],"tie":v["tie"],"pat":v["pat"],"rel":v["rel"]} if v.get("rel") else {"r":v["rank"],"tie":v["tie"],"pat":v["pat"]}) for t,v in ms.items()}
 def add_fm(y,o):
     '''FMらしい台本（data/fm1995.py など）：話題の締め・つなぎ、曲フリ、お便りの受け止めを years/年.json に入れる'''
     if y not in FM: return

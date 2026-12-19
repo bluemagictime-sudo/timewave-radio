@@ -102,7 +102,9 @@ try {
   const pureOk = store.size === 0;
   const seaExactPct = seaExact / seaTotal * 100;
   const carryAvg = carryTotal / N;
-  const shares = songs1995.map(s => [s[0], (inSet[s[0]] || 0) / N * 100]).sort((a, b) => b[1] - a[1]);
+  // v1.89: ③（前年9月以前で30位より下：1995年は「恋しさと せつなさと 心強さと」）は対象外
+  const eligible1995 = songs1995.filter(s => !(d1995.meta[s[0]] && d1995.meta[s[0]].rel && s[0] === '恋しさと せつなさと 心強さと'));
+  const shares = eligible1995.map(s => [s[0], (inSet[s[0]] || 0) / N * 100]).sort((a, b) => b[1] - a[1]);
   const zeroSongs = shares.filter(x => x[1] === 0).length;
   const maxSong = shares[0];
   const minSong = shares[shares.length - 1];
@@ -112,7 +114,7 @@ try {
   addRow(3, 'カルチャー／ランキングの pat 一致漏れ', `culture ${badCulture} / ranking ${badRanking}`, 'どちらも 0', badCulture === 0 && badRanking === 0);
   addRow(4, '季節パターンの月ぴったり割合', `${seaExactPct.toFixed(1)}% (${seaExact}/${seaTotal})`, '80.0% 以上', seaExactPct >= 80);
   addRow(5, '前の組と同じ曲（平均）', `${carryAvg.toFixed(2)} 曲`, '6.00 曲以下', carryAvg <= 6);
-  addRow(6, '全49曲の出現と最大出現割合', `0回=${zeroSongs}曲 / 最大=${maxSong[1].toFixed(1)}% (${maxSong[0]}) / 最小=${minSong[1].toFixed(1)}%`, '0回=0曲 かつ 最大85%以下', zeroSongs === 0 && maxSong[1] <= 85);
+  addRow(6, `対象${eligible1995.length}曲の出現と最大出現割合（v1.89 ③30位外を除く）`, `0回=${zeroSongs}曲 / 最大=${maxSong[1].toFixed(1)}% (${maxSong[0]}) / 最小=${minSong[1].toFixed(1)}%`, '0回=0曲 かつ 最大85%以下', zeroSongs === 0 && maxSong[1] <= 85);
 
   // ---- テスト 7：24曲だけの仮の一覧で止まらずに組が作れ、段5が使われる ----
   const songs24 = songs1995.slice(0, 24);

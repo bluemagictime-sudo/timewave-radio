@@ -91,6 +91,9 @@ async function main() {
     // v1.85：v1.85 で増えた汎用の4文（materials/voice-v185/lines.json の to=common）も見出しの元にする
     const lv185 = path.join(repo, 'materials', 'voice-v185', 'lines.json');
     if (fs.existsSync(lv185)) for (const x of JSON.parse(fs.readFileSync(lv185, 'utf8'))) if (x.to === 'common') { matById[x.id] = x.text; addN++; }
+    // v1.89：年またぎの曲の前の DJ の一言3文（materials/voice-v189/lines.json の to=common）も見出しの元にする
+    const lv189 = path.join(repo, 'materials', 'voice-v189', 'lines.json');
+    if (fs.existsSync(lv189)) for (const x of JSON.parse(fs.readFileSync(lv189, 'utf8'))) if (x.to === 'common') { matById[x.id] = x.text; addN++; }
     const wantN = 625 + addN;
     let keyMismatch = 0;
     for (const [k, id] of Object.entries(cmap)) {

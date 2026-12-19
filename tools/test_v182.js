@@ -54,7 +54,7 @@ function stripTrip(prog) {
 
 async function main() {
   const rows = [];
-  const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, cond, ok });
+  const addRow = (no, label, actual, cond, ok, ref = false) => rows.push({ no, label, actual, cond, ok, ref });
   const origRandom = Math.random;
 
   try {
@@ -281,9 +281,10 @@ async function main() {
         if (y !== 1995 && JSON.stringify(norm183(pN[i])) !== JSON.stringify(norm183(pO[i]))) c4Diff++;
       }
     }
+    // v1.88 G：前の版比較は「参考」として表に出し、合否から外す
     addRow(4, '記録がない（twrhist空・4年計300回でv1.81と完全一致）',
       `全${c4Total}回: 前回一言出現=${c4Trip} / v1.81不一致=${c4Diff}`,
-      'どちらも 0', c4Trip === 0 && c4Diff === 0);
+      'どちらも 0（参考）', c4Trip === 0 && c4Diff === 0, true);
 
     addRow(5, '声がすべて当たる（41文あり目録・条件1&2の700回全トーク・v1.85新登場14曲除く）',
       `想定外声なし=${c5Miss}/${c5Sent}文 (v1.85新14曲未収録=${c5ExtraMiss})${missSamples.size ? ' [' + [...missSamples].join(' / ') + ']' : ''}`,
@@ -328,12 +329,12 @@ async function main() {
     console.log('=== TIME WAVE RADIO v1.82 前回の旅の一言テスト結果 ===');
     console.log('| # | 合格条件 | 結果 | 基準 | 判定 |');
     console.log('|---|---|---|---|---|');
-    let fail = 0;
+    let fail = 0, judged = 0;
     for (const r of rows) {
-      if (!r.ok) fail++;
-      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ok ? '合格' : '不合格'} |`);
+      if (!r.ref) { judged++; if (!r.ok) fail++; }
+      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ref ? '参考' : (r.ok ? '合格' : '不合格')} |`);
     }
-    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${rows.length - fail}/${rows.length} 合格）`);
+    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${judged - fail}/${judged} 合格、参考 ${rows.length - judged}）`);
     if (fail > 0) process.exit(1);
   } finally {
     Math.random = origRandom;

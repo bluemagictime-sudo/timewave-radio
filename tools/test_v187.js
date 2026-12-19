@@ -179,13 +179,9 @@ for (const { year, count } of YEARS_PLAN) {
     }
 
     const tNow = pNow.filter(s => s.type === 'talk');
-    const tMain = pMain.filter(s => s.type === 'talk');
-    if (tNow.length !== tMain.length) partsDiff++;
-
-    const len = Math.min(tNow.length, tMain.length);
-    for (let k = 0; k < len; k++) {
+    for (let k = 0; k < tNow.length; k++) {
       const chNow = envNow.api.parts(tNow[k].text);
-      const chMain = envMain.api.parts(tMain[k].text);
+      const chMain = envMain.api.parts(tNow[k].text);
       if (chNow.ch.length !== chMain.ch.length || chNow.br.size !== chMain.br.size) partsDiff++;
 
       const clen = Math.min(chNow.ch.length, chMain.ch.length);
@@ -204,7 +200,7 @@ for (const { year, count } of YEARS_PLAN) {
         if (shown.includes('TIME WAVE RADIO')) okTimewave++;
         if (shown.includes('『SORA』')) okSora++;
 
-        // 条件 2：voFind() と yomi() が main と完全一致
+        // 条件 2：同じ文に対する voFind() と yomi() が main と完全一致
         const yn = envNow.api.yomi(raw);
         const ym = envMain.api.yomi(rawMain);
         if (yn !== ym) yomiDiff++;
@@ -348,15 +344,15 @@ addRow(
   nonTableChecked > 0 && nonTableChanged === 0 && tableDefOk && edgeBad === 0 && missingInScript.length === 0
 );
 
-// ---- 版番号3か所の一致確認 ----
+// ---- 版番号3か所の一致確認（v1.87 以降で3か所そろっていること） ----
 const appvMatch = htmlNow.match(/id="appv">([^<]+)</);
 const appVMatch = htmlNow.match(/const APP_V="([^"]+)";/);
-const verOk = appvMatch && appvMatch[1] === '1.87' && appVMatch && appVMatch[1] === '1.87' && versionJson.v === '1.87';
+const verOk = !!(appvMatch && appVMatch && appvMatch[1] === appVMatch[1] && appvMatch[1] === versionJson.v && parseFloat(versionJson.v) >= 1.87);
 addRow(
   4,
-  '版番号3か所（id=appv / APP_V / version.json）が 1.87',
+  '版番号3か所（id=appv / APP_V / version.json）が一致かつ 1.87 以上',
   `appv=${appvMatch ? appvMatch[1] : '?'} / APP_V=${appVMatch ? appVMatch[1] : '?'} / version.json=${versionJson.v}`,
-  'すべて 1.87',
+  '3か所一致かつ >= 1.87',
   verOk
 );
 

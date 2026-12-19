@@ -252,8 +252,9 @@ try {
     `ランキング/カルチャー=${themeBadRC} / 春夏秋冬ミスマッチ=${themeBadSea} / 1万組違反=${p10kBad}`,
     'すべて 0 回', themeBadRC === 0 && themeBadSea === 0 && p10kBad === 0);
 
-  // 条件 6：ランキング12回で4テーマ全部＆連続なし
+  // 条件 6：ランキング12回で4テーマ全部＆連続なし（v1.88 A で朝・昼はバラード除外のため夜19時で確認）
   store.clear();
+  ctx.__H = 19;
   api.st.len = '30';
   api.st.age = '';
   api.setData(JSON.parse(JSON.stringify(d1995)));

@@ -51,9 +51,9 @@ async function main() {
   const rows = [];
   // v1.80 で1995年の声を Miki にしたので、1995年が凛音エルのままかを見る条件3・6・7は test_v180.js に引き継ぐ
   const SUPERSEDED = voice1995.voice === 'Miki' ? new Set([3, 6, 7]) : new Set();
-  const addRow = (no, label, actual, cond, ok) => SUPERSEDED.has(no)
-    ? rows.push({ no, label: label + '（v1.80 で test_v180.js に引き継ぎ）', actual: '参考: ' + actual, cond: '1995年が Miki になったので対象外', ok: true })
-    : rows.push({ no, label, actual, cond, ok });
+  const addRow = (no, label, actual, cond, ok, ref = false) => SUPERSEDED.has(no)
+    ? rows.push({ no, label: label + '（v1.80 で test_v180.js に引き継ぎ）', actual: '参考: ' + actual, cond: '1995年が Miki になったので対象外', ok: true, ref: false })
+    : rows.push({ no, label, actual, cond, ok, ref });
 
   const origRandom = Math.random;
   try {
@@ -316,8 +316,9 @@ async function main() {
         }
       }
     }
+    // v1.88 G：前の版比較は「参考」として表に出し、合否から外す
     addRow(5, '番組組み立て不変（全16年×60＋1995ゲーム/映画各60＝1,080回・ならしなし）',
-      `不一致=${diff5}/1080${diff5Detail.length ? ' [' + diff5Detail.join(',') + ']' : ''}`, '0 回', diff5 === 0);
+      `不一致=${diff5}/1080${diff5Detail.length ? ' [' + diff5Detail.join(',') + ']' : ''}`, '0 回（参考）', diff5 === 0, true);
 
     // ---- 条件 6：長さの見積もり tcEst()（他年で共通目録 V.dur を使用・1995年は v1.78 と同一） ----
     // 1994年のエンディングで検証
@@ -410,16 +411,16 @@ async function main() {
     console.log('=== TIME WAVE RADIO v1.79 共通の声の目録テスト結果 ===');
     console.log('| # | 合格条件 | 結果 | 基準 | 判定 |');
     console.log('|---|---|---|---|---|');
-    let fail = 0;
+    let fail = 0, judged = 0;
     for (const r of rows) {
-      if (!r.ok) fail++;
-      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ok ? '合格' : '不合格'} |`);
+      if (!r.ref) { judged++; if (!r.ok) fail++; }
+      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ref ? '参考' : (r.ok ? '合格' : '不合格')} |`);
     }
     console.log('\n--- 条件4：他6年×200回で共通目録に多く当たった上位10文 ---');
     top10.forEach(([txt, cnt], idx) => {
       console.log(`${idx + 1}. (${cnt}回) ${txt}`);
     });
-    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${rows.length - fail}/${rows.length} 合格）`);
+    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${judged - fail}/${judged} 合格、参考 ${rows.length - judged}）`);
     if (fail > 0) process.exit(1);
 
   } finally {

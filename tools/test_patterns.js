@@ -61,6 +61,12 @@ try {
   let braceRemain = 0;
   let bestOrderBad = 0, bestFirstEarly = 0, bestAfterBad = 0, bestCountBad = 0;
 
+  const extraSet95 = new Set([
+    ...((d1995.age && d1995.age.songs) || []).map(s => s[0]),
+    ...(d1995.lsongs || []).map(s => s[0]),
+    ...(d1995.mt || []).map(o => o.s[0]).filter(t => !byTitle95[t]),
+  ]);
+
   let curSetSongs = new Set();
   for (let i = 0; i < N; i++) {
     const pat = SP.planNext(1995);
@@ -79,11 +85,11 @@ try {
     const expectedN = pat === 'season' ? 8 : pat === 'ranking' ? 9 : 7;
     if (regSongs.length !== expectedN) countBad++;
 
-    // 組内の重複とリスト外チェック
+    // 組内の重複とリスト外チェック（v1.85 で意図的に出番を作った 49曲外の14曲はリスト外から除外）
     if (i % 3 === 0) curSetSongs = new Set();
     for (const p of regSongs) {
       const t = p.song[0];
-      if (!expectList.has(t)) offList++;
+      if (!expectList.has(t) && !extraSet95.has(t)) offList++;
       if (curSetSongs.has(t)) setDup++;
       curSetSongs.add(t);
       const s = byTitle95[t];

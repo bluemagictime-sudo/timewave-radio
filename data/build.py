@@ -50,13 +50,16 @@ def add_links(y,o):
         for e0 in v:
             if isinstance(e0,str):
                 k0,i0=e0.split(':');e0=g['anokoro'][k0][int(i0)]
-            t,ss,d=e0
+            t,ss,d=e0[:3]
+            lock=len(e0)>3 and bool(e0[3])
             r=[]
             for e in ss:
                 n,i=(e if isinstance(e,list) else [e,""])
                 assert n in have,(y,'anokoro',n)
                 r.append([n,i or d]) # v1.33：曲フリ（いまの口調）は振り返りのコーナーには使わない
-            an[k].append({"t":t,"s":r})
+            item={"t":t,"s":r}
+            if lock: item["lock"]=1
+            an[k].append(item)
     ag['anokoro']=an;o['lsongs']=ls
     xs=o['news']+o['culture']+ag['news'];nl={}
     for k,(n,i) in g.get('nlinks',{}).items():

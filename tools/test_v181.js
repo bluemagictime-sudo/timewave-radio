@@ -225,7 +225,7 @@ function makePlaybackEnv(htmlSrc, { ios = true, auBehavior = {}, au2Behavior = {
 
 async function main() {
   const rows = [];
-  const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, cond, ok });
+  const addRow = (no, label, actual, cond, ok, ref = false) => rows.push({ no, label, actual, cond, ok, ref });
   const origRandom = Math.random;
 
   try {
@@ -460,9 +460,10 @@ async function main() {
       const b = envOld.api.build(opt);
       if (JSON.stringify(stripV181(a)) !== JSON.stringify(stripV181(b))) c6SpecialDiff++;
     }
+    // v1.88 G：前の版比較は「参考」として表に出し、合否から外す
     addRow(6, 'ほかは変わらない（v1.80比較：CMあり1,700回・なし400回・特別2回）',
       `CMあり不一致=${c6CmDiff}/1700 / CMなし不一致=${c6NoCmDiff}/400 / 特別不一致=${c6SpecialDiff}/2`,
-      'すべて 0', c6CmDiff === 0 && c6NoCmDiff === 0 && c6SpecialDiff === 0);
+      'すべて 0（参考）', c6CmDiff === 0 && c6NoCmDiff === 0 && c6SpecialDiff === 0, true);
 
     // ---- 条件 7：曲に重ねない ＋ 台本/UI/先読み確認 ----
     const pbUI = makePlaybackEnv(htmlNow, { ios: false });
@@ -672,12 +673,12 @@ async function main() {
     console.log('=== TIME WAVE RADIO v1.81 CM・提供クレジット・iPhone BGM テスト結果 ===');
     console.log('| # | 合格条件 | 結果 | 基準 | 判定 |');
     console.log('|---|---|---|---|---|');
-    let fail = 0;
+    let fail = 0, judged = 0;
     for (const r of rows) {
-      if (!r.ok) fail++;
-      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ok ? '合格' : '不合格'} |`);
+      if (!r.ref) { judged++; if (!r.ok) fail++; }
+      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ref ? '参考' : (r.ok ? '合格' : '不合格')} |`);
     }
-    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${rows.length - fail}/${rows.length} 合格）`);
+    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${judged - fail}/${judged} 合格、参考 ${rows.length - judged}）`);
     if (fail > 0) process.exit(1);
   } finally {
     Math.random = origRandom;

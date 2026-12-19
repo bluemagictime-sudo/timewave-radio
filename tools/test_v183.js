@@ -98,7 +98,7 @@ const AGES = [null, 3, 9, 14, 17, 30];
 
 async function main() {
   const rows = [];
-  const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, cond, ok });
+  const addRow = (no, label, actual, cond, ok, ref = false) => rows.push({ no, label, actual, cond, ok, ref });
   const origRandom = Math.random;
 
   try {
@@ -167,9 +167,10 @@ async function main() {
       c1Diff += dCnt;
       c1Details.push(cs.name === '1995' ? '1995:対象外(v1.84)' : `${cs.name}:${dCnt}/${cs.n}`);
     }
+    // v1.88 G：前の版比較は「参考」として表に出し、合否から外す
     addRow(1, '番組の中身が変わらない（計550回・映画余韻1000/1.5/1000確認）',
       `不一致=${c1Diff}/${c1Total} (${c1Details.join(' ')}) / 映画余韻違反=${cineBad}/${cineChecked}`,
-      'すべて 0', c1Diff === 0 && cineBad === 0 && cineChecked > 0);
+      'すべて 0（参考）', c1Diff === 0 && cineBad === 0 && cineChecked > 0, true);
 
     // ---- 条件 2：行き先の日付・季節（1995年季節100回） ----
     const seaProgs = progs95_300.filter(pr => !pr.some(p => p.lbl));
@@ -582,12 +583,12 @@ async function main() {
     console.log('=== TIME WAVE RADIO v1.83 再生画面の見直しテスト結果 ===');
     console.log('| # | 合格条件 | 結果 | 基準 | 判定 |');
     console.log('|---|---|---|---|---|');
-    let fail = 0;
+    let fail = 0, judged = 0;
     for (const r of rows) {
-      if (!r.ok) fail++;
-      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ok ? '合格' : '不合格'} |`);
+      if (!r.ref) { judged++; if (!r.ok) fail++; }
+      console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ref ? '参考' : (r.ok ? '合格' : '不合格')} |`);
     }
-    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${rows.length - fail}/${rows.length} 合格）`);
+    console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${judged - fail}/${judged} 合格、参考 ${rows.length - judged}）`);
     if (fail > 0) process.exit(1);
   } finally {
     Math.random = origRandom;

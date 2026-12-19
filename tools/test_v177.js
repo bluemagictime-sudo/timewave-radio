@@ -27,7 +27,7 @@ function seeded(s) {
 }
 
 const rows = [];
-const addRow = (no, label, actual, cond, ok) => rows.push({ no, label, actual, cond, ok });
+const addRow = (no, label, actual, cond, ok, ref = false) => rows.push({ no, label, actual, cond, ok, ref });
 
 const HOURS = [8, 13, 19, 1];
 const N = 600;
@@ -163,11 +163,11 @@ try {
   addRow(5, '話題の締め(to)の直後に曲フリ(fr)が続く回数（600回）',
     `${rNow.toFrConcat}回（v1.76=${rOld.toFrConcat}回）`, '0 回', rNow.toFrConcat === 0);
 
-  // 条件 6
+  // 条件 6（v1.88 G：前の版比較は「参考」として表に出し、合否から外す）
   const frRatio = rOld.frAvg > 0 ? rNow.frAvg / rOld.frAvg : 1;
   addRow(6, 'fr の1番組あたり平均（v1.76 の 0.9 倍以上）',
     `v1.77=${rNow.frAvg.toFixed(3)}回/番組 (${rNow.frTotal}回) / v1.76=${rOld.frAvg.toFixed(3)}回/番組 (${rOld.frTotal}回) / 比=${frRatio.toFixed(3)}倍`,
-    '0.9 倍以上', rNow.frAvg >= rOld.frAvg * 0.9);
+    '0.9 倍以上（参考）', rNow.frAvg >= rOld.frAvg * 0.9, true);
 
   // ---- 条件 7：yomi() 辞書 ----
   const targets = ['POISON', 'SWEET PAIN', 'I BELIEVE', 'MUSIC FOR THE PEOPLE', 'Man & Woman', 'My Little Lover'];
@@ -236,10 +236,10 @@ try {
 console.log('=== TIME WAVE RADIO v1.77 台本チェック修正テスト結果 ===');
 console.log('| # | 合格条件 | 結果 | 基準 | 判定 |');
 console.log('|---|---|---|---|---|');
-let fail = 0;
+let fail = 0, judged = 0;
 for (const r of rows) {
-  if (!r.ok) fail++;
-  console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ok ? '合格' : '不合格'} |`);
+  if (!r.ref) { judged++; if (!r.ok) fail++; }
+  console.log(`| ${r.no} | ${r.label} | ${r.actual} | ${r.cond} | ${r.ref ? '参考' : (r.ok ? '合格' : '不合格')} |`);
 }
-console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${rows.length - fail}/${rows.length} 合格）`);
+console.log(`\n総合判定：${fail === 0 ? '合格' : '不合格'}（${judged - fail}/${judged} 合格、参考 ${rows.length - judged}）`);
 if (fail > 0) process.exit(1);

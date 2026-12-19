@@ -279,6 +279,41 @@ try {
   // v1.77で「！（笑）」の直後に切れて「（笑）」が頭に付いていた既存声なし文（v1.78で頭の（笑）が取れただけ）は実質同じ文
   const detachedWarai = addedMissAll.filter(s => rOld.missSet.has('（笑）' + s));
   const addedMiss = addedMissAll.filter(s => !rOld.missSet.has('（笑）' + s));
+  // v1.85 で新たに出番を作った49曲外の14曲とその話題（Miki声は次段で追加予定のため許容集合を年データから厳密生成）
+  const v185ExtraAllowed = (() => {
+    const out = new Set();
+    const regSet = new Set(d1995Now.songs.map(s => s[0]));
+    const splitS = t => String(t || '').split(/(?<=[。！])/).map(x => x.trim()).filter(Boolean);
+    const extras = [
+      ...((d1995Now.age && d1995Now.age.songs) || []),
+      ...(d1995Now.lsongs || []),
+      ...(d1995Now.mt || []).filter(o => !regSet.has(o.s[0])).map(o => o.s),
+    ];
+    for (const s of extras) {
+      for (const line of [`${s[1]}で、${s[0]}。`, `曲は、${s[1]}、${s[0]}。`, `${s[0]}。`, `${s[1]}です。`, (d1995Now.fr || {})[s[0]]]) {
+        for (const c of splitS(line)) out.add(c);
+      }
+    }
+    for (const [t, v] of Object.entries(d1995Now.nlinks || {})) {
+      const linked = [].concat(v[0]);
+      if (linked.some(n => !regSet.has(n))) {
+        for (const c of splitS(t)) out.add(c);
+        for (const c of splitS(v[1])) out.add(c);
+      }
+    }
+    for (const o of d1995Now.mt || []) {
+      if (!regSet.has(o.s[0])) for (const c of splitS(o.t)) out.add(c);
+    }
+    for (const list of Object.values((d1995Now.age && d1995Now.age.anokoro) || {})) {
+      for (const o of list) {
+        if (o.s && o.s.every(e => !regSet.has(e[0]))) {
+          for (const ag of [3, 9, 14, 17, 30]) for (const c of splitS(o.t.split('{age}').join(String(ag)))) out.add(c);
+          for (const e of o.s) for (const c of splitS(e[1])) out.add(c);
+        }
+      }
+    }
+    return out;
+  })();
   const allowedMiss = s => (
     s === '今日の旅、いかがでしたか。' ||
     s === 'いやあ、この旅も、そろそろおしまいです。' ||
@@ -294,6 +329,12 @@ try {
     s === '篠原涼子さんの、伸びやかな高い声が印象的です。' ||
     s === '曲は、篠原涼子、恋しさと せつなさと 心強さと。' ||
     /^この年のヒットチャートで、\d+位に入った一曲です。$/.test(s) ||
+    // v1.85: age.news（ドラゴンボール最終回・m="b"・af なし）の新登場に伴う LIVE.after.b（声未収録の4文）
+    s === '職場でも教室でも、この話でもちきりですね。' ||
+    s === '明日の新聞の一面も、きっとこの話題ですよね。' ||
+    s === 'いやあ、明るいニュースは、やっぱりうれしいですね。' ||
+    s === '今、街のあちこちで、この話題が聞こえてきます。' ||
+    v185ExtraAllowed.has(s) ||
     s.includes('（笑）')
   );
   const unexpectedMiss = addedMiss.filter(s => !allowedMiss(s));

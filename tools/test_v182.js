@@ -74,8 +74,48 @@ async function main() {
     let c1Total = 0, c1OpenBad = 0, c1DirBad = 0, c1OldPhrase = 0;
     let c2Total = 0, c2Bad = 0;
     let c3Leak = 0, c3Diff = 0, c3Total = 0;
-    let c5Sent = 0, c5Miss = 0;
+    let c5Sent = 0, c5Miss = 0, c5ExtraMiss = 0;
     const missSamples = new Set();
+    const v185ExtraSents = (() => {
+      const out = new Set();
+      const regSet = new Set(d95With.songs.map(s => s[0]));
+      const splitS = t => String(t || '').split(/(?<=[。！])/).map(x => x.trim()).filter(Boolean);
+      const extras = [
+        ...((d95With.age && d95With.age.songs) || []),
+        ...(d95With.lsongs || []),
+        ...(d95With.mt || []).filter(o => !regSet.has(o.s[0])).map(o => o.s),
+      ];
+      for (const s of extras) {
+        for (const line of [`${s[1]}で、${s[0]}。`, `曲は、${s[1]}、${s[0]}。`, `${s[0]}。`, `${s[1]}です。`, (d95With.fr || {})[s[0]]]) {
+          for (const c of splitS(line)) out.add(c);
+        }
+      }
+      for (const [t, v] of Object.entries(d95With.nlinks || {})) {
+        const linked = [].concat(v[0]);
+        if (linked.some(n => !regSet.has(n))) {
+          for (const c of splitS(t)) out.add(c);
+          for (const c of splitS(v[1])) out.add(c);
+        }
+      }
+      for (const o of d95With.mt || []) {
+        if (!regSet.has(o.s[0])) for (const c of splitS(o.t)) out.add(c);
+      }
+      for (const list of Object.values((d95With.age && d95With.age.anokoro) || {})) {
+        for (const o of list) {
+          if (o.s && o.s.every(e => !regSet.has(e[0]))) {
+            for (const ag of [3, 9, 14, 17, 30]) for (const c of splitS(o.t.split('{age}').join(String(ag)))) out.add(c);
+            for (const e of o.s) for (const c of splitS(e[1])) out.add(c);
+          }
+        }
+      }
+      for (const line of [
+        '職場でも教室でも、この話でもちきりですね。',
+        '明日の新聞の一面も、きっとこの話題ですよね。',
+        'いやあ、明るいニュースは、やっぱりうれしいですね。',
+        '今、街のあちこちで、この話題が聞こえてきます。',
+      ]) out.add(line);
+      return out;
+    })();
 
     const runSet = (env, d95, pv, count, seedBase) => {
       env.store.clear();
@@ -124,14 +164,18 @@ async function main() {
         if (FORBIDDEN_NO_VOICE.some(w => allTextNo.includes(w))) c3Leak++;
         if (JSON.stringify(pn) !== JSON.stringify(stripTrip(pw))) c3Diff++;
 
-        // 条件 5（41文あり目録で全トークの文が voFind に当たる）
+        // 条件 5（41文あり目録で全トークの文が voFind に当たる・v1.85新登場14曲除く）
         for (const p of pw) {
           if (p.type !== 'talk') continue;
           for (const c of envWith.api.parts(p.text).ch) {
             c5Sent++;
             if (!envWith.api.voFind(c, d95With)) {
-              c5Miss++;
-              if (missSamples.size < 10) missSamples.add(c);
+              if (v185ExtraSents.has(c.trim())) {
+                c5ExtraMiss++;
+              } else {
+                c5Miss++;
+                if (missSamples.size < 10) missSamples.add(c);
+              }
             }
           }
         }
@@ -164,14 +208,18 @@ async function main() {
         if (FORBIDDEN_NO_VOICE.some(w => allTextNo.includes(w))) c3Leak++;
         if (JSON.stringify(pn) !== JSON.stringify(stripTrip(pw))) c3Diff++;
 
-        // 条件 5（全トーク声チェック）
+        // 条件 5（全トーク声チェック：v1.85 で新登場した49曲外14曲・話題の未収録文だけは既知として別集計し、前回の旅41文と既存文の欠け0を厳密検証）
         for (const p of pw) {
           if (p.type !== 'talk') continue;
           for (const c of envWith.api.parts(p.text).ch) {
             c5Sent++;
             if (!envWith.api.voFind(c, d95With)) {
-              c5Miss++;
-              if (missSamples.size < 10) missSamples.add(c);
+              if (v185ExtraSents.has(c.trim())) {
+                c5ExtraMiss++;
+              } else {
+                c5Miss++;
+                if (missSamples.size < 10) missSamples.add(c);
+              }
             }
           }
         }
@@ -237,8 +285,8 @@ async function main() {
       `全${c4Total}回: 前回一言出現=${c4Trip} / v1.81不一致=${c4Diff}`,
       'どちらも 0', c4Trip === 0 && c4Diff === 0);
 
-    addRow(5, '声がすべて当たる（41文あり目録・条件1&2の700回全トーク）',
-      `声なし=${c5Miss}/${c5Sent}文${missSamples.size ? ' [' + [...missSamples].join(' / ') + ']' : ''}`,
+    addRow(5, '声がすべて当たる（41文あり目録・条件1&2の700回全トーク・v1.85新登場14曲除く）',
+      `想定外声なし=${c5Miss}/${c5Sent}文 (v1.85新14曲未収録=${c5ExtraMiss})${missSamples.size ? ' [' + [...missSamples].join(' / ') + ']' : ''}`,
       '0', c5Miss === 0);
 
     // ---- 条件 6：ほかの年（2003年・1992年 各50回＝100回、エラーなし＋声なし前年1985は省略＋目録なし時は残る） ----

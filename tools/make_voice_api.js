@@ -5,6 +5,7 @@
 //   node tools/make_voice_api.js 一覧.json 出力フォルダ [--only 番号,番号] [--max-credits 数]
 //
 // - 一覧.json は [{id, text, send, ...}, ...]。send（声に渡す文。読みは Claude が当て済み）をそのまま送る。
+//   voice_settings（例 {"stability":0.35}）がある文は、それも送る（2026-12-19 から。ない文は今までどおり）。
 // - 出力フォルダに 番号.mp3 と map.json（番号 → {text, send, cost}）を作る。
 //   すでに mp3 と map.json の記録がある文は飛ばすので、止まっても同じコマンドで続きから作れる。
 // - API キーは環境変数 ELEVENLABS_API_KEY から読むだけ。画面にもファイルにも書かない。
@@ -58,7 +59,7 @@ async function makeOne(x) {
       res = await fetch(url, {
         method: 'POST',
         headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-        body: JSON.stringify({ text: x.send, model_id: MODEL, language_code: 'ja' }),
+        body: JSON.stringify(Object.assign({ text: x.send, model_id: MODEL, language_code: 'ja' }, x.voice_settings ? { voice_settings: x.voice_settings } : {})),
       });
     } catch (e) {
       await sleep(2000 * attempt);

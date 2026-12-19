@@ -5,7 +5,7 @@ def seg(f,a,b,o):
     subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-ss',str(a),'-to',str(b),'-ar','44100','-ac','1',o],check=True)
 def sil(d,o): subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i','anullsrc=r=44100:cl=mono','-t',str(d),o],check=True)
 H=('v1/y5_410.mp3',2.30,3.04); Hs=('v1/y5_410.mp3',2.30,2.86)
-HA=('v1/y5_781.mp3',1.83,4.96); HAs=('v1/y5_781.mp3',1.83,4.80)
+HA=('v1/y5_781.mp3',2.10,4.96); HAs=('v1/y5_781.mp3',2.10,4.80)
 S=('v2/y5_559.mp3',1.90,2.80); Ss=('v2/y5_559.mp3',1.90,2.58)
 P={
  'y5_093':[('v1/y5_093.mp3',0,1.40),H],

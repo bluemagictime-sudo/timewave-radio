@@ -49,7 +49,7 @@
 - `data/*.py` → `python3 data/build.py` → `years/年.json`（データを直したら必ず作り直す。使い方 `data/README.md`）。曲の番号 `data/music_ids.py`、話題と曲のつながり `data/links.py`。
 - `voice/年.json`＋`voice/年/番号.m4a`：年の声。`voice/common.json`＋`voice/common/`：どの年でも使う声（Miki）。`jingles/`：ジングル・BGM（iPhone 用は `*_bed_long.mp3`、大きさ違い `_s`・`_l`）。
 - `orders/`：指示書（終わったものは `orders/old/`）。`tools/`：node のテストと番組を何百本も組み立てる試験（`sim_app.js`・`app_harness.js`・`test_*.js`）。
-- `materials/`：声・CM などの材料（元の音、文の一覧、作り方の README）。アプリは読まない。`docs/old/`：古いノート・経緯・試作。`docs/for_ai/other_ai_brief.md`：ほかの AI（チャット）に渡す資料（台本の書き方・データの形）。
+- `materials/`：声・CM などの材料（元の音、文の一覧、作り方の README）。アプリは読まない。`docs/old/`：古いノート・経緯・試作。`docs/for_ai/other_ai_brief.md`：ほかの AI（チャット）に渡す資料（台本の書き方・データの形）。`docs/research/`＋`docs/年/`：マサヤさんが調べた1995〜99年のヒット曲（Spotify に原曲があるか）とニュース・流行。
 - Spotify：ディレクターの Premium、開発モード。Client ID `c07b7356aaa34a749f69ffb1e9abb812`（公開してよい番号）。トーク中などは無音の曲で Spotify を眠らせない。
 
 ## ほかの年に広げるとき（要点。細部は `docs/old/CLAUDE_2026-12-13.md` の同じ節）

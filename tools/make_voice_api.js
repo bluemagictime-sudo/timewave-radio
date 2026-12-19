@@ -6,6 +6,7 @@
 //
 // - 一覧.json は [{id, text, send, ...}, ...]。send（声に渡す文。読みは Claude が当て済み）をそのまま送る。
 //   voice_settings（例 {"stability":0.35}）がある文は、それも送る（2026-12-19 から。ない文は今までどおり）。
+//   voice（声の番号）がある文は、その声で作る（CM のナレーター Yoshio など。ない文は Miki）。
 // - 出力フォルダに 番号.mp3 と map.json（番号 → {text, send, cost}）を作る。
 //   すでに mp3 と map.json の記録がある文は飛ばすので、止まっても同じコマンドで続きから作れる。
 // - API キーは環境変数 ELEVENLABS_API_KEY から読むだけ。画面にもファイルにも書かない。
@@ -52,7 +53,7 @@ const failed = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function makeOne(x) {
-  const url = `${BASE}/v1/text-to-speech/${VOICE}?output_format=mp3_44100_128`;
+  const url = `${BASE}/v1/text-to-speech/${x.voice || VOICE}?output_format=mp3_44100_128`;
   for (let attempt = 1; attempt <= 5; attempt++) {
     let res;
     try {
